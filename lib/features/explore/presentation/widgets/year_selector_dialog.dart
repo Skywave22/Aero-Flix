@@ -1,7 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/filter_provider.dart';
+import '../../data/explore_filter_provider.dart';
 
 class YearSelectorDialog extends ConsumerWidget {
   const YearSelectorDialog({super.key});
@@ -9,7 +9,7 @@ class YearSelectorDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final selectedYear = ref.watch(discoverFilterProvider).selectedYear;
+    final selectedYear = ref.watch(exploreFilterProvider).selectedYear;
     final currentYear = DateTime.now().year;
     final years = List.generate(50, (index) => currentYear - index);
 
@@ -59,7 +59,7 @@ class YearSelectorDialog extends ConsumerWidget {
                       TextButton(
                         onPressed: () {
                           ref
-                              .read(discoverFilterProvider.notifier)
+                              .read(exploreFilterProvider.notifier)
                               .setYear(null);
                           Navigator.of(context).pop();
                         },
@@ -88,7 +88,7 @@ class YearSelectorDialog extends ConsumerWidget {
 
                     return InkWell(
                       onTap: () {
-                        ref.read(discoverFilterProvider.notifier).setYear(year);
+                        ref.read(exploreFilterProvider.notifier).setYear(year);
                         Navigator.of(context).pop();
                       },
                       borderRadius: BorderRadius.circular(8),

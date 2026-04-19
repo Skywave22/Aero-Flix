@@ -1,8 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/filter_provider.dart';
-import '../../data/tmdb_provider.dart';
+import '../../data/explore_filter_provider.dart';
+import '../../data/explore_tmdb_provider.dart';
 
 class GenreSelectorDialog extends ConsumerWidget {
   const GenreSelectorDialog({super.key});
@@ -11,7 +11,7 @@ class GenreSelectorDialog extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final genresAsync = ref.watch(genresProvider);
-    final selectedGenre = ref.watch(discoverFilterProvider).selectedGenre;
+    final selectedGenre = ref.watch(exploreFilterProvider).selectedGenre;
 
     return BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
@@ -59,7 +59,7 @@ class GenreSelectorDialog extends ConsumerWidget {
                       TextButton(
                         onPressed: () {
                           ref
-                              .read(discoverFilterProvider.notifier)
+                              .read(exploreFilterProvider.notifier)
                               .setGenre(null);
                           Navigator.of(context).pop();
                         },
@@ -84,7 +84,7 @@ class GenreSelectorDialog extends ConsumerWidget {
                       return ListTile(
                         onTap: () {
                           ref
-                              .read(discoverFilterProvider.notifier)
+                              .read(exploreFilterProvider.notifier)
                               .setGenre(genre);
                           Navigator.of(context).pop();
                         },
