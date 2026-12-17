@@ -7,6 +7,7 @@ import '../../../../shared/widgets/thumbnail_error_placeholder.dart';
 import '../../../../core/models/tmdb_details.dart';
 import '../../../../core/storage/history_repository.dart';
 import 'provider_search_section.dart';
+import 'where_it_plays_panel.dart';
 
 /// Vertical gap between the content groups of a details page - genres to the
 /// sources card, one sources card to the other, the last of them to the
@@ -147,18 +148,48 @@ class TmdbDetailsDesktopHero extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  width: MediaQuery.sizeOf(context).width * 0.6,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (logoUrl != null)
-                        CachedNetworkImage(
-                          imageUrl: logoUrl,
-                          height: 200,
-                          alignment: Alignment.centerLeft,
-                          fit: BoxFit.contain,
-                          placeholder: (_, _) => Text(
+                _HeroWithWherePlays(
+                  heroWidth: MediaQuery.sizeOf(context).width * 0.6,
+                  panel: WhereItPlaysPanel(
+                    query: title,
+                    parentMediaType: isMovie ? 'movie' : 'tv',
+                    tmdbId: data.tmdbId,
+                    imdbId: data.imdbId,
+                  ),
+                  hero: SizedBox(
+                    width: MediaQuery.sizeOf(context).width * 0.6,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (logoUrl != null)
+                          CachedNetworkImage(
+                            imageUrl: logoUrl,
+                            height: 200,
+                            alignment: Alignment.centerLeft,
+                            fit: BoxFit.contain,
+                            placeholder: (_, _) => Text(
+                              title,
+                              style: TextStyle(
+                                color: textColor,
+                                fontSize: 56,
+                                fontWeight: FontWeight.bold,
+                                height: 1.1,
+                              ),
+                            ),
+                            // A logo that will not load leaves the title, not
+                            // a blank where the name should be.
+                            errorWidget: (_, _, _) => Text(
+                              title,
+                              style: TextStyle(
+                                color: textColor,
+                                fontSize: 56,
+                                fontWeight: FontWeight.bold,
+                                height: 1.1,
+                              ),
+                            ),
+                          )
+                        else
+                          Text(
                             title,
                             style: TextStyle(
                               color: textColor,
@@ -167,168 +198,147 @@ class TmdbDetailsDesktopHero extends ConsumerWidget {
                               height: 1.1,
                             ),
                           ),
-                          // A logo that will not load leaves the title, not
-                          // a blank where the name should be.
-                          errorWidget: (_, _, _) => Text(
-                            title,
-                            style: TextStyle(
-                              color: textColor,
-                              fontSize: 56,
-                              fontWeight: FontWeight.bold,
-                              height: 1.1,
-                            ),
-                          ),
-                        )
-                      else
-                        Text(
-                          title,
-                          style: TextStyle(
-                            color: textColor,
-                            fontSize: 56,
-                            fontWeight: FontWeight.bold,
-                            height: 1.1,
-                          ),
-                        ),
-                      const SizedBox(height: 12),
-                      Consumer(
-                        builder: (context, ref, _) {
-                          final historyRepo = ref.watch(
-                            historyRepositoryProvider,
-                          );
-                          final pos = historyRepo.getPosition(
-                            data.id.toString(),
-                          );
-                          final dur = historyRepo.getDuration(
-                            data.id.toString(),
-                          );
+                        const SizedBox(height: 12),
+                        Consumer(
+                          builder: (context, ref, _) {
+                            final historyRepo = ref.watch(
+                              historyRepositoryProvider,
+                            );
+                            final pos = historyRepo.getPosition(
+                              data.id.toString(),
+                            );
+                            final dur = historyRepo.getDuration(
+                              data.id.toString(),
+                            );
 
-                          if (pos > 0 && dur > 0) {
-                            final progress = (pos / dur).clamp(0.0, 1.0);
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  width: 400,
-                                  height: 6,
-                                  clipBehavior: Clip.antiAlias,
-                                  decoration: BoxDecoration(
-                                    color: textColor.withValues(alpha: 0.1),
-                                    borderRadius: BorderRadius.circular(3),
-                                  ),
-                                  child: LinearProgressIndicator(
-                                    value: progress,
-                                    backgroundColor: Colors.transparent,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      theme.colorScheme.primary,
+                            if (pos > 0 && dur > 0) {
+                              final progress = (pos / dur).clamp(0.0, 1.0);
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    width: 400,
+                                    height: 6,
+                                    clipBehavior: Clip.antiAlias,
+                                    decoration: BoxDecoration(
+                                      color: textColor.withValues(alpha: 0.1),
+                                      borderRadius: BorderRadius.circular(3),
+                                    ),
+                                    child: LinearProgressIndicator(
+                                      value: progress,
+                                      backgroundColor: Colors.transparent,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        theme.colorScheme.primary,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  "${(progress * 100).toInt()}% watched",
-                                  style: TextStyle(
-                                    color: theme.colorScheme.primary,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    "${(progress * 100).toInt()}% watched",
+                                    style: TextStyle(
+                                      color: theme.colorScheme.primary,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            );
-                          }
-                          return const SizedBox.shrink();
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 12,
-                        runSpacing: 8,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          _buildTmdbLogo(),
-                          _buildTopBadge(
-                            context,
-                            source == 'anilist'
-                                ? (isMovie ? "MOVIE" : "ANIME")
-                                : (isMovie ? "MOVIE" : "TV SHOW"),
+                                ],
+                              );
+                            }
+                            return const SizedBox.shrink();
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 8,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            _buildTmdbLogo(),
+                            _buildTopBadge(
+                              context,
+                              source == 'anilist'
+                                  ? (isMovie ? "MOVIE" : "ANIME")
+                                  : (isMovie ? "MOVIE" : "TV SHOW"),
+                            ),
+                            if (year.isNotEmpty)
+                              _buildIconInfo(
+                                context,
+                                Icons.calendar_today_rounded,
+                                year,
+                                textColor,
+                              ),
+                            _buildIconInfo(
+                              context,
+                              Icons.star_rounded,
+                              rating,
+                              const Color(0xFF01B4E4),
+                            ),
+                            if (durationText.isNotEmpty)
+                              _buildIconInfo(
+                                context,
+                                Icons.timer_outlined,
+                                durationText,
+                                textColor,
+                              ),
+                            if (certification.isNotEmpty)
+                              _buildBorderedInfo(
+                                context,
+                                certification,
+                                textColor,
+                              ),
+                            if (director != "Unknown")
+                              _buildIconInfo(
+                                context,
+                                isMovie
+                                    ? Icons.movie_creation_outlined
+                                    : Icons.person_outline,
+                                isMovie
+                                    ? "Director: $director"
+                                    : "Creator: $director",
+                                textColor,
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 20),
+                        Text(
+                          overview,
+                          maxLines: 4,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: textSecondary,
+                            fontSize: 16,
+                            height: 1.5,
                           ),
-                          if (year.isNotEmpty)
-                            _buildIconInfo(
-                              context,
-                              Icons.calendar_today_rounded,
-                              year,
-                              textColor,
-                            ),
-                          _buildIconInfo(
-                            context,
-                            Icons.star_rounded,
-                            rating,
-                            const Color(0xFF01B4E4),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          genreText,
+                          style: TextStyle(
+                            color: textSecondary.withValues(alpha: 0.5),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
                           ),
-                          if (durationText.isNotEmpty)
-                            _buildIconInfo(
-                              context,
-                              Icons.timer_outlined,
-                              durationText,
-                              textColor,
-                            ),
-                          if (certification.isNotEmpty)
-                            _buildBorderedInfo(
-                              context,
-                              certification,
-                              textColor,
-                            ),
-                          if (director != "Unknown")
-                            _buildIconInfo(
-                              context,
-                              isMovie
-                                  ? Icons.movie_creation_outlined
-                                  : Icons.person_outline,
-                              isMovie
-                                  ? "Director: $director"
-                                  : "Creator: $director",
-                              textColor,
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        overview,
-                        maxLines: 4,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: textSecondary,
-                          fontSize: 16,
-                          height: 1.5,
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        genreText,
-                        style: TextStyle(
-                          color: textSecondary.withValues(alpha: 0.5),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
+                        const SizedBox(height: kDetailsGroupGap),
+                        ProviderSearchSection(
+                          query: title,
+                          compact: true,
+                          parentMediaType: isMovie ? 'movie' : 'tv',
+                          tmdbId: data.tmdbId,
+                          imdbId: data.imdbId,
                         ),
-                      ),
-                      const SizedBox(height: kDetailsGroupGap),
-                      ProviderSearchSection(
-                        query: title,
-                        compact: true,
-                        parentMediaType: isMovie ? 'movie' : 'tv',
-                        tmdbId: data.tmdbId,
-                        imdbId: data.imdbId,
-                      ),
-                      // Less the foot the rail above already leaves, so the
-                      // gap that lands on screen is kDetailsGroupGap like the
-                      // others rather than that plus 20.
-                      if (nuvioCard != null)
-                        const SizedBox(
-                          height:
-                              kDetailsGroupGap -
-                              ProviderSearchSection.bottomInset,
-                        ),
-                      ?nuvioCard,
-                    ],
+                        // Less the foot the rail above already leaves, so the
+                        // gap that lands on screen is kDetailsGroupGap like the
+                        // others rather than that plus 20.
+                        if (nuvioCard != null)
+                          const SizedBox(
+                            height:
+                                kDetailsGroupGap -
+                                ProviderSearchSection.bottomInset,
+                          ),
+                        ?nuvioCard,
+                      ],
+                    ),
                   ),
                 ),
                 child,
@@ -437,6 +447,50 @@ class TmdbDetailsDesktopHero extends ConsumerWidget {
           fontWeight: FontWeight.bold,
         ),
       ),
+    );
+  }
+}
+
+/// The hero's text on the left and, when the window leaves room beside it,
+/// the Where it plays panel on the right. Below that room the panel is left
+/// out rather than squeezed: the rail of results under the synopsis already
+/// lists every source.
+class _HeroWithWherePlays extends StatelessWidget {
+  const _HeroWithWherePlays({
+    required this.heroWidth,
+    required this.hero,
+    required this.panel,
+  });
+
+  final double heroWidth;
+  final Widget hero;
+  final Widget panel;
+
+  static const double _gap = 40;
+  static const double _panelMin = 300;
+  static const double _panelMax = 400;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final room = constraints.maxWidth - heroWidth - _gap;
+        if (room < _panelMin) return hero;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            hero,
+            const Spacer(),
+            Padding(
+              padding: const EdgeInsets.only(top: 24),
+              child: SizedBox(
+                width: room.clamp(_panelMin, _panelMax),
+                child: panel,
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

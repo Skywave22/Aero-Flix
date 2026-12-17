@@ -3055,4 +3055,52 @@ class AppLocalizationsHi extends AppLocalizations {
   String aniyomiSettingRejected(String extension) {
     return '$extension ने यह मान स्वीकार नहीं किया, इसलिए इसे सेव नहीं किया गया।';
   }
+
+  @override
+  String get wherePlays => 'कहाँ चलेगा';
+
+  @override
+  String wherePlaysSourceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count स्रोत',
+      one: '1 स्रोत',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wherePlaysMatchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count परिणाम',
+      one: '1 परिणाम',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wherePlaysBest => 'सर्वश्रेष्ठ';
+
+  @override
+  String episodeCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count एपिसोड',
+      one: '1 एपिसोड',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get episodesOldestFirst => 'पुराने पहले';
+
+  @override
+  String get episodesNewestFirst => 'नए पहले';
+
+  @override
+  String get searchEpisodes => 'एपिसोड खोजें';
 }

@@ -22,6 +22,7 @@ import 'download_progress_dialog.dart';
 import 'download_management_dialog.dart';
 import 'episode_card.dart';
 import '../../../../shared/focus/app_focus.dart';
+import '../../../../shared/widgets/aero_controls.dart';
 
 import 'package:skystream/core/providers/device_info_provider.dart';
 import 'package:skystream/core/utils/responsive_breakpoints.dart';
@@ -44,8 +45,17 @@ String seasonChipLabel(
 }
 
 class DetailsSeasonListWrapper extends ConsumerWidget {
-  const DetailsSeasonListWrapper({super.key, required this.itemUrl});
+  const DetailsSeasonListWrapper({
+    super.key,
+    required this.itemUrl,
+    this.inline = false,
+  });
   final String itemUrl;
+
+  /// Wraps the chips instead of scrolling them: the wide episode header lays
+  /// them out in a row of its own controls, where a fixed-height list would
+  /// need a width it is not given.
+  final bool inline;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -62,35 +72,33 @@ class DetailsSeasonListWrapper extends ConsumerWidget {
           .select((s) => s.details.value?.seasonNames),
     );
     final seasons = seasonMap.keys.toList()..sort();
+    final l10n = AppLocalizations.of(context)!;
+
+    Widget chip(int s) => AeroChip(
+      label: seasonChipLabel(l10n, s, seasonNames),
+      selected: s == selectedSeason,
+      height: inline ? 40 : 36,
+      onTap: () =>
+          ref.read(detailsControllerProvider(itemUrl).notifier).setSeason(s),
+    );
+
+    if (inline) {
+      return Wrap(
+        spacing: LayoutConstants.spacingXs,
+        runSpacing: LayoutConstants.spacingXs,
+        children: [for (final s in seasons) chip(s)],
+      );
+    }
 
     return SizedBox(
       height: 40,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(vertical: 2),
         itemCount: seasons.length,
         separatorBuilder: (_, _) =>
             const SizedBox(width: LayoutConstants.spacingXs),
-        itemBuilder: (context, index) {
-          final s = seasons[index];
-          final isSelected = s == selectedSeason;
-          return FilterChip(
-            label: Text(
-              seasonChipLabel(AppLocalizations.of(context)!, s, seasonNames),
-            ),
-            selected: isSelected,
-            onSelected: (_) => ref
-                .read(detailsControllerProvider(itemUrl).notifier)
-                .setSeason(s),
-            backgroundColor: isSelected
-                ? Theme.of(context).colorScheme.primaryContainer
-                : null,
-            labelStyle: TextStyle(
-              color: isSelected
-                  ? Theme.of(context).colorScheme.onPrimaryContainer
-                  : null,
-            ),
-          );
-        },
+        itemBuilder: (context, index) => chip(seasons[index]),
       ),
     );
   }
@@ -676,7 +684,12 @@ class DetailsEpisodeFilterBar extends ConsumerStatefulWidget {
     required this.itemUrl,
     required this.totalEpisodes,
     required this.batchSize,
+    this.labelledSort = false,
   });
+
+  /// Spells the order out - "Oldest first" - instead of the bare arrows; the
+  /// wide header has the room, and a TV viewer cannot hover for a tooltip.
+  final bool labelledSort;
 
   @override
   ConsumerState<DetailsEpisodeFilterBar> createState() =>
@@ -790,22 +803,51 @@ class _DetailsEpisodeFilterBarState
             child: Ink(
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(
+                  widget.labelledSort ? 20 : 10,
+                ),
               ),
               child: InkWell(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(
+                  widget.labelledSort ? 20 : 10,
+                ),
                 onTap: () => ref
                     .read(detailsControllerProvider(widget.itemUrl).notifier)
                     .toggleSort(),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Icon(
-                    Icons.swap_vert_rounded,
-                    size: 22,
-                    color: isAscending
-                        ? Theme.of(context).colorScheme.primary
-                        : Theme.of(context).colorScheme.onSurfaceVariant,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: widget.labelledSort ? 14 : 10,
                   ),
+                  child: widget.labelledSort
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.swap_vert_rounded,
+                              size: 20,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              isAscending
+                                  ? AppLocalizations.of(
+                                      context,
+                                    )!.episodesOldestFirst
+                                  : AppLocalizations.of(
+                                      context,
+                                    )!.episodesNewestFirst,
+                              style: Theme.of(context).textTheme.labelLarge
+                                  ?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                          ],
+                        )
+                      : Icon(
+                          Icons.swap_vert_rounded,
+                          size: 22,
+                          color: isAscending
+                              ? Theme.of(context).colorScheme.primary
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                 ),
               ),
             ),
@@ -1020,9 +1062,9 @@ class DetailsProviderChip extends ConsumerWidget {
 }
 
 /// Non-sliver desktop episode grid for use inside [DetailsDesktopHero]'s
-/// [SingleChildScrollView]. Mirrors [SliverDetailsDesktopEpisodeGrid] but
-/// uses [LayoutBuilder] + [Column] instead of sliver equivalents.
-class DetailsDesktopEpisodeColumn extends ConsumerWidget {
+/// [SingleChildScrollView]: a header with the episode count, the season
+/// chips, the order and a search field, over a grid of up to three columns.
+class DetailsDesktopEpisodeColumn extends ConsumerStatefulWidget {
   final MultimediaItem parentItem;
   final String itemUrl;
   final bool isMovie;
@@ -1034,11 +1076,49 @@ class DetailsDesktopEpisodeColumn extends ConsumerWidget {
     required this.isMovie,
   });
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (isMovie) return const SizedBox.shrink();
+  /// Width a grid cell needs before another column fits; the grid never goes
+  /// past [maxColumns], so a TV gets three roomy cards a row, not five cramped
+  /// ones.
+  static const double minCellWidth = 360;
+  static const int maxColumns = 3;
 
-    final detailsState = ref.watch(detailsControllerProvider(itemUrl));
+  /// The episodes in [episodes] whose name contains [query], or whose number
+  /// is [query] - "12" finds episode 12 whatever it is called. Blank finds all.
+  static List<Episode> matching(List<Episode> episodes, String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return episodes;
+    final number = int.tryParse(q);
+    return episodes
+        .where(
+          (e) =>
+              (number != null && e.episode == number) ||
+              e.name.toLowerCase().contains(q),
+        )
+        .toList();
+  }
+
+  @override
+  ConsumerState<DetailsDesktopEpisodeColumn> createState() =>
+      _DetailsDesktopEpisodeColumnState();
+}
+
+class _DetailsDesktopEpisodeColumnState
+    extends ConsumerState<DetailsDesktopEpisodeColumn> {
+  final TextEditingController _search = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.isMovie) return const SizedBox.shrink();
+
+    final l10n = AppLocalizations.of(context)!;
+    final detailsState = ref.watch(detailsControllerProvider(widget.itemUrl));
     var episodes = detailsState.seasonMap[detailsState.selectedSeason] ?? [];
 
     if (episodes.isEmpty) {
@@ -1047,20 +1127,28 @@ class DetailsDesktopEpisodeColumn extends ConsumerWidget {
       if (detailsState.details.isLoading || detailsState.details.hasError) {
         return const SizedBox.shrink();
       }
-      final l10n = AppLocalizations.of(context)!;
-      final failure = parentItem.episodesError;
+      final failure = widget.parentItem.episodesError;
       final hasFailure = failure != null && failure.isNotEmpty;
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: LayoutConstants.spacingMd),
-        child: Text(
-          hasFailure ? l10n.errorPrefix(failure) : l10n.noEpisodesFound,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: hasFailure
-                ? Theme.of(context).colorScheme.error
-                : Theme.of(context).colorScheme.onSurfaceVariant,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // A season with nothing in it still needs the way to the others.
+          DetailsSeasonListWrapper(itemUrl: widget.itemUrl, inline: true),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: LayoutConstants.spacingMd,
+            ),
+            child: Text(
+              hasFailure ? l10n.errorPrefix(failure) : l10n.noEpisodesFound,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: hasFailure
+                    ? Theme.of(context).colorScheme.error
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
           ),
-        ),
+        ],
       );
     }
 
@@ -1075,95 +1163,213 @@ class DetailsDesktopEpisodeColumn extends ConsumerWidget {
           .toList();
     }
 
-    // Apply Batching (FIRST)
+    // A search looks through the whole season, not the 20 the range picker
+    // is showing: the viewer typing "48" wants episode 48 wherever it is.
     const int batchSize = 20;
-    final int start = detailsState.selectedRangeIndex * batchSize;
-    final int end = (start + batchSize).clamp(0, episodes.length);
-    List<Episode> displayedEpisodes = episodes.sublist(start, end);
+    List<Episode> displayedEpisodes;
+    if (_query.trim().isNotEmpty) {
+      displayedEpisodes = DetailsDesktopEpisodeColumn.matching(
+        episodes,
+        _query,
+      );
+    } else {
+      final int start = detailsState.selectedRangeIndex * batchSize;
+      final int end = (start + batchSize).clamp(0, episodes.length);
+      displayedEpisodes = episodes.sublist(start.clamp(0, end), end);
+    }
 
-    // Apply Sorting (SECOND - only on the batch)
     if (!detailsState.isAscending) {
       displayedEpisodes = displayedEpisodes.reversed.toList();
     }
+
+    final theme = Theme.of(context);
+    final title = Text(
+      l10n.episodeCountLabel(episodes.length),
+      style: theme.textTheme.headlineSmall?.copyWith(
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.4,
+      ),
+    );
+    final controls = Wrap(
+      spacing: LayoutConstants.spacingXs,
+      runSpacing: LayoutConstants.spacingXs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        DetailsSeasonListWrapper(itemUrl: widget.itemUrl, inline: true),
+        DetailsEpisodeFilterBar(
+          itemUrl: widget.itemUrl,
+          totalEpisodes: episodes.length,
+          batchSize: batchSize,
+          labelledSort: true,
+        ),
+      ],
+    );
+    final search = _EpisodeSearchField(
+      controller: _search,
+      hint: l10n.searchEpisodes,
+      onChanged: (value) => setState(() => _query = value),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: LayoutConstants.spacingMd),
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 12,
-            children: [
-              Text(
-                AppLocalizations.of(context)!.episodes,
-                style: Theme.of(context).textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              DetailsEpisodeFilterBar(
-                itemUrl: itemUrl,
-                totalEpisodes: episodes.length,
-                batchSize: batchSize,
-              ),
-            ],
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth >= 900) {
+                return Row(
+                  children: [
+                    title,
+                    const SizedBox(width: LayoutConstants.spacingMd),
+                    Expanded(child: controls),
+                    const SizedBox(width: LayoutConstants.spacingMd),
+                    SizedBox(width: 300, child: search),
+                  ],
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  title,
+                  const SizedBox(height: LayoutConstants.spacingSm),
+                  controls,
+                  const SizedBox(height: LayoutConstants.spacingSm),
+                  search,
+                ],
+              );
+            },
           ),
         ),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final double crossAxisExtent = constraints.maxWidth;
-            final int crossAxisCount = (crossAxisExtent / 480).ceil().clamp(
-              1,
-              5,
-            );
-            final int rowCount = (displayedEpisodes.length / crossAxisCount)
-                .ceil();
+        if (displayedEpisodes.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: LayoutConstants.spacingMd,
+            ),
+            child: Text(
+              l10n.noEpisodesFound,
+              style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          )
+        else
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final int crossAxisCount =
+                  (constraints.maxWidth /
+                          DetailsDesktopEpisodeColumn.minCellWidth)
+                      .floor()
+                      .clamp(1, DetailsDesktopEpisodeColumn.maxColumns);
+              final int rowCount = (displayedEpisodes.length / crossAxisCount)
+                  .ceil();
 
-            return Column(
-              children: List.generate(rowCount, (rowIndex) {
-                final int startIndex = rowIndex * crossAxisCount;
-                final int endIndex = (startIndex + crossAxisCount).clamp(
-                  0,
-                  displayedEpisodes.length,
-                );
-                final rowEpisodes = displayedEpisodes.sublist(
-                  startIndex,
-                  endIndex,
-                );
+              return Column(
+                children: List.generate(rowCount, (rowIndex) {
+                  final int startIndex = rowIndex * crossAxisCount;
+                  final int endIndex = (startIndex + crossAxisCount).clamp(
+                    0,
+                    displayedEpisodes.length,
+                  );
+                  final rowEpisodes = displayedEpisodes.sublist(
+                    startIndex,
+                    endIndex,
+                  );
 
-                return Padding(
-                  padding: EdgeInsets.only(
-                    bottom: rowIndex < rowCount - 1 ? 16 : 0,
-                  ),
-                  child: IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var i = 0; i < crossAxisCount; i++)
-                          Expanded(
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                left: i == 0 ? 0 : 8,
-                                right: i == crossAxisCount - 1 ? 0 : 8,
-                              ),
-                              child: i < rowEpisodes.length
-                                  ? EpisodeCard(
-                                      episode: rowEpisodes[i],
-                                      parentItem: parentItem,
-                                    ) as Widget
-                                  : const SizedBox.shrink(),
-                            ),
-                          ),
-                      ],
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      bottom: rowIndex < rowCount - 1 ? 14 : 0,
                     ),
-                  ),
-                );
-              }),
-            );
-          },
-        ),
+                    child: IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var i = 0; i < crossAxisCount; i++)
+                            Expanded(
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                  left: i == 0 ? 0 : 7,
+                                  right: i == crossAxisCount - 1 ? 0 : 7,
+                                ),
+                                child: i < rowEpisodes.length
+                                    ? EpisodeCard(
+                                        episode: rowEpisodes[i],
+                                        parentItem: widget.parentItem,
+                                      ) as Widget
+                                    : const SizedBox.shrink(),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+              );
+            },
+          ),
       ],
+    );
+  }
+}
+
+/// The episode grid's search: a pill field on the surface, as in the header.
+class _EpisodeSearchField extends StatelessWidget {
+  const _EpisodeSearchField({
+    required this.controller,
+    required this.hint,
+    required this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(LayoutConstants.radiusPill),
+      borderSide: BorderSide(color: cs.outlineVariant),
+    );
+    return SizedBox(
+      height: 44,
+      child: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) => TextField(
+          controller: controller,
+          onChanged: onChanged,
+          textInputAction: TextInputAction.search,
+          style: TextStyle(color: cs.onSurface, fontSize: 14),
+          decoration: InputDecoration(
+            hintText: hint,
+            isDense: true,
+            filled: true,
+            fillColor: cs.surfaceContainer,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+            prefixIcon: Icon(
+              Icons.search_rounded,
+              size: 20,
+              color: cs.onSurfaceVariant,
+            ),
+            suffixIcon: controller.text.isEmpty
+                ? null
+                : IconButton(
+                    icon: const Icon(Icons.close_rounded, size: 18),
+                    color: cs.onSurfaceVariant,
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).deleteButtonTooltip,
+                    onPressed: () {
+                      controller.clear();
+                      onChanged('');
+                    },
+                  ),
+            border: border,
+            enabledBorder: border,
+            focusedBorder: border.copyWith(
+              borderSide: BorderSide(color: cs.primary, width: 1.5),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

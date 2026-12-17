@@ -8,6 +8,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/image_fallbacks.dart';
 import '../../../../core/utils/layout_constants.dart';
 import '../../../../core/utils/responsive_breakpoints.dart';
+import '../../../../shared/widgets/aero_controls.dart';
 import '../../../../shared/widgets/multimedia_card.dart';
 import '../library_provider.dart';
 
@@ -119,6 +120,9 @@ class _BookmarksTabState extends ConsumerState<BookmarksTab>
     debugLabel: 'bookmarks grid focus return',
   );
 
+  /// The collection chip that is on; null is All.
+  MultimediaContentType? _collection;
+
   @override
   void dispose() {
     _focusReturn.dispose();
@@ -169,39 +173,110 @@ class _BookmarksTabState extends ConsumerState<BookmarksTab>
       LibraryLoading() => const Center(child: AppLoadingIndicator()),
       LibraryError(message: final msg) => Center(child: Text(msg)),
       LibraryEmpty() => _buildEmpty(context),
-      LibrarySuccess(items: final items) => GridView.builder(
-        padding: const EdgeInsets.fromLTRB(
-          LayoutConstants.spacingMd,
-          LayoutConstants.spacingMd,
-          LayoutConstants.spacingMd,
-          0,
-        ).copyWith(
-          bottom: LayoutConstants.shellBottomContentPadding(context),
-        ),
-        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-          maxCrossAxisExtent: totalHeight,
-          childAspectRatio: 2 / 3.4,
-          crossAxisSpacing: LayoutConstants.spacingMd,
-          mainAxisSpacing: LayoutConstants.spacingMd,
-        ),
-        itemCount: items.length,
-        itemBuilder: (context, index) {
-          final item = items[index];
-          return MultimediaCard(
-            key: ValueKey(item.url),
-            // Keyed by URL, not by index: the index is what moves when a
-            // bookmark is added or removed while the viewer is away.
-            focusNode: _focusReturn.nodeFor(item.url),
-            imageUrl:
-                AppImageFallbacks.poster(item.posterUrl, label: item.title) ??
-                '',
-            title: item.title,
-            heroTag: 'lib_bookmark_${item.url}_$index',
-            onTap: () => _openDetails(item),
-          );
-        },
+      LibrarySuccess(items: final all) => _buildCollection(
+        context,
+        all,
+        totalHeight,
       ),
     };
+  }
+
+  /// The chips for the kinds of title this library holds, and the grid
+  /// narrowed to the one that is on. A library of one
+  /// kind gets no chips: a row whose only choice is already made is noise.
+  Widget _buildCollection(
+    BuildContext context,
+    List<MultimediaItem> all,
+    double totalHeight,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final present = {for (final item in all) item.contentType};
+    final kinds = <(MultimediaContentType, String)>[
+      (MultimediaContentType.movie, l10n.movies),
+      (MultimediaContentType.series, l10n.series),
+      (MultimediaContentType.anime, l10n.anime),
+      (MultimediaContentType.livestream, l10n.liveStreams),
+    ].where((k) => present.contains(k.$1)).toList();
+    final showChips = kinds.length > 1 ||
+        (kinds.length == 1 && present.length > 1);
+    // A chip whose last title was removed while it was on falls back to All
+    // rather than leaving an empty grid behind a choice that is gone.
+    final collection = showChips && present.contains(_collection)
+        ? _collection
+        : null;
+    final items = collection == null
+        ? all
+        : all.where((i) => i.contentType == collection).toList();
+
+    final grid = GridView.builder(
+      padding: EdgeInsets.fromLTRB(
+        LayoutConstants.spacingMd,
+        showChips ? LayoutConstants.spacingSm : LayoutConstants.spacingMd,
+        LayoutConstants.spacingMd,
+        0,
+      ).copyWith(
+        bottom: LayoutConstants.shellBottomContentPadding(context),
+      ),
+      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: totalHeight,
+        childAspectRatio: 2 / 3.4,
+        crossAxisSpacing: LayoutConstants.spacingMd,
+        mainAxisSpacing: LayoutConstants.spacingMd,
+      ),
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        final item = items[index];
+        return MultimediaCard(
+          key: ValueKey(item.url),
+          // Keyed by URL, not by index: the index is what moves when a
+          // bookmark is added or removed while the viewer is away.
+          focusNode: _focusReturn.nodeFor(item.url),
+          imageUrl:
+              AppImageFallbacks.poster(item.posterUrl, label: item.title) ??
+              '',
+          title: item.title,
+          heroTag: 'lib_bookmark_${item.url}_$index',
+          onTap: () => _openDetails(item),
+        );
+      },
+    );
+    if (!showChips) return grid;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          // Room below the chips for the focus ring, which paints outside
+          // the chip and would be clipped by the list's viewport.
+          height: 36 + LayoutConstants.spacingMd + 4,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(
+              LayoutConstants.spacingMd,
+              LayoutConstants.spacingMd,
+              LayoutConstants.spacingMd,
+              4,
+            ),
+            children: [
+              AeroChip(
+                label: l10n.all,
+                selected: collection == null,
+                onTap: () => setState(() => _collection = null),
+              ),
+              for (final (kind, label) in kinds) ...[
+                const SizedBox(width: LayoutConstants.spacingXs),
+                AeroChip(
+                  label: label,
+                  selected: collection == kind,
+                  onTap: () => setState(() => _collection = kind),
+                ),
+              ],
+            ],
+          ),
+        ),
+        Expanded(child: grid),
+      ],
+    );
   }
 
   Widget _buildEmpty(BuildContext context) {

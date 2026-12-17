@@ -2935,5 +2935,52 @@
         "type": "String"
       }
     }
+  },
+  "wherePlays": "Where it plays",
+  "@wherePlays": {
+    "description": "Heading of the details page panel listing the sources that have this title."
+  },
+  "wherePlaysSourceCount": "{count, plural, =1{1 source} other{{count} sources}}",
+  "@wherePlaysSourceCount": {
+    "description": "Count beside the Where it plays heading: how many sources found this title.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wherePlaysMatchCount": "{count, plural, =1{1 match} other{{count} matches}}",
+  "@wherePlaysMatchCount": {
+    "description": "Detail line of a Where it plays row: how many results that source returned for this title.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wherePlaysBest": "BEST",
+  "@wherePlaysBest": {
+    "description": "Badge on the Where it plays row whose top result matches the title exactly. Kept short; it sits in a small pill."
+  },
+  "episodeCountLabel": "{count, plural, =1{1 episode} other{{count} episodes}}",
+  "@episodeCountLabel": {
+    "description": "Heading of the episode grid on wide screens: how many episodes the selected season has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "episodesOldestFirst": "Oldest first",
+  "@episodesOldestFirst": {
+    "description": "Episode sort pill when episodes run from the first to the latest. Tapping flips the order."
+  },
+  "episodesNewestFirst": "Newest first",
+  "@episodesNewestFirst": {
+    "description": "Episode sort pill when episodes run from the latest to the first. Tapping flips the order."
+  },
+  "searchEpisodes": "Search episodes",
+  "@searchEpisodes": {
+    "description": "Hint in the episode grid's search field; matches an episode's name or number."
   }
 }

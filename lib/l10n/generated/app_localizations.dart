@@ -5159,6 +5159,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{extension} didn\'t accept this value, so it wasn\'t saved.'**
   String aniyomiSettingRejected(String extension);
+
+  /// Heading of the details page panel listing the sources that have this title.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it plays'**
+  String get wherePlays;
+
+  /// Count beside the Where it plays heading: how many sources found this title.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 source} other{{count} sources}}'**
+  String wherePlaysSourceCount(int count);
+
+  /// Detail line of a Where it plays row: how many results that source returned for this title.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 match} other{{count} matches}}'**
+  String wherePlaysMatchCount(int count);
+
+  /// Badge on the Where it plays row whose top result matches the title exactly. Kept short; it sits in a small pill.
+  ///
+  /// In en, this message translates to:
+  /// **'BEST'**
+  String get wherePlaysBest;
+
+  /// Heading of the episode grid on wide screens: how many episodes the selected season has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 episode} other{{count} episodes}}'**
+  String episodeCountLabel(int count);
+
+  /// Episode sort pill when episodes run from the first to the latest. Tapping flips the order.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get episodesOldestFirst;
+
+  /// Episode sort pill when episodes run from the latest to the first. Tapping flips the order.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get episodesNewestFirst;
+
+  /// Hint in the episode grid's search field; matches an episode's name or number.
+  ///
+  /// In en, this message translates to:
+  /// **'Search episodes'**
+  String get searchEpisodes;
 }
 
 class _AppLocalizationsDelegate

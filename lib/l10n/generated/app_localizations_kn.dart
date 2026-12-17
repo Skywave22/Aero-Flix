@@ -3074,4 +3074,52 @@ class AppLocalizationsKn extends AppLocalizations {
   String aniyomiSettingRejected(String extension) {
     return '$extension ಈ ಮೌಲ್ಯವನ್ನು ಒಪ್ಪಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಅದನ್ನು ಉಳಿಸಲಾಗಿಲ್ಲ.';
   }
+
+  @override
+  String get wherePlays => 'ಎಲ್ಲಿ ಪ್ಲೇ ಆಗುತ್ತದೆ';
+
+  @override
+  String wherePlaysSourceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ಮೂಲಗಳು',
+      one: '1 ಮೂಲ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wherePlaysMatchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ಫಲಿತಾಂಶಗಳು',
+      one: '1 ಫಲಿತಾಂಶ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wherePlaysBest => 'ಅತ್ಯುತ್ತಮ';
+
+  @override
+  String episodeCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ಎಪಿಸೋಡ್‌ಗಳು',
+      one: '1 ಎಪಿಸೋಡ್',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get episodesOldestFirst => 'ಹಳೆಯದು ಮೊದಲು';
+
+  @override
+  String get episodesNewestFirst => 'ಹೊಸದು ಮೊದಲು';
+
+  @override
+  String get searchEpisodes => 'ಎಪಿಸೋಡ್‌ಗಳನ್ನು ಹುಡುಕಿ';
 }

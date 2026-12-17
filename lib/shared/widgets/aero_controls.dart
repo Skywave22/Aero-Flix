@@ -106,10 +106,16 @@ class SourcePill extends StatelessWidget {
     required this.onTap,
     this.badge,
     this.focusNode,
+    this.leading,
   });
 
   final String name;
   final VoidCallback onTap;
+
+  /// Drawn in the accent disc instead of the stacked-layers glyph - the
+  /// Explore pill shows the mode it is browsing. Sized 17 and coloured
+  /// onPrimary by the caller.
+  final Widget? leading;
 
   /// Shown after the name - the DEBUG marker of a plugin loaded from disk.
   final Widget? badge;
@@ -141,11 +147,13 @@ class SourcePill extends StatelessWidget {
                 color: colorScheme.primary,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                Icons.layers_rounded,
-                size: 17,
-                color: colorScheme.onPrimary,
-              ),
+              child:
+                  leading ??
+                  Icon(
+                    Icons.layers_rounded,
+                    size: 17,
+                    color: colorScheme.onPrimary,
+                  ),
             ),
             const SizedBox(width: 8),
             Flexible(
@@ -185,6 +193,7 @@ class SurfaceCircleButton extends StatelessWidget {
     this.enabled = true,
     this.focusNode,
     this.tooltip,
+    this.active = false,
   });
 
   final IconData icon;
@@ -193,6 +202,9 @@ class SurfaceCircleButton extends StatelessWidget {
   final bool enabled;
   final FocusNode? focusNode;
   final String? tooltip;
+
+  /// Fills the disc with the accent - a filter that is narrowing the page.
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
@@ -208,19 +220,96 @@ class SurfaceCircleButton extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: colorScheme.surfaceContainerHigh.withValues(alpha: 0.85),
-          border: Border.all(color: colorScheme.outlineVariant),
+          color: active
+              ? colorScheme.primary
+              : colorScheme.surfaceContainerHigh.withValues(alpha: 0.85),
+          border: Border.all(
+            color: active ? colorScheme.primary : colorScheme.outlineVariant,
+          ),
         ),
         child: Icon(
           icon,
           size: size * 0.45,
-          color: enabled
-              ? colorScheme.onSurface
-              : colorScheme.onSurfaceVariant.withValues(alpha: 0.35),
+          color: !enabled
+              ? colorScheme.onSurfaceVariant.withValues(alpha: 0.35)
+              : active
+              ? colorScheme.onPrimary
+              : colorScheme.onSurface,
         ),
       ),
     );
     final message = tooltip;
     return message == null ? button : Tooltip(message: message, child: button);
+  }
+}
+
+/// A collection or season chip: an outlined pill on the surface, filled with
+/// the text colour when it is the one selected - the inverse of everything
+/// around it, so the current choice reads at a glance from across a room.
+class AeroChip extends StatelessWidget {
+  const AeroChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.icon,
+    this.height = 36,
+    this.focusNode,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final IconData? icon;
+  final double height;
+  final FocusNode? focusNode;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final foreground = selected
+        ? colorScheme.surface
+        : colorScheme.onSurfaceVariant;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: CardsWrapper(
+        onTap: onTap,
+        focusNode: focusNode,
+        scaleFactor: 1.01,
+        borderRadius: BorderRadius.circular(height / 2),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          height: height,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? colorScheme.onSurface : colorScheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(height / 2),
+            border: Border.all(
+              color: selected ? colorScheme.onSurface : colorScheme.outlineVariant,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 16, color: foreground),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  color: foreground,
+                  fontSize: 14,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

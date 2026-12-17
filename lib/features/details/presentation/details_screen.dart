@@ -507,8 +507,8 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
     );
   }
 
-  /// Content rendered below the hero section: season chips, episodes,
-  /// cast, trailers, and recommendations.
+  /// Content rendered below the hero section: episodes (with their season
+  /// chips), cast, trailers, and recommendations.
   Widget _buildDesktopContentBelow(
     BuildContext context,
     MultimediaItem item,
@@ -520,7 +520,7 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Loading / Error / Season chips
+        // Loading / Error
         if (detailsState is AsyncLoading)
           Column(
             mainAxisSize: MainAxisSize.min,
@@ -533,13 +533,12 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
           Text(
             l10n.errorPrefix(detailsState.error.toString()),
             style: TextStyle(color: Theme.of(context).colorScheme.error),
-          )
-        else if (!isMovie && details?.episodes != null)
-          DetailsSeasonListWrapper(itemUrl: widget.item.url),
+          ),
 
         const SizedBox(height: 16),
 
-        // Episode grid (non-sliver version)
+        // Episode grid (non-sliver version); its header carries the season
+        // chips beside the count, the order and the search.
         DetailsDesktopEpisodeColumn(
           parentItem: item,
           itemUrl: widget.item.url,

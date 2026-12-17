@@ -93,6 +93,30 @@ class ProviderSearchSection extends ConsumerStatefulWidget {
     this.imdbId,
   });
 
+  /// Opens one of this search's results on its details page, carrying what
+  /// the page that searched already knows: the provider, the content type and
+  /// the metadata ids. The rail and the Where it plays panel open the same way.
+  static void openResult(
+    BuildContext context,
+    MultimediaItem item, {
+    required String providerName,
+    String? parentMediaType,
+    int? tmdbId,
+    String? imdbId,
+  }) {
+    final enrichedItem = item.copyWith(
+      provider: providerName,
+      contentType: parentMediaType != null
+          ? MultimediaItem.parseContentType(parentMediaType)
+          : item.contentType,
+      tmdbId: tmdbId ?? item.tmdbId,
+      imdbId: imdbId ?? item.imdbId,
+    );
+    DetailsRoute(
+      $extra: DetailsRouteExtra(item: enrichedItem),
+    ).push<void>(context);
+  }
+
   @override
   ConsumerState<ProviderSearchSection> createState() =>
       _ProviderSearchSectionState();
@@ -265,22 +289,14 @@ class _ProviderSearchSectionState extends ConsumerState<ProviderSearchSection> {
                         final providerName = data['providerName'] as String;
 
                         return CardsWrapper(
-                          onTap: () {
-                            // Enrich item with provider, content type, and metadata IDs before navigation
-                            final enrichedItem = item.copyWith(
-                              provider: providerName,
-                              contentType: widget.parentMediaType != null
-                                  ? MultimediaItem.parseContentType(
-                                      widget.parentMediaType,
-                                    )
-                                  : item.contentType,
-                              tmdbId: widget.tmdbId ?? item.tmdbId,
-                              imdbId: widget.imdbId ?? item.imdbId,
-                            );
-                            DetailsRoute(
-                              $extra: DetailsRouteExtra(item: enrichedItem),
-                            ).push<void>(context);
-                          },
+                          onTap: () => ProviderSearchSection.openResult(
+                            context,
+                            item,
+                            providerName: providerName,
+                            parentMediaType: widget.parentMediaType,
+                            tmdbId: widget.tmdbId,
+                            imdbId: widget.imdbId,
+                          ),
                           child: SizedBox(
                             width: 220,
                             child: Card(

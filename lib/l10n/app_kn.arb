@@ -811,5 +811,13 @@
   "seanimeSettingDefault": "ಡೀಫಾಲ್ಟ್: {value}",
   "seanimeSettingsOutdated": "ಅಪ್‌ಡೇಟ್‌ನಲ್ಲಿ ಈ ಎಕ್ಸ್‌ಟೆನ್ಶನ್‌ನ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಬದಲಾಗಿವೆ. ಮತ್ತೆ ಬಳಸಲು ಅವುಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಉಳಿಸಿ.",
   "seanimeSettingsRequired": "ಈ ಎಕ್ಸ್‌ಟೆನ್ಶನ್ ಬಳಸಲು ಅಗತ್ಯ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ.",
-  "aniyomiSettingRejected": "{extension} ಈ ಮೌಲ್ಯವನ್ನು ಒಪ್ಪಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಅದನ್ನು ಉಳಿಸಲಾಗಿಲ್ಲ."
+  "aniyomiSettingRejected": "{extension} ಈ ಮೌಲ್ಯವನ್ನು ಒಪ್ಪಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಅದನ್ನು ಉಳಿಸಲಾಗಿಲ್ಲ.",
+  "wherePlays": "ಎಲ್ಲಿ ಪ್ಲೇ ಆಗುತ್ತದೆ",
+  "wherePlaysSourceCount": "{count, plural, =1{1 ಮೂಲ} other{{count} ಮೂಲಗಳು}}",
+  "wherePlaysMatchCount": "{count, plural, =1{1 ಫಲಿತಾಂಶ} other{{count} ಫಲಿತಾಂಶಗಳು}}",
+  "wherePlaysBest": "ಅತ್ಯುತ್ತಮ",
+  "episodeCountLabel": "{count, plural, =1{1 ಎಪಿಸೋಡ್} other{{count} ಎಪಿಸೋಡ್‌ಗಳು}}",
+  "episodesOldestFirst": "ಹಳೆಯದು ಮೊದಲು",
+  "episodesNewestFirst": "ಹೊಸದು ಮೊದಲು",
+  "searchEpisodes": "ಎಪಿಸೋಡ್‌ಗಳನ್ನು ಹುಡುಕಿ"
 }

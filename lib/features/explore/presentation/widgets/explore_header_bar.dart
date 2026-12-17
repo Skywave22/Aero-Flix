@@ -7,7 +7,9 @@ import 'package:skystream/features/explore/presentation/delegates/explore_search
 import 'package:skystream/features/explore/presentation/widgets/unified_filter_dialog.dart';
 import 'package:skystream/features/explore/data/explore_filter_provider.dart';
 import 'package:skystream/features/explore/data/explore_mode_provider.dart';
-import 'package:skystream/features/explore/presentation/widgets/hover_border_gradient.dart';
+import 'package:skystream/features/explore/presentation/widgets/hover_border_gradient.dart'
+    show AnimeLogoPainter;
+import 'package:skystream/shared/widgets/aero_controls.dart';
 import 'package:skystream/features/explore/presentation/widgets/explore_mode_selector_dialog.dart';
 
 import 'dart:async';
@@ -16,7 +18,8 @@ import '../../../../core/router/app_router.dart';
 
 /// A custom header bar for the explore screen in widescreen/desktop layout.
 ///
-/// Contains: carousel prev/next arrows, capsule search, filter chip.
+/// Contains: carousel prev/next arrows, the mode pill, capsule search and the
+/// filter button - the same pieces, in the same order, as Home's header.
 class ExploreHeaderBar extends ConsumerWidget {
   final FocusNode searchFocusNode;
 
@@ -48,148 +51,102 @@ class ExploreHeaderBar extends ConsumerWidget {
       child: Row(
         children: [
           // Carousel prev / next arrows
-          CardsWrapper(
-            scaleFactor: 1.01,
+          SurfaceCircleButton(
+            icon: Icons.chevron_left_rounded,
+            size: 36,
+            enabled: hasCarousel,
             onTap: () => onPrevious?.call(),
-            borderRadius: BorderRadius.circular(8),
-            child: Container(
-              width: 32,
-              height: 32,
-              alignment: Alignment.center,
-              child: Icon(
-                Icons.arrow_back_ios_new,
-                size: 14,
-                color: hasCarousel
-                    ? theme.colorScheme.onSurface
-                    : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
-              ),
-            ),
           ),
-          const SizedBox(width: 4),
-          CardsWrapper(
-            scaleFactor: 1.01,
+          const SizedBox(width: 6),
+          SurfaceCircleButton(
+            icon: Icons.chevron_right_rounded,
+            size: 36,
+            enabled: hasCarousel,
             onTap: () => onNext?.call(),
-            borderRadius: BorderRadius.circular(8),
-            child: Container(
-              width: 32,
-              height: 32,
-              alignment: Alignment.center,
-              child: Icon(
-                Icons.arrow_forward_ios,
-                size: 14,
-                color: hasCarousel
-                    ? theme.colorScheme.onSurface
-                    : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
-              ),
-            ),
           ),
 
           const SizedBox(width: 16),
 
-          CardsWrapper(
-            scaleFactor: 1.01,
-            onTap: () => showExploreModeSelectorDialog(context, ref),
-            borderRadius: BorderRadius.circular(LayoutConstants.radiusPill),
-            child: HoverBorderGradient(
-              onTap: () => showExploreModeSelectorDialog(context, ref),
-              child: Consumer(
-                builder: (context, ref, _) {
-                  final mode = ref.watch(exploreModeProvider);
-                  final isDark =
-                      Theme.of(context).brightness == Brightness.dark;
-                  final textColor = isDark ? Colors.white : Colors.black;
-
-                  Widget iconWidget;
-                  String labelText;
-
-                  switch (mode) {
-                    case ExploreModeType.movies:
-                      iconWidget = Icon(
-                        Icons.movie_outlined,
-                        size: 14,
-                        color: textColor,
-                      );
-                      labelText = l10n.exploreMovies;
-                      break;
-                    case ExploreModeType.anime:
-                      iconWidget = SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CustomPaint(
-                          painter: AnimeLogoPainter(color: textColor),
-                        ),
-                      );
-                      labelText = l10n.exploreAnime;
-                      break;
-                    case ExploreModeType.stremio:
-                      iconWidget = Icon(
-                        Icons.extension_outlined,
-                        size: 14,
-                        color: textColor,
-                      );
-                      labelText = 'Stremio Add-ons';
-                      break;
-                  }
-
-                  return Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      iconWidget,
-                      const SizedBox(width: 8),
-                      Text(
-                        labelText,
-                        style: TextStyle(
-                          color: textColor,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
+          // What this page browses - the same pill Home names its source with.
+          Consumer(
+            builder: (context, ref, _) {
+              final mode = ref.watch(exploreModeProvider);
+              final onPrimary = theme.colorScheme.onPrimary;
+              final (Widget glyph, String label) = switch (mode) {
+                ExploreModeType.movies => (
+                  Icon(Icons.movie_outlined, size: 17, color: onPrimary),
+                  l10n.exploreMovies,
+                ),
+                ExploreModeType.anime => (
+                  SizedBox(
+                    width: 15,
+                    height: 15,
+                    child: CustomPaint(
+                      painter: AnimeLogoPainter(color: onPrimary),
+                    ),
+                  ),
+                  l10n.exploreAnime,
+                ),
+                ExploreModeType.stremio => (
+                  Icon(
+                    Icons.extension_outlined,
+                    size: 17,
+                    color: onPrimary,
+                  ),
+                  l10n.stremioAddons,
+                ),
+              };
+              return SourcePill(
+                name: label,
+                leading: glyph,
+                onTap: () => showExploreModeSelectorDialog(context, ref),
+              );
+            },
           ),
 
           const SizedBox(width: 16),
 
           // Capsule search bar
           Expanded(
-            child: CardsWrapper(
-              scaleFactor: 1.01,
-              focusNode: searchFocusNode,
-              onTap: () => unawaited(showExploreSearch(context)),
-              borderRadius: BorderRadius.circular(LayoutConstants.radiusPill),
-              child: Container(
-                height: 38,
-                constraints: const BoxConstraints(maxWidth: 500),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest.withValues(
-                    alpha: 0.5,
-                  ),
-                  borderRadius: BorderRadius.circular(
-                    LayoutConstants.radiusPill,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.search,
-                      size: 18,
-                      color: theme.colorScheme.onSurfaceVariant,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: CardsWrapper(
+                scaleFactor: 1.01,
+                focusNode: searchFocusNode,
+                onTap: () => unawaited(showExploreSearch(context)),
+                borderRadius: BorderRadius.circular(LayoutConstants.radiusPill),
+                child: Container(
+                  height: 40,
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerHigh.withValues(
+                      alpha: 0.85,
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '${l10n.search}...',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: theme.colorScheme.onSurfaceVariant,
+                    border: Border.all(color: theme.colorScheme.outlineVariant),
+                    borderRadius: BorderRadius.circular(
+                      LayoutConstants.radiusPill,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.search_rounded,
+                        size: 19,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          '${l10n.search}...',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -207,8 +164,12 @@ class ExploreHeaderBar extends ConsumerWidget {
                   filters.selectedYear != null ||
                   filters.minRating != null;
 
-              return CardsWrapper(
-                scaleFactor: 1.01,
+              return SurfaceCircleButton(
+                icon: isStremio
+                    ? Icons.dashboard_customize_rounded
+                    : Icons.tune_rounded,
+                active: !isStremio && hasActiveFilter,
+                tooltip: isStremio ? 'Stremio Settings' : 'Filter',
                 onTap: () {
                   if (isStremio) {
                     const AddonsRoute().go(context);
@@ -221,29 +182,6 @@ class ExploreHeaderBar extends ConsumerWidget {
                     );
                   }
                 },
-                borderRadius: BorderRadius.circular(50),
-                child: Tooltip(
-                  message: isStremio ? 'Stremio Settings' : 'Filter',
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: (!isStremio && hasActiveFilter)
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.surfaceContainerHighest
-                                .withValues(alpha: 0.3),
-                    ),
-                    child: Icon(
-                      isStremio
-                          ? Icons.dashboard_customize_rounded
-                          : Icons.tune,
-                      color: theme.colorScheme.onSurface,
-                      size: 18,
-                    ),
-                  ),
-                ),
               );
             },
           ),
