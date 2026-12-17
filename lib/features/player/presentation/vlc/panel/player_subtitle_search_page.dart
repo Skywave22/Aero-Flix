@@ -633,7 +633,9 @@ class _LanguageChipState extends State<_LanguageChip> {
                 style: TextStyle(
                   fontSize: metrics.chipLabelSize,
                   fontWeight: FontWeight.w700,
-                  color: widget.selected ? Colors.white : metrics.secondaryText,
+                  color: widget.selected
+                      ? HotstarPlayerStyle.onAccent
+                      : metrics.secondaryText,
                 ),
               ),
             ),

@@ -36,11 +36,14 @@ class SettingsGroup extends StatelessWidget {
             horizontal: LayoutConstants.spacingMd,
             vertical: LayoutConstants.spacingSm,
           ),
+          // A quiet section label: the cards carry the weight, the label
+          // only says what the next one is about.
           child: Text(
             title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
               color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.3,
             ),
           ),
         ),
@@ -50,9 +53,13 @@ class SettingsGroup extends StatelessWidget {
           ),
           decoration: filled
               ? BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Theme.of(context).dividerColor),
+                  // The first surface step, not the scaffold's own colour:
+                  // on the near-black page the card has to read as a card.
+                  color: Theme.of(context).colorScheme.surfaceContainer,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                  ),
                 )
               : null,
           child: Column(children: children),
@@ -146,12 +153,14 @@ class _SettingsTileState extends State<SettingsTile> {
                 focusColor: Colors.transparent,
                 hoverColor: primary.withValues(alpha: 0.10),
                 leading: Container(
-                  padding: const EdgeInsets.all(LayoutConstants.spacingXs),
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
+                    color: primary.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
                   ),
-                  child: Icon(widget.icon, color: primary, size: 20),
+                  child: Icon(widget.icon, color: primary, size: 19),
                 ),
                 title: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -159,7 +168,7 @@ class _SettingsTileState extends State<SettingsTile> {
                     Flexible(
                       child: Text(
                         widget.title,
-                        style: const TextStyle(fontWeight: FontWeight.w500),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
                     if (widget.isBeta) ...[
@@ -223,7 +232,11 @@ class _SettingsTileState extends State<SettingsTile> {
                               )
                             : widget.trailing!,
                       )
-                    : const Icon(Icons.chevron_right_rounded, size: 20),
+                    : Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                 onTap: widget.onTap,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
@@ -235,7 +248,7 @@ class _SettingsTileState extends State<SettingsTile> {
         if (!widget.isLast && !showFocus)
           Divider(
             height: 1,
-            indent: 56,
+            indent: 68,
             endIndent: 16,
             color: Theme.of(context).dividerColor.withValues(alpha: 0.8),
           ),

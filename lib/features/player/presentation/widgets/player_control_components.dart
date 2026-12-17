@@ -626,6 +626,9 @@ class PlayerCenterPlayButton extends StatelessWidget {
                 // A paint, not a layer: no opacity or filter here, so nothing
                 // new is composited over the platform view.
                 color: Colors.black.withValues(alpha: 0.34),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.16),
+                ),
               ),
               // 0.52 keeps the glyph inside the disc; filling it reads as a
               // bare icon with a smudge behind it.

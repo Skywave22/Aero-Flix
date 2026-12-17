@@ -133,8 +133,88 @@ class AppTheme {
 
   /// Tabs and segmented buttons are ink responses rather than shaped buttons,
   /// so they take the wash instead of the ring.
-  static TabBarThemeData _tabBarTheme(ColorScheme cs) =>
-      TabBarThemeData(overlayColor: AppFocus.overlay(cs));
+  ///
+  /// The indicator is a short rounded bar under the label rather than a line
+  /// across the whole tab, and the bar's full-width divider is the page's
+  /// hairline.
+  static TabBarThemeData _tabBarTheme(ColorScheme cs) => TabBarThemeData(
+    overlayColor: AppFocus.overlay(cs),
+    indicatorSize: TabBarIndicatorSize.label,
+    indicator: UnderlineTabIndicator(
+      borderSide: BorderSide(color: cs.primary, width: 3),
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
+    ),
+    dividerColor: cs.outlineVariant,
+    labelColor: cs.primary,
+    unselectedLabelColor: cs.onSurfaceVariant,
+    labelStyle: const TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 14,
+      fontWeight: FontWeight.w700,
+    ),
+    unselectedLabelStyle: const TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 14,
+      fontWeight: FontWeight.w500,
+    ),
+  );
+
+  /// Rows: rounded, so a row's hover and focus wash has the card's corners.
+  static ListTileThemeData _listTileTheme(ColorScheme cs) => ListTileThemeData(
+    iconColor: cs.onSurfaceVariant,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+  );
+
+  /// The accent track with dark ink on the thumb when on; a plain raised
+  /// track when off. Focus keeps its thumb glyph, set where the theme is
+  /// built.
+  static WidgetStateProperty<Color?> _switchTrack(ColorScheme cs) =>
+      WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.disabled)) {
+          return cs.onSurface.withValues(alpha: 0.12);
+        }
+        return states.contains(WidgetState.selected)
+            ? cs.primary
+            : cs.surfaceContainerHighest;
+      });
+
+  static WidgetStateProperty<Color?> _switchThumb(ColorScheme cs) =>
+      WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.disabled)) {
+          return cs.onSurface.withValues(alpha: 0.38);
+        }
+        return states.contains(WidgetState.selected)
+            ? cs.onPrimary
+            : cs.onSurfaceVariant;
+      });
+
+  /// The off track's edge, so an off switch on a card is still a shape.
+  static WidgetStateProperty<Color?> _switchOutline(ColorScheme cs) =>
+      WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? Colors.transparent
+            : cs.outline,
+      );
+
+  /// A segmented control in the Library switch's terms: a tinted accent
+  /// segment on a hairline track.
+  static SegmentedButtonThemeData _segmentedTheme(ColorScheme cs) =>
+      SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? cs.primary.withValues(alpha: 0.18)
+                : Colors.transparent,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? cs.primary
+                : cs.onSurfaceVariant,
+          ),
+          side: WidgetStatePropertyAll(BorderSide(color: cs.outlineVariant)),
+          overlayColor: AppFocus.overlay(cs),
+        ),
+      );
 
   /// The dark scheme is spelled out rather than seeded. A seed hands back
   /// whatever tonal palette Material derives from it, and the brand is these
@@ -211,12 +291,18 @@ class AppTheme {
         ),
       ),
 
-      // List items sit one step above the scaffold, not on a raised card.
+      // Panels: the first surface step, a hairline edge and the 18 px
+      // corner every card in the app shares. No shadow: on a near-black page
+      // the edge is what separates a card.
       cardTheme: const CardThemeData(
-        color: backgroundRaised,
+        color: surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(18)),
+          side: BorderSide(color: outlineVariant),
+        ),
       ),
 
       // Material 3 Color Scheme
@@ -397,12 +483,17 @@ class AppTheme {
       outlinedButtonTheme: _outlinedButtonTheme(colorScheme),
       iconButtonTheme: _iconButtonTheme(colorScheme),
       tabBarTheme: _tabBarTheme(colorScheme),
+      listTileTheme: _listTileTheme(colorScheme),
+      segmentedButtonTheme: _segmentedTheme(colorScheme),
       // Every bare [InkWell] and [ListTile] in the app reads this one, so a
       // row that is not a button still shows where the remote is.
       focusColor: colorScheme.onSurface.withValues(alpha: 0.16),
 
       // Switch Theme
       switchTheme: SwitchThemeData(
+        trackColor: _switchTrack(colorScheme),
+        thumbColor: _switchThumb(colorScheme),
+        trackOutlineColor: _switchOutline(colorScheme),
         thumbIcon: WidgetStateProperty.resolveWith<Icon?>((states) {
           if ((states.contains(WidgetState.focused) &&
                   FocusVisibility.visible) ||
@@ -597,6 +688,9 @@ class AppTheme {
 
       // Switch Theme
       switchTheme: SwitchThemeData(
+        trackColor: _switchTrack(colorScheme),
+        thumbColor: _switchThumb(colorScheme),
+        trackOutlineColor: _switchOutline(colorScheme),
         thumbIcon: WidgetStateProperty.resolveWith<Icon?>((states) {
           if ((states.contains(WidgetState.focused) &&
                   FocusVisibility.visible) ||
@@ -655,6 +749,8 @@ class AppTheme {
       outlinedButtonTheme: _outlinedButtonTheme(colorScheme),
       iconButtonTheme: _iconButtonTheme(colorScheme),
       tabBarTheme: _tabBarTheme(colorScheme),
+      listTileTheme: _listTileTheme(colorScheme),
+      segmentedButtonTheme: _segmentedTheme(colorScheme),
       // Every bare [InkWell] and [ListTile] in the app reads this one, so a
       // row that is not a button still shows where the remote is.
       focusColor: colorScheme.onSurface.withValues(alpha: 0.16),

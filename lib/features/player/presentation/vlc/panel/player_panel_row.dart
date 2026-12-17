@@ -38,7 +38,7 @@ import '../../../../../shared/focus/app_focus.dart';
 /// still hold its text. The worst case is a white frame, where a row's label
 /// still measures 13:1 and its detail line 3.4:1 — and it is the detail line,
 /// not the label, that sets the floor.
-const Color kPanelSurface = Color(0xBF060608);
+const Color kPanelSurface = Color(0xBF060908);
 
 /// [kPanelSurface] with no glass in it, for the one place a colour has to be
 /// blended down onto the surface rather than drawn over it.
@@ -46,12 +46,12 @@ const Color kPanelSurface = Color(0xBF060608);
 /// A badge tint alpha-blended against a translucent base comes out translucent
 /// too, and a chip that lets the picture through is a chip with no edge. This
 /// is the same obsidian at full strength.
-const Color _kPanelSurfaceOpaque = Color(0xFF060608);
+const Color _kPanelSurfaceOpaque = Color(0xFF060908);
 
 /// Row background when focused. Solid rather than a scrim so it reads at a
 /// distance on a television.
-const Color _kRowFocused = Color(0xFF1E2530);
-const Color _kRowSelected = Color(0x141F80E0);
+const Color _kRowFocused = Color(0xFF1B2622);
+const Color _kRowSelected = Color(0x1434D399);
 
 /// How a row shows focus, selection and hover, in that order of precedence.
 BoxDecoration panelRowDecoration({
@@ -63,7 +63,7 @@ BoxDecoration panelRowDecoration({
     color: focused
         ? _kRowFocused
         : (hovered
-              ? const Color(0xFF151A22)
+              ? const Color(0xFF131B18)
               : (selected ? _kRowSelected : Colors.transparent)),
     borderRadius: BorderRadius.circular(10),
     border: Border.all(

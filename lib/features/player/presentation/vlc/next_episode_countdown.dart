@@ -899,7 +899,9 @@ class _CardButtonState extends State<_CardButton> {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: widget.filled
+                      ? HotstarPlayerStyle.onAccent
+                      : Colors.white,
                   fontSize: widget.isTv ? 16 : 13,
                   fontWeight: FontWeight.w700,
                   height: 1.2,

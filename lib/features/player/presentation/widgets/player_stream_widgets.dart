@@ -1123,7 +1123,7 @@ class _PlayerSeekBarState extends State<PlayerSeekBar> {
             child: Container(
               color: interval.isSkipSegment
                   ? HotstarPlayerStyle.skipSegment
-                  : Colors.white,
+                  : HotstarPlayerStyle.accent,
             ),
           ),
         ),

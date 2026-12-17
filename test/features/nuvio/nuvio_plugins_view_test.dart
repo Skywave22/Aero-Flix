@@ -300,7 +300,7 @@ void main() {
         await tester.pumpAndSettle();
 
         final theme = Theme.of(tester.element(find.text('Test Repo')));
-        final surface = theme.colorScheme.surface;
+        final surface = theme.colorScheme.surfaceContainer;
         final primary = theme.colorScheme.primary;
 
         // The header belongs to the card, so the card is what lights up.

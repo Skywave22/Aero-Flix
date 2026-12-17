@@ -190,7 +190,7 @@ void _touchTests() {
     final card = _cardDecoration(
       tester,
       find.text('Test Repo'),
-      theme.colorScheme.surface,
+      theme.colorScheme.surfaceContainer,
     );
     expect(
       (card.border! as Border).top.color,
@@ -436,7 +436,7 @@ void _focusAffordanceTests() {
 
       final surface = Theme.of(
         tester.element(find.text('Plugin A')),
-      ).colorScheme.surface;
+      ).colorScheme.surfaceContainer;
 
       final rowB = find.ancestor(
         of: find.text('Plugin B'),
@@ -494,7 +494,7 @@ void _focusAffordanceTests() {
       await tester.pumpAndSettle();
 
       final theme = Theme.of(tester.element(find.text('Test Repo')));
-      final surface = theme.colorScheme.surface;
+      final surface = theme.colorScheme.surfaceContainer;
       final primary = theme.colorScheme.primary;
 
       // Expand the repository so its plugin rows exist.

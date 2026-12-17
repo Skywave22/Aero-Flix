@@ -1177,12 +1177,12 @@ class _FocusableCardState extends State<_FocusableCard> {
           margin:
               widget.margin ?? const EdgeInsets.all(LayoutConstants.spacingMd),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(16),
+            color: theme.colorScheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: highlight
                   ? theme.colorScheme.primary
-                  : theme.dividerColor.withValues(alpha: 0.5),
+                  : theme.colorScheme.outlineVariant,
               width: highlight ? 2.0 : 1.0,
             ),
             boxShadow: highlight

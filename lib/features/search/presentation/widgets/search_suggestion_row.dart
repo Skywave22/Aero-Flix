@@ -212,9 +212,7 @@ class _SearchSuggestionRowState extends State<SearchSuggestionRow> {
     final isButtonHighlighted =
         _isButtonHovered || showFocusIndicator(context, _buttonNode.hasFocus);
 
-    final highlightColor = isDark
-        ? const Color(0xFF1F80E0)
-        : theme.colorScheme.primary;
+    final highlightColor = theme.colorScheme.primary;
     final rowHighlightBg = highlightColor.withValues(
       alpha: isDark ? 0.22 : 0.10,
     );

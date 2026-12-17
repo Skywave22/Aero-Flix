@@ -1058,7 +1058,7 @@ class _PanelTabButtonState extends State<_PanelTabButton> {
                   color: showFocusIndicator(context, _focused)
                       ? HotstarPlayerStyle.focusFill
                       : (_hovered
-                            ? const Color(0xFF151A22)
+                            ? const Color(0xFF131B18)
                             : Colors.transparent),
                 ),
                 // The indicator sits under the word, not under the column: an

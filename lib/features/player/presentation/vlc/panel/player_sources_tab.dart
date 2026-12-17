@@ -429,7 +429,9 @@ class _QualityChipState extends State<_QualityChip> {
                 child: Text(
                   widget.label,
                   style: TextStyle(
-                    color: active ? Colors.white : metrics.secondaryText,
+                    color: active
+                        ? HotstarPlayerStyle.onAccent
+                        : metrics.secondaryText,
                     fontSize: metrics.chipLabelSize,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.2,

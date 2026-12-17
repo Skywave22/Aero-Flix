@@ -31,7 +31,18 @@ class SettingsScreen extends ConsumerWidget {
     final generalSettings = ref.watch(generalSettingsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settings)),
+      // The page's name at display weight, as Library's is: Settings is a
+      // destination, not a sub-page.
+      appBar: AppBar(
+        toolbarHeight: 64,
+        title: Text(
+          l10n.settings,
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+          ),
+        ),
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 800),

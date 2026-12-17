@@ -139,7 +139,7 @@ class GlassPalette {
     final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     return GlassPalette._(
-      pane: isDark ? const Color(0xA6060608) : const Color(0xA6F4F4F7),
+      pane: isDark ? const Color(0xA6060908) : const Color(0xA6F4F4F7),
       paneShadow: cs.shadow.withValues(alpha: isDark ? 0.50 : 0.18),
       ink: cs.onSurface,
       cardFocusFill: cs.secondaryContainer,

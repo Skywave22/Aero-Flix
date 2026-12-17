@@ -325,7 +325,9 @@ class _EndedButtonState extends State<_EndedButton> {
                 children: [
                   Icon(
                     widget.icon,
-                    color: Colors.white,
+                    color: widget.filled
+                        ? HotstarPlayerStyle.onAccent
+                        : Colors.white,
                     size: widget.isTv ? 22 : 18,
                   ),
                   const SizedBox(width: 8),
@@ -335,7 +337,9 @@ class _EndedButtonState extends State<_EndedButton> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: Colors.white,
+                        color: widget.filled
+                            ? HotstarPlayerStyle.onAccent
+                            : Colors.white,
                         fontSize: fontSize,
                         fontWeight: FontWeight.w700,
                       ),
