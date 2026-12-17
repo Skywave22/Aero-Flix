@@ -6,7 +6,7 @@ on:
       branch:
         description: 'Branch to build'
         required: true
-        default: 'master'
+        default: 'main'
         type: string
       build_android:
         description: 'Build Android'
