@@ -64,6 +64,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get retry => 'Повторити';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'Скидання до заводських налаштувань';
 
   @override

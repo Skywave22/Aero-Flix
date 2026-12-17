@@ -64,6 +64,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get retry => 'পুনরায় চেষ্টা করুন';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'ফ্যাক্টরি রিসেট';
 
   @override

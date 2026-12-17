@@ -63,10 +63,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   final ValueNotifier<bool> _showBottomFade = ValueNotifier(false);
   final FocusNode _firstActionFocusNode = FocusNode();
 
-  /// Carousel controller exposed by ExploreCarousel via [onControllerReady].
-  /// Used by DashboardHeaderBar arrows.
-  HeroCarouselController? _carouselController;
-
   @override
   bool get wantKeepAlive => true;
 
@@ -74,11 +70,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
-  }
-
-  bool _isWidescreenForScroll() {
-    final profile = ref.read(deviceProfileProvider).asData?.value;
-    return profile?.isLargeScreen == true || context.isTabletOrLarger;
   }
 
   void _onScroll() {
@@ -92,11 +83,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       _showBottomFade.value = showFade;
     }
 
-    // On widescreen there is no mobile AppBar (opacity notifier).
-    // Skip all work to avoid per-frame overhead that
-    // can stall the rendering pipeline during bounce / direction-change.
-    if (_isWidescreenForScroll()) return;
-
+    // The header's background, on both layouts: a notifier, so a scroll
+    // repaints the header and nothing else, and only when the value moves.
     final opacity = (_scrollController.offset * 0.8 / 300).clamp(0.0, 1.0);
     if (opacity != _appBarOpacityNotifier.value) {
       _appBarOpacityNotifier.value = opacity;
@@ -135,37 +123,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final isWidescreen =
         profile?.isLargeScreen == true || context.isTabletOrLarger;
 
-    // On widescreen: no AppBar, no FAB — we use the DashboardHeaderBar instead.
-    // The header lives outside the scroll view in a plain Column so there is
-    // no SliverPersistentHeader / pinned-header interaction with scroll
-    // physics (which was causing scroll-direction-change jitter on iPad).
+    // On widescreen: no AppBar - the DashboardHeaderBar floats over the hero,
+    // which runs to the top of the window. It sits outside the scroll view,
+    // in a Stack, so there is no SliverPersistentHeader / pinned-header
+    // interaction with scroll physics (which was causing
+    // scroll-direction-change jitter on iPad).
     if (isWidescreen) {
       return Scaffold(
-        extendBodyBehindAppBar: false,
         backgroundColor: Colors.transparent,
-        body: Column(
+        body: Stack(
           children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: DashboardHeaderBar(
-                searchFocusNode: _firstActionFocusNode,
-                onShowProviderSelector: () =>
-                    _showProviderSelector(context, ref),
-                onPrevious: _carouselController != null
-                    ? () => _carouselController!.previousPage()
-                    : null,
-                onNext: _carouselController != null
-                    ? () => _carouselController!.nextPage()
-                    : null,
-              ),
-            ),
-            Expanded(
+            Positioned.fill(
               child: _buildBody(
                 context,
                 homeDataAsync,
                 generalSettings.watchHistoryEnabled,
                 syncedProgressAsync,
                 isWidescreen: true,
+              ),
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: ValueListenableBuilder<double>(
+                valueListenable: _appBarOpacityNotifier,
+                // The page's own colour fades in behind the controls as the
+                // rows scroll up under them; over the hero there is none.
+                builder: (context, opacity, child) => ColoredBox(
+                  color: Theme.of(context).scaffoldBackgroundColor
+                      .withValues(alpha: opacity),
+                  child: child,
+                ),
+                child: DashboardHeaderBar(
+                  searchFocusNode: _firstActionFocusNode,
+                  onShowProviderSelector: () =>
+                      _showProviderSelector(context, ref),
+                ),
               ),
             ),
           ],
@@ -232,11 +226,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: LayoutConstants.spacingMd),
-            child: SurfaceCircleButton(
-              icon: Icons.search_rounded,
-              focusNode: _firstActionFocusNode,
-              tooltip: l10n.search,
-              onTap: () => unawaited(showHomeSearch(context)),
+            child: PillActionGroup(
+              actions: [
+                PillAction(
+                  icon: Icons.search_rounded,
+                  focusNode: _firstActionFocusNode,
+                  tooltip: l10n.search,
+                  onTap: () => unawaited(showHomeSearch(context)),
+                ),
+                PillAction(
+                  icon: Icons.refresh_rounded,
+                  tooltip: l10n.refresh,
+                  onTap: () => ref.read(homeDataProvider.notifier).fetch(),
+                ),
+              ],
             ),
           ),
         ],
@@ -316,8 +319,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     movies: data['Trending']!.take(7).toList(),
                     scrollController: _scrollController,
                     onNavigateUp: () => _firstActionFocusNode.requestFocus(),
-                    onControllerReady: (c) =>
-                        setState(() => _carouselController = c),
                     showListButton: true,
                     onTap: (item) {
                       DetailsRoute($extra: DetailsRouteExtra(item: item))
@@ -331,8 +332,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     movies: data.values.first.take(7).toList(),
                     scrollController: _scrollController,
                     onNavigateUp: () => _firstActionFocusNode.requestFocus(),
-                    onControllerReady: (c) =>
-                        setState(() => _carouselController = c),
                     showListButton: true,
                     onTap: (item) {
                       DetailsRoute($extra: DetailsRouteExtra(item: item))
@@ -340,12 +339,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     },
                   ),
                 )
-              else if (!isWidescreen)
-                // No carousel — add top padding so content below doesn't
-                // overlap with the transparent app bar (mobile only).
+              else
+                // No carousel - add top padding so content below doesn't
+                // sit under the header floating over the page.
                 SliverPadding(
                   padding: EdgeInsets.only(
-                    top: MediaQuery.of(context).padding.top + kToolbarHeight,
+                    top: isWidescreen
+                        ? DashboardHeaderBar.extent
+                        : MediaQuery.of(context).padding.top + kToolbarHeight,
                   ),
                 ),
 
@@ -656,34 +657,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 
   Widget _buildCarouselShimmer(BuildContext context) {
+    // The hero's own box, edge to edge at every size, so the page does not
+    // jump when the artwork arrives - the same heights ExploreCarousel uses.
     final size = MediaQuery.sizeOf(context);
-    final heroHeight = size.height * 0.60;
     final isDesktop =
         size.width > LayoutConstants.exploreCarouselDesktopBreakpoint;
-
-    if (isDesktop) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: LayoutConstants.dashboardContentPadding,
-          vertical: LayoutConstants.spacingSm,
-        ),
-        child: SizedBox(
-          height: heroHeight,
-          width: double.infinity,
-          child: ShimmerPlaceholder(borderRadius: 18),
-        ),
-      );
-    } else {
-      return SizedBox(
-        height: heroHeight,
+    final heroHeight = size.height * (isDesktop ? 0.66 : 0.62);
+    return SizedBox(
+      height: heroHeight,
+      width: double.infinity,
+      child: ShimmerPlaceholder.rectangular(
         width: double.infinity,
-        child: ShimmerPlaceholder.rectangular(
-          width: double.infinity,
-          height: heroHeight,
-          borderRadius: 0,
-        ),
-      );
-    }
+        height: heroHeight,
+        borderRadius: 0,
+      ),
+    );
   }
 
   Widget _buildListShimmer(BuildContext context) {

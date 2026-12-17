@@ -64,6 +64,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get retry => 'Újra';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'Gyári adatok visszaállítása';
 
   @override

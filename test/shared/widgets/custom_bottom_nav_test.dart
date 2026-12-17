@@ -57,18 +57,33 @@ void main() {
     expect(tester.getRect(rings()).left, greaterThan(home.right - 1));
   });
 
-  testWidgets('the selected tab is labelled; the others are icons only', (
-    tester,
-  ) async {
+  testWidgets('every tab is an icon, named to a screen reader; the selected '
+      'one sits on the accent', (tester) async {
+    final semantics = tester.ensureSemantics();
     await pump(tester, Brightness.dark);
     await tester.pumpAndSettle();
-    final l10n = AppLocalizations.of(
-      tester.element(find.byType(CustomBottomNavBar)),
-    )!;
-    expect(find.text(l10n.home), findsOne);
-    for (final other in [l10n.search, l10n.explore, l10n.library]) {
-      expect(find.text(other), findsNothing, reason: other);
+    final context = tester.element(find.byType(CustomBottomNavBar));
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    for (final label in [
+      l10n.home,
+      l10n.search,
+      l10n.explore,
+      l10n.library,
+      l10n.settings,
+    ]) {
+      expect(find.text(label), findsNothing, reason: label);
+      expect(find.bySemanticsLabel(label), findsOne, reason: label);
     }
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.home_rounded)).color,
+      scheme.onPrimary,
+    );
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.explore_outlined)).color,
+      scheme.onSurfaceVariant,
+    );
+    semantics.dispose();
   });
 
   testWidgets('a narrow phone lays the bar out without overflowing', (

@@ -64,6 +64,9 @@ class AppLocalizationsMl extends AppLocalizations {
   String get retry => 'വീണ്ടും ശ്രമിക്കുക';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'ഫാക്ടറി റീസെറ്റ്';
 
   @override

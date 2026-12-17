@@ -64,6 +64,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get retry => 'Повторить';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'Сброс к заводским настройкам';
 
   @override

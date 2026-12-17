@@ -64,6 +64,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get retry => '重试';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => '恢复出厂设置';
 
   @override

@@ -64,6 +64,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get retry => '再試行';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => '初期化';
 
   @override

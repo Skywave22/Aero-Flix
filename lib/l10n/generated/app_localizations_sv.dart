@@ -64,6 +64,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get retry => 'Försök igen';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'Fabriksåterställning';
 
   @override

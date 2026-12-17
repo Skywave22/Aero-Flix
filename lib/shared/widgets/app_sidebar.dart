@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:aeroflix/l10n/generated/app_localizations.dart';
-import 'package:aeroflix/core/theme/app_theme.dart';
 
 import '../focus/app_focus.dart';
 
@@ -28,7 +27,8 @@ const int kSidebarDestinationCount = 5;
 const Key kSidebarRailKey = Key('sidebar-rail');
 
 /// The navigation of a tablet, desktop or television layout: a floating pill
-/// on the left edge, icons only at rest.
+/// on the left edge, icons only at rest, the current page a solid accent disc
+/// that fills the rail's width.
 ///
 /// It opens to show labels while a mouse is over it, or while a remote or
 /// keyboard is steering focus through it - never because a finger tapped an
@@ -48,8 +48,8 @@ class AppSidebar extends ConsumerStatefulWidget {
   });
 
   /// The rail's width at rest and open.
-  static const double collapsedWidth = 64;
-  static const double expandedWidth = 208;
+  static const double collapsedWidth = 72;
+  static const double expandedWidth = 216;
 
   @override
   ConsumerState<AppSidebar> createState() => _AppSidebarState();
@@ -154,12 +154,12 @@ class _AppSidebarState extends ConsumerState<AppSidebar> {
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
         width: open ? AppSidebar.expandedWidth : AppSidebar.collapsedWidth,
-        // 7 + a 1 px border on each side leaves the 48 an item needs.
+        // 7 + a 1 px border on each side leaves the 56 an item needs.
         padding: const EdgeInsets.all(7),
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: colorScheme.surfaceContainer.withValues(alpha: 0.94),
-          borderRadius: BorderRadius.circular(32),
+          color: colorScheme.surfaceContainerLow.withValues(alpha: 0.94),
+          borderRadius: BorderRadius.circular(36),
           border: Border.all(color: colorScheme.outlineVariant),
           boxShadow: [
             BoxShadow(
@@ -174,7 +174,7 @@ class _AppSidebarState extends ConsumerState<AppSidebar> {
           children: [
             for (final (i, (outlinedIcon, filledIcon, label))
                 in destinations.indexed) ...[
-              if (i > 0) const SizedBox(height: 6),
+              if (i > 0) const SizedBox(height: 12),
               _SidebarItem(
                 focusNode: widget.focusNodes[i],
                 icon: widget.currentIndex == i ? filledIcon : outlinedIcon,
@@ -230,7 +230,7 @@ class _SidebarItemState extends ConsumerState<_SidebarItem> {
   bool _isFocused = false;
   bool _isHovered = false;
 
-  static const double _size = 48;
+  static const double _size = 56;
 
   @override
   Widget build(BuildContext context) {
@@ -293,15 +293,23 @@ class _SidebarItemState extends ConsumerState<_SidebarItem> {
               duration: AppFocus.duration,
               height: _size,
               decoration: BoxDecoration(
-                // The accent as a gradient on the dark theme; flat on the
-                // light one, where white on mint would not read.
-                gradient: selected && isDark ? AppTheme.accentGradient : null,
+                // The accent, flat: one solid disc is the page you are on.
                 color: selected
-                    ? (isDark ? null : colorScheme.primary)
+                    ? colorScheme.primary
                     : (showFocus || _isHovered
                           ? colorScheme.onSurface.withValues(alpha: 0.1)
                           : Colors.transparent),
                 borderRadius: BorderRadius.circular(_size / 2),
+                // A soft glow of the accent on the dark theme, so the disc
+                // reads as lit rather than painted on.
+                boxShadow: selected && isDark
+                    ? [
+                        BoxShadow(
+                          color: colorScheme.primary.withValues(alpha: 0.32),
+                          blurRadius: 18,
+                        ),
+                      ]
+                    : null,
               ),
               // The ring in front, inside the shape: the rail clips its edge,
               // and a border in the decoration would pad the icon off-centre.
@@ -313,7 +321,7 @@ class _SidebarItemState extends ConsumerState<_SidebarItem> {
                 children: [
                   SizedBox.square(
                     dimension: _size,
-                    child: Icon(widget.icon, color: foreground, size: 22),
+                    child: Icon(widget.icon, color: foreground, size: 24),
                   ),
                   Expanded(
                     child: AnimatedOpacity(
@@ -326,8 +334,8 @@ class _SidebarItemState extends ConsumerState<_SidebarItem> {
                         overflow: TextOverflow.fade,
                         style: TextStyle(
                           color: foreground,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: 0.1,
                         ),
                       ),

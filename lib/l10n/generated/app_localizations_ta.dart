@@ -64,6 +64,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get retry => 'மீண்டும் முயற்சி செய்';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'தொழிற்சாலை மீட்டமைப்பு';
 
   @override

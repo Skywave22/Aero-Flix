@@ -64,6 +64,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get retry => 'Coba Lagi';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'Reset Pabrik';
 
   @override

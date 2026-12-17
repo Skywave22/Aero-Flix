@@ -64,6 +64,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get retry => 'Pokušaj ponovno';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'Vraćanje na tvorničke postavke';
 
   @override

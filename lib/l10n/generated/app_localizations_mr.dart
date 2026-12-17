@@ -64,6 +64,9 @@ class AppLocalizationsMr extends AppLocalizations {
   String get retry => 'पुन्हा प्रयत्न करा';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'फॅक्टरी रिसेट';
 
   @override

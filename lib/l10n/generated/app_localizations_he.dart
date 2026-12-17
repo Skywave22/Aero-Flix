@@ -64,6 +64,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get retry => 'נסה שוב';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'איפוס יצרן';
 
   @override

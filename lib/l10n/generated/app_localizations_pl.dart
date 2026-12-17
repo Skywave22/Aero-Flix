@@ -64,6 +64,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get retry => 'Ponów';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'Przywracanie ustawień fabrycznych';
 
   @override

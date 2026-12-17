@@ -64,6 +64,9 @@ class AppLocalizationsBe extends AppLocalizations {
   String get retry => 'Паўтарыць';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'Скід да заводскіх налад';
 
   @override

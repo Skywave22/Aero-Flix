@@ -64,6 +64,9 @@ class AppLocalizationsAz extends AppLocalizations {
   String get retry => 'Yenidən cəhd et';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'Zavod sıfırlaması';
 
   @override

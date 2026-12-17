@@ -64,6 +64,9 @@ class AppLocalizationsBg extends AppLocalizations {
   String get retry => 'Повторение';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'Фабрично нулиране';
 
   @override

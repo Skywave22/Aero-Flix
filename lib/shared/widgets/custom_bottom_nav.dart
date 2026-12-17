@@ -6,13 +6,12 @@ import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
 import '../focus/app_focus.dart';
 
-/// The phone's navigation: a bar docked to the bottom edge.
+/// The phone's navigation: a pill floating above the bottom edge.
 ///
-/// The selected tab opens into a labelled pill tinted with the accent; the
-/// other four are icons, which keeps five destinations at a thumb's reach on
-/// a 360 dp screen without truncating a label. The bar runs under the system
-/// gesture area rather than floating above it, so nothing scrolls past
-/// beneath it at the very bottom of the screen.
+/// Five icons at a thumb's reach, the current page a solid accent disc. The
+/// labels are the tabs' tooltips and their names to a screen reader; on a
+/// 360 dp screen five labels would only ever be truncated. The page scrolls
+/// on under the pill and shows around it, which is what makes it float.
 class CustomBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final void Function(int) onTap;
@@ -23,13 +22,19 @@ class CustomBottomNavBar extends StatelessWidget {
     required this.onTap,
   });
 
-  /// The bar's own height, above the system gesture inset it also covers.
-  static const double height = 68;
+  /// The pill's own height.
+  static const double barHeight = 64;
 
-  /// The share of the row the selected tab takes, within these bounds.
-  static const double _selectedShare = 0.36;
-  static const double _selectedMinWidth = 112;
-  static const double _selectedMaxWidth = 156;
+  /// The clear space between the pill and the system gesture inset.
+  static const double bottomGap = 12;
+
+  /// What the bar takes from the page above the system gesture inset: the
+  /// shell pads its content by this so the last row clears the pill.
+  static const double height = barHeight + bottomGap;
+
+  /// The pill stops growing here, so a phone in landscape or a narrow desktop
+  /// window keeps the icons together rather than spread edge to edge.
+  static const double _maxWidth = 440;
 
   @override
   Widget build(BuildContext context) {
@@ -64,55 +69,65 @@ class CustomBottomNavBar extends StatelessWidget {
 
     final colorScheme = Theme.of(context).colorScheme;
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    final shape = BorderRadius.circular(barHeight / 2);
 
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            // Nearly opaque: over the brightest poster the unselected icons
-            // still clear 3:1 (WCAG 1.4.11); the blur is for the edge.
-            color: colorScheme.surface.withValues(alpha: 0.9),
-            border: Border(
-              top: BorderSide(color: colorScheme.outlineVariant),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, bottomInset + bottomGap),
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _maxWidth),
+          child: DecoratedBox(
+            // The shadow outside the clip, so it lifts the pill off the page.
+            decoration: BoxDecoration(
+              borderRadius: shape,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.45),
+                  blurRadius: 24,
+                  offset: const Offset(0, 8),
+                ),
+              ],
             ),
-          ),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(10, 0, 10, bottomInset),
-            child: SizedBox(
-              height: height,
-              child: Material(
-                type: MaterialType.transparency,
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final width = constraints.maxWidth;
-                    final selectedWidth = (width * _selectedShare).clamp(
-                      _selectedMinWidth,
-                      _selectedMaxWidth,
-                    );
-                    final otherWidth =
-                        (width - selectedWidth) / (destinations.length - 1);
-                    return Row(
-                      children: [
-                        for (final (i, d) in destinations.indexed)
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 260),
-                            curve: Curves.easeOutCubic,
-                            width: i == currentIndex
-                                ? selectedWidth
-                                : otherWidth,
-                            child: _NavTabCell(
-                              destination: d,
-                              isSelected: i == currentIndex,
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                onTap(i);
-                              },
-                            ),
-                          ),
-                      ],
-                    );
-                  },
+            child: ClipRRect(
+              borderRadius: shape,
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    // Nearly opaque: over the brightest poster the unselected
+                    // icons still clear 3:1 (WCAG 1.4.11); the blur is for
+                    // the edge.
+                    color: colorScheme.surfaceContainerLow.withValues(
+                      alpha: 0.92,
+                    ),
+                    borderRadius: shape,
+                    border: Border.all(color: colorScheme.outlineVariant),
+                  ),
+                  child: SizedBox(
+                    height: barHeight,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Row(
+                          children: [
+                            for (final (i, d) in destinations.indexed)
+                              Expanded(
+                                child: _NavTabCell(
+                                  destination: d,
+                                  isSelected: i == currentIndex,
+                                  onTap: () {
+                                    HapticFeedback.selectionClick();
+                                    onTap(i);
+                                  },
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -141,34 +156,44 @@ class _NavTabCell extends StatefulWidget {
 class _NavTabCellState extends State<_NavTabCell> {
   bool _isFocused = false;
 
-  /// Padding, icon, gap and the first few letters of the label.
-  static const double _labelMinWidth = 14 + 24 + 8 + 24 + 14;
+  /// The disc: the pill's height less a 4 dp margin top and bottom.
+  static const double _size = 52;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final selected = widget.isSelected;
     final foreground = selected
-        ? colorScheme.primary
+        ? colorScheme.onPrimary
         : colorScheme.onSurfaceVariant;
 
     return Semantics(
       button: true,
       selected: selected,
       label: widget.destination.label,
+      excludeSemantics: true,
       child: Tooltip(
         message: widget.destination.label,
+        excludeFromSemantics: true,
         child: Center(
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 260),
+            duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
-            height: 48,
-            margin: const EdgeInsets.symmetric(horizontal: 3),
+            width: _size,
+            height: _size,
             decoration: BoxDecoration(
-              color: selected
-                  ? colorScheme.primary.withValues(alpha: 0.16)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(24),
+              color: selected ? colorScheme.primary : Colors.transparent,
+              shape: BoxShape.circle,
+              boxShadow: selected && isDark
+                  ? [
+                      BoxShadow(
+                        color: colorScheme.primary.withValues(alpha: 0.3),
+                        blurRadius: 16,
+                      ),
+                    ]
+                  : null,
               // The ring, and not a colour: the selected tab is already in
               // the accent, so focus there would otherwise show nothing at
               // all. A neutral ring, and none of it on a phone being tapped.
@@ -179,52 +204,20 @@ class _NavTabCellState extends State<_NavTabCell> {
             ),
             // The ink's own focus, so a tab is one stop for the keyboard.
             child: InkWell(
-              borderRadius: BorderRadius.circular(24),
+              customBorder: const CircleBorder(),
               focusColor: Colors.transparent,
-              hoverColor: colorScheme.primary.withValues(alpha: 0.08),
+              hoverColor: colorScheme.onSurface.withValues(alpha: 0.08),
               splashFactory: NoSplash.splashFactory,
               onFocusChange: (focused) => setState(() => _isFocused = focused),
               onTap: widget.onTap,
-              // The label joins the icon only once the cell has grown wide
-              // enough to hold both, so a tab opening or closing never lays
-              // out narrower than its contents.
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final icon = Icon(
-                    selected
-                        ? widget.destination.selectedIcon
-                        : widget.destination.icon,
-                    color: foreground,
-                    size: 24,
-                  );
-                  if (!selected || constraints.maxWidth < _labelMinWidth) {
-                    return Center(child: icon);
-                  }
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        icon,
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            widget.destination.label,
-                            maxLines: 1,
-                            softWrap: false,
-                            overflow: TextOverflow.fade,
-                            style: TextStyle(
-                              color: foreground,
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.1,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
+              child: Center(
+                child: Icon(
+                  selected
+                      ? widget.destination.selectedIcon
+                      : widget.destination.icon,
+                  color: foreground,
+                  size: 24,
+                ),
               ),
             ),
           ),

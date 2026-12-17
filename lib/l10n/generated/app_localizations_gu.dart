@@ -64,6 +64,9 @@ class AppLocalizationsGu extends AppLocalizations {
   String get retry => 'ફરી પ્રયાસ કરો';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'ફેક્ટરી રીસેટ';
 
   @override

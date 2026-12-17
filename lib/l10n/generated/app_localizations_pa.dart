@@ -64,6 +64,9 @@ class AppLocalizationsPa extends AppLocalizations {
   String get retry => 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'ਫੈਕਟਰੀ ਰੀਸੈੱਟ';
 
   @override

@@ -107,7 +107,11 @@ class SourcePill extends StatelessWidget {
     this.badge,
     this.focusNode,
     this.leading,
+    this.height = 40,
   });
+
+  /// 40 in a phone's app bar; the wide headers use 48.
+  final double height;
 
   final String name;
   final VoidCallback onTap;
@@ -129,7 +133,7 @@ class SourcePill extends StatelessWidget {
       focusNode: focusNode,
       borderRadius: BorderRadius.circular(999),
       child: Container(
-        height: 40,
+        height: height,
         padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
         decoration: BoxDecoration(
           color: colorScheme.surfaceContainerHigh.withValues(alpha: 0.85),
@@ -140,8 +144,8 @@ class SourcePill extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 32,
-              height: 32,
+              width: height - 8,
+              height: height - 8,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: colorScheme.primary,
@@ -155,7 +159,7 @@ class SourcePill extends StatelessWidget {
                     color: colorScheme.onPrimary,
                   ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: height > 40 ? 10 : 8),
             Flexible(
               child: Text(
                 name,
@@ -163,7 +167,7 @@ class SourcePill extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: colorScheme.onSurface,
-                  fontSize: 13.5,
+                  fontSize: height > 40 ? 15 : 13.5,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -240,6 +244,68 @@ class SurfaceCircleButton extends StatelessWidget {
     );
     final message = tooltip;
     return message == null ? button : Tooltip(message: message, child: button);
+  }
+}
+
+/// One button of a [PillActionGroup].
+class PillAction {
+  const PillAction({
+    required this.icon,
+    required this.onTap,
+    required this.tooltip,
+    this.focusNode,
+  });
+
+  final IconData icon;
+  final VoidCallback onTap;
+  final String tooltip;
+  final FocusNode? focusNode;
+}
+
+/// A phone header's actions in one pill - search and refresh side by side on
+/// a single surface, so the corner holds one shape rather than a row of discs.
+class PillActionGroup extends StatelessWidget {
+  const PillActionGroup({super.key, required this.actions});
+
+  final List<PillAction> actions;
+
+  static const double _size = 40;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      height: _size + 4,
+      padding: const EdgeInsets.all(1),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHigh.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final action in actions)
+            Tooltip(
+              message: action.tooltip,
+              child: CardsWrapper(
+                onTap: action.onTap,
+                focusNode: action.focusNode,
+                scaleFactor: 1.01,
+                borderRadius: BorderRadius.circular(_size / 2),
+                child: SizedBox.square(
+                  dimension: _size,
+                  child: Icon(
+                    action.icon,
+                    size: 20,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 

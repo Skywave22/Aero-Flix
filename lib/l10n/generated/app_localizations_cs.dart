@@ -64,6 +64,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get retry => 'Zkusit znovu';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'Tovární nastavení';
 
   @override

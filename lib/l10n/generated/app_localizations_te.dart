@@ -64,6 +64,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get retry => 'మళ్ళీ ప్రయత్నించండి';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'ఫ్యాక్టరీ రీసెట్';
 
   @override

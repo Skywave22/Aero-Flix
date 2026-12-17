@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import '../../../../core/router/app_router.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 import '../../../../core/utils/image_utils.dart';
@@ -385,12 +384,38 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
               )
             : current,
 
-        // Story-style progress, under the slide's buttons.
+        // Story-style progress, in line with the slide's buttons. The row
+        // lays out an invisible copy of the buttons ahead of the dots, so the
+        // dots start where the real ones end in any language, while staying
+        // out of the slide - which fades and scales on every change - and so
+        // holding still while the slides cross.
         if (widget.movies.length > 1)
           Positioned(
-            bottom: 22,
+            bottom: _contentBottom,
             left: _contentInset(isDesktop),
-            child: RepaintBoundary(child: _buildProgressIndicators()),
+            right: _contentInset(isDesktop),
+            child: Row(
+              children: [
+                Visibility(
+                  visible: false,
+                  maintainSize: true,
+                  maintainAnimation: true,
+                  maintainState: true,
+                  child: _buildActions(
+                    widget.movies[_currentSlide],
+                    isDesktop: isDesktop,
+                  ),
+                ),
+                const SizedBox(width: 20),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: RepaintBoundary(child: _buildProgressIndicators()),
+                  ),
+                ),
+              ],
+            ),
           ),
       ],
     );
@@ -408,6 +433,7 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
                 key: ValueKey('hcd_${entry.key}'),
                 isActive: currentIndex == entry.key,
                 fillController: _fillController,
+                onTap: () => _startTransitionTo(entry.key),
               ),
           ],
         );
@@ -654,7 +680,7 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
           Positioned(
             left: _contentInset(isDesktop),
             right: _contentInset(isDesktop),
-            bottom: 44,
+            bottom: _contentBottom,
             child: Transform.translate(
               offset: Offset(0, contentOffset),
               child: opacity >= 0.999
@@ -684,14 +710,21 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
   double _contentInset(bool isDesktop) =>
       isDesktop ? LayoutConstants.dashboardContentPadding : 20;
 
+  /// Where the slide's buttons, and the progress beside them, sit above the
+  /// hero's bottom edge.
+  static const double _contentBottom = 36;
+
+  /// The cream the hero's title is set in: the page's text colour, fixed,
+  /// because the hero is always dark artwork under a scrim - on the light
+  /// theme as well.
+  static const Color _heroInk = Color(0xFFF5F1E8);
+
   Widget _buildCarouselContent({
     required bool isDesktop,
     required MultimediaItem movie,
     required ThemeData theme,
     required BuildContext context,
   }) {
-    final l10n = AppLocalizations.of(context)!;
-    final logoUrl = movie.logoUrl;
     final title = movie.title;
     final provider = movie.provider;
     final genres = movie.tags ?? const <String>[];
@@ -714,169 +747,144 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
     }
 
     final score = movie.score;
+    // One line under the title on the wide layout: year, kind, the first
+    // genre and the source, the way a guide lists a programme.
     final meta = <String>[
       if (movie.year != null) '${movie.year}',
       ?type,
+      if (genres.isNotEmpty) genres.first,
+      if (provider != null && provider.isNotEmpty) provider,
     ];
     final metaStyle = TextStyle(
-      color: Colors.white.withValues(alpha: 0.85),
-      fontSize: isDesktop ? 15 : 13.5,
+      color: _heroInk.withValues(alpha: 0.78),
+      fontSize: 15,
       fontWeight: FontWeight.w600,
     );
 
     return Align(
       alignment: Alignment.bottomLeft,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 620),
+        constraints: BoxConstraints(maxWidth: isDesktop ? 720 : 620),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                if (provider != null && provider.isNotEmpty)
-                  GlassTag(provider, dot: theme.colorScheme.primary),
-                for (final genre in genres.take(isDesktop ? 3 : 2))
-                  GlassTag(genre),
-              ],
-            ),
+            _buildTitle(title, isDesktop: isDesktop),
             const SizedBox(height: 12),
-            if (logoUrl != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: _buildLogo(logoUrl, title, isDesktop: isDesktop),
-              )
-            else
-              _buildTitleFallback(title, isDesktop: isDesktop),
-            if (score != null || meta.isNotEmpty)
-              Row(
-                children: [
-                  if (score != null && score > 0) ...[
-                    const Icon(
-                      Icons.star_rounded,
-                      size: 17,
-                      color: Color(0xFFFBBF24),
-                    ),
-                    const SizedBox(width: 3),
-                    Text(score.toStringAsFixed(1), style: metaStyle),
-                    const SizedBox(width: 12),
-                  ],
-                  Flexible(
-                    child: Text(
-                      meta.join('   '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: metaStyle.copyWith(
-                        color: Colors.white.withValues(alpha: 0.7),
+            if (isDesktop) ...[
+              if (score != null && score > 0 || meta.isNotEmpty)
+                Row(
+                  children: [
+                    if (score != null && score > 0) ...[
+                      const Icon(
+                        Icons.star_rounded,
+                        size: 17,
+                        color: Color(0xFFFEBD00),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(score.toStringAsFixed(1), style: metaStyle),
+                      const SizedBox(width: 14),
+                    ],
+                    Flexible(
+                      child: Text(
+                        meta.join('   '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: metaStyle,
                       ),
                     ),
-                  ),
-                ],
-              ),
-            if (isDesktop && description.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Text(
-                description,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.78),
-                  fontSize: 15,
-                  height: 1.45,
+                  ],
                 ),
-              ),
-            ],
-            const SizedBox(height: 18),
-            // Not focus stops: on a remote the carousel is one target, and
-            // Select on it is this Play. A slide's buttons come and go with
-            // the slide, and focus inside one would fall out of the page
-            // every five seconds.
-            ExcludeFocus(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CustomButton(
-                    isPrimary: true,
-                    onPressed: _activateCurrent,
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: isDesktop ? 18 : 22,
-                        vertical: isDesktop ? 12 : 10,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.play_arrow_rounded, size: 24),
-                          const SizedBox(width: 6),
-                          Text(
-                            l10n.play,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+              if (description.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  description,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: _heroInk.withValues(alpha: 0.8),
+                    fontSize: 16,
+                    height: 1.5,
                   ),
-                  if (widget.showListButton) ...[
-                    const SizedBox(width: 10),
-                    _ListButton(item: movie),
-                  ],
+                ),
+              ],
+            ] else
+              // The phone's meta as outlined chips under the title.
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  if (provider != null && provider.isNotEmpty)
+                    GlassTag(provider, dot: theme.colorScheme.primary),
+                  if (movie.year != null) GlassTag('${movie.year}'),
+                  if (type != null) GlassTag(type),
+                  if (genres.isNotEmpty) GlassTag(genres.first),
                 ],
               ),
-            ),
+            SizedBox(height: isDesktop ? 22 : 18),
+            _buildActions(movie, isDesktop: isDesktop),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildLogo(String logoUrl, String title, {bool isDesktop = false}) {
-    final height = isDesktop ? 120.0 : 92.0;
-    final width = isDesktop ? 360.0 : 260.0;
-    if (logoUrl.toLowerCase().endsWith('.svg')) {
-      return SvgPicture.network(
-        logoUrl,
-        height: height,
-        width: width,
-        fit: BoxFit.contain,
-        alignment: Alignment.bottomLeft,
-        placeholderBuilder: (context) => SizedBox(height: height, width: width),
-        errorBuilder: (context, error, stackTrace) =>
-            _buildTitleFallback(title, isDesktop: isDesktop),
-      );
-    }
-    return CachedNetworkImage(
-      imageUrl: logoUrl,
-      httpHeaders: artworkHeadersFor(logoUrl),
-      height: height,
-      width: width,
-      fit: BoxFit.contain,
-      alignment: Alignment.bottomLeft,
-      placeholder: (context, url) => SizedBox(height: height, width: width),
-      errorWidget: (context, url, error) =>
-          _buildTitleFallback(title, isDesktop: isDesktop),
+  /// Play and, where offered, the My list toggle. Not focus stops: on a remote
+  /// the carousel is one target, and Select on it is this Play. A slide's
+  /// buttons come and go with the slide, and focus inside one would fall out
+  /// of the page every five seconds.
+  Widget _buildActions(MultimediaItem movie, {required bool isDesktop}) {
+    final l10n = AppLocalizations.of(context)!;
+    return ExcludeFocus(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CustomButton(
+            isPrimary: true,
+            onPressed: _activateCurrent,
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: isDesktop ? 22 : 24,
+                vertical: isDesktop ? 14 : 12,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.play_arrow_rounded, size: 26),
+                  const SizedBox(width: 6),
+                  Text(
+                    l10n.play,
+                    style: TextStyle(
+                      fontSize: isDesktop ? 17 : 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (widget.showListButton) ...[
+            const SizedBox(width: 12),
+            _ListButton(item: movie, size: isDesktop ? 52 : 48),
+          ],
+        ],
+      ),
     );
   }
 
-  Widget _buildTitleFallback(String title, {bool isDesktop = false}) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        title,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: isDesktop ? 52 : 38,
-          fontWeight: FontWeight.w800,
-          height: 1.02,
-          letterSpacing: isDesktop ? -1.5 : -1,
-          shadows: const [Shadow(color: Colors.black54, blurRadius: 16)],
-        ),
+  /// The title as the hero's headline: heavy, tight and in cream.
+  Widget _buildTitle(String title, {bool isDesktop = false}) {
+    return Text(
+      title,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        color: _heroInk,
+        fontSize: isDesktop ? 60 : 38,
+        fontWeight: FontWeight.w800,
+        height: 1.04,
+        letterSpacing: isDesktop ? -1.8 : -1.1,
+        shadows: const [Shadow(color: Colors.black45, blurRadius: 18)],
       ),
     );
   }
@@ -885,9 +893,10 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
 /// The hero's My list toggle: the same library the details page bookmarks
 /// into, keyed by the item's address.
 class _ListButton extends ConsumerWidget {
-  const _ListButton({required this.item});
+  const _ListButton({required this.item, this.size = 48});
 
   final MultimediaItem item;
+  final double size;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -898,6 +907,7 @@ class _ListButton extends ConsumerWidget {
       ),
     );
     return GlassCircleButton(
+      size: size,
       icon: inList ? Icons.check_rounded : Icons.add_rounded,
       iconColor: inList ? Theme.of(context).colorScheme.primary : null,
       tooltip: AppLocalizations.of(context)!.library,
@@ -915,22 +925,26 @@ class _ListButton extends ConsumerWidget {
 
 /// A single progress dot whose width animates with spring physics.
 ///
-/// When [isActive] toggles the dot springs between inactive (11 px) and active
-/// (35 px) width. The active dot also renders a fill bar driven by
-/// [fillController] that grows from 0 % → 100 % over the auto-advance interval.
+/// When [isActive] toggles the dot springs between a small round dot and an
+/// accent pill. The active pill also renders a fill driven by
+/// [fillController] that grows from 0 % to 100 % over the auto-advance
+/// interval. A pointer can pick a slide by its dot; a remote pages with Left
+/// and Right, so the dots are not focus stops.
 ///
 /// Each dot manages its own [AnimationController] for the spring width
-/// transition — only two dots tick per toggle. The fill bar is a separate
+/// transition - only two dots tick per toggle. The fill is a separate
 /// [AnimatedBuilder] that exists only on the active dot, so per-frame fill
 /// rebuilds are limited to exactly one dot.
 class _ProgressDot extends StatefulWidget {
   final bool isActive;
   final AnimationController fillController;
+  final VoidCallback onTap;
 
   const _ProgressDot({
     super.key,
     required this.isActive,
     required this.fillController,
+    required this.onTap,
   });
 
   @override
@@ -939,9 +953,9 @@ class _ProgressDot extends StatefulWidget {
 
 class _ProgressDotState extends State<_ProgressDot>
     with SingleTickerProviderStateMixin {
-  static const double _activeWidth = 40.0;
-  static const double _inactiveWidth = 16.0;
-  static const double _height = 3.0;
+  static const double _activeWidth = 30.0;
+  static const double _inactiveWidth = 8.0;
+  static const double _height = 8.0;
 
   late final AnimationController _controller;
 
@@ -979,40 +993,55 @@ class _ProgressDotState extends State<_ProgressDot>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        final t = _controller.value;
-        final width = _inactiveWidth + (_activeWidth - _inactiveWidth) * t;
+    final accent = Theme.of(context).colorScheme.primary;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        // A taller target than the dot itself, so it can be hit at all.
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 10),
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) {
+              final t = _controller.value;
+              final width =
+                  _inactiveWidth + (_activeWidth - _inactiveWidth) * t;
 
-        return Container(
-          width: width,
-          height: _height,
-          margin: const EdgeInsets.only(right: 6.0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(2),
-            color: Colors.white.withValues(alpha: widget.isActive ? 0.3 : 0.25),
-          ),
-          child: widget.isActive
-              ? ClipRRect(
-                  borderRadius: BorderRadius.circular(2),
-                  child: AnimatedBuilder(
-                    animation: widget.fillController,
-                    builder: (context, _) {
-                      return Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          width: _activeWidth * widget.fillController.value,
-                          height: _height,
-                          color: Theme.of(context).colorScheme.primary,
+              return Container(
+                width: width,
+                height: _height,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(_height / 2),
+                  color: widget.isActive
+                      ? accent.withValues(alpha: 0.35)
+                      : Colors.white.withValues(alpha: 0.38),
+                ),
+                child: widget.isActive
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(_height / 2),
+                        child: AnimatedBuilder(
+                          animation: widget.fillController,
+                          builder: (context, _) {
+                            return Align(
+                              alignment: Alignment.centerLeft,
+                              child: Container(
+                                width: _activeWidth *
+                                    widget.fillController.value,
+                                height: _height,
+                                color: accent,
+                              ),
+                            );
+                          },
                         ),
-                      );
-                    },
-                  ),
-                )
-              : null,
-        );
-      },
+                      )
+                    : null,
+              );
+            },
+          ),
+        ),
+      ),
     );
   }
 }

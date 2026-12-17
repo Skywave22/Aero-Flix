@@ -9,6 +9,7 @@ import 'package:aeroflix/core/utils/layout_constants.dart';
 import 'package:aeroflix/core/utils/responsive_breakpoints.dart';
 import 'package:aeroflix/shared/widgets/custom_bottom_nav.dart';
 import 'package:aeroflix/shared/widgets/app_sidebar.dart';
+import 'package:aeroflix/shared/widgets/app_brand_mark.dart';
 
 import 'package:aeroflix/l10n/generated/app_localizations.dart';
 import '../../features/settings/presentation/general_settings_provider.dart';
@@ -335,6 +336,16 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                               ),
                             ),
                           ),
+                          // The mark heads the rail's column, as a launcher's
+                          // icon heads its window - where there is room above
+                          // the centred rail for it.
+                          if (MediaQuery.sizeOf(context).height >= 560)
+                            const Positioned(
+                              left: 8,
+                              top: 18,
+                              width: AppSidebar.collapsedWidth,
+                              child: Center(child: AppBrandMark(size: 46)),
+                            ),
                           // Sidebar in its own traversal group, positioned second (top layer)
                           // No width: the rail sizes itself, and while it is
                           // open it lays over the content rather than

@@ -64,6 +64,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get retry => 'Reîncearcă';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'Resetare completă';
 
   @override

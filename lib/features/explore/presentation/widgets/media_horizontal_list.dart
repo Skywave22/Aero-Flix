@@ -174,9 +174,9 @@ class _MediaHorizontalListState extends State<MediaHorizontalList> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: isDesktop ? 24 : 19,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.2,
+                    fontSize: isDesktop ? 26 : 20,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
@@ -230,7 +230,7 @@ class _MediaHorizontalListState extends State<MediaHorizontalList> {
                           l10n.viewAll,
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            fontSize: 13,
+                            fontSize: isDesktop ? 15 : 14,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

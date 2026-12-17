@@ -64,6 +64,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get retry => 'Réessayer';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'Réinitialisation d\'usine';
 
   @override

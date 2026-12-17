@@ -64,6 +64,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get retry => 'Yeniden Dene';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'Fabrika Ayarlarına Sıfırla';
 
   @override

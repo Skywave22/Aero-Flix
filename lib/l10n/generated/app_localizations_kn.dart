@@ -64,6 +64,9 @@ class AppLocalizationsKn extends AppLocalizations {
   String get retry => 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ';
 
   @override
+  String get refresh => 'ರಿಫ್ರೆಶ್ ಮಾಡಿ';
+
+  @override
   String get factoryReset => 'ಫ್ಯಾಕ್ಟರಿ ರಿಸೆಟ್';
 
   @override

@@ -64,6 +64,9 @@ class AppLocalizationsMk extends AppLocalizations {
   String get retry => 'Обиди се повторно';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'Фабричко ресетирање';
 
   @override

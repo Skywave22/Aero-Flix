@@ -64,6 +64,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get retry => '재시도';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => '공장 초기화';
 
   @override

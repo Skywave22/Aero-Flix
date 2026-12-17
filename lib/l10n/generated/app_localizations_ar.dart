@@ -64,6 +64,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get retry => 'إعادة المحاولة';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'إعادة ضبط المصنع';
 
   @override

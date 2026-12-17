@@ -64,6 +64,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get retry => 'Δοκιμάστε ξανά';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'Επαναφορά εργοστασιακών ρυθμίσεων';
 
   @override

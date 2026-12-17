@@ -64,6 +64,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get retry => 'Repetir';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'Reposição de Fábrica';
 
   @override

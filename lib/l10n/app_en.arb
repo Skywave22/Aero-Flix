@@ -38,6 +38,10 @@
   },
   "updateAvailable": "Update Available",
   "retry": "Retry",
+  "refresh": "Refresh",
+  "@refresh": {
+    "description": "Tooltip of the header button that reloads the page from its source."
+  },
   "factoryReset": "Factory Reset",
   "startupError": "Startup Error",
   "general": "General",

@@ -64,6 +64,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get retry => 'Thử lại';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'Khôi phục cài đặt gốc';
 
   @override

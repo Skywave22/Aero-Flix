@@ -64,6 +64,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get retry => 'Opnieuw proberen';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'Fabrieksinstellingen';
 
   @override

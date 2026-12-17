@@ -279,6 +279,12 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get retry;
 
+  /// Tooltip of the header button that reloads the page from its source.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
   /// No description provided for @factoryReset.
   ///
   /// In en, this message translates to:

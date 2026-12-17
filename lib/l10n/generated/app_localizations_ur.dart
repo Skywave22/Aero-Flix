@@ -64,6 +64,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get retry => 'دوبارہ کوشش کریں';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'فیکٹری ری سیٹ';
 
   @override

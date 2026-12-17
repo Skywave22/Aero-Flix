@@ -64,6 +64,9 @@ class AppLocalizationsLv extends AppLocalizations {
   String get retry => 'Mēģināt vēlreiz';
 
   @override
+  String get refresh => 'Refresh';
+
+  @override
   String get factoryReset => 'Rūpnīcas iestatījumi';
 
   @override
