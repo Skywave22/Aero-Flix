@@ -67,7 +67,6 @@ const Map<String, Set<String>> _expected = <String, Set<String>>{
     // extension, loads on the first CloudStream call, never at registration.
     'cs3_engine',
     'device_info_plus',
-    'dynamic_color',
     'flutter_displaymode',
     'flutter_js_ng',
     'flutter_secure_storage',
@@ -143,7 +142,6 @@ const Map<String, Set<String>> _expected = <String, Set<String>>{
     'challenge_browser',
     'connectivity_plus',
     'device_info_plus',
-    'dynamic_color',
     'file_picker_darwin',
     'flutter_js_ng',
     'flutter_secure_storage_darwin',
@@ -168,7 +166,6 @@ const Map<String, Set<String>> _expected = <String, Set<String>>{
     // a page is created for a bot check. It needs libwebkit2gtk-4.1 to build
     // (CI installs it) and the runner's GtkOverlay around Flutter's view.
     'challenge_browser',
-    'dynamic_color',
     'flutter_js_ng',
     'flutter_secure_storage_linux',
     'jni',
@@ -192,7 +189,6 @@ const Map<String, Set<String>> _expected = <String, Set<String>>{
     // stays after it; Windows creates no WebView2 environment until then.
     'challenge_browser',
     'connectivity_plus',
-    'dynamic_color',
     'flutter_js_ng',
     'flutter_secure_storage_windows',
     'jni',

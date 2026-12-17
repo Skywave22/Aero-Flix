@@ -26,7 +26,7 @@ void main() {
   test(
     'light SnackBars use nearby surface colors instead of inverse colors',
     () {
-      final colorScheme = ColorScheme.fromSeed(seedColor: AppTheme.lightCoral);
+      final colorScheme = ColorScheme.fromSeed(seedColor: AppTheme.lightAccent);
       final theme = AppTheme.snackBarThemeFor(colorScheme);
 
       expect(theme.backgroundColor, colorScheme.surfaceContainerHigh);
@@ -52,8 +52,8 @@ void main() {
 
     test('both themes typeset in the bundled family', () {
       for (final theme in [
-        AppTheme.createDarkTheme(null),
-        AppTheme.createLightTheme(null),
+        AppTheme.createDarkTheme(),
+        AppTheme.createLightTheme(),
       ]) {
         final styles = <String, TextStyle?>{
           'displayLarge': theme.textTheme.displayLarge,
@@ -129,7 +129,7 @@ void main() {
       expect(licence, contains('GNU GENERAL PUBLIC LICENSE'));
       expect(licence, contains('Version 3, 29 June 2007'));
 
-      AppTheme.createDarkTheme(null);
+      AppTheme.createDarkTheme();
       final entries = await LicenseRegistry.licenses.toList();
       final own = entries.where((e) => e.packages.contains('SkyStream'));
       expect(own, hasLength(1), reason: 'registered once, however often a theme is built');
@@ -246,8 +246,8 @@ void main() {
     });
 
     for (final (name, theme) in [
-      ('dark', AppTheme.createDarkTheme(null)),
-      ('light', AppTheme.createLightTheme(null)),
+      ('dark', AppTheme.createDarkTheme()),
+      ('light', AppTheme.createLightTheme()),
     ]) {
       test('$name bodySmall clears AA on every surface it lands on', () {
         final style = theme.textTheme.bodySmall!;

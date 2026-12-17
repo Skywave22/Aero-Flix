@@ -100,7 +100,7 @@ Future<void> _open(WidgetTester tester) async {
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        theme: AppTheme.createDarkTheme(null),
+        theme: AppTheme.createDarkTheme(),
         home: Builder(
           builder: (ctx) => Scaffold(
             body: Center(

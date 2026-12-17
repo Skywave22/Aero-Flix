@@ -23,7 +23,6 @@ import 'core/theme/app_theme.dart';
 import 'core/storage/storage_service.dart';
 import 'core/network/doh_service.dart';
 
-import 'package:dynamic_color/dynamic_color.dart';
 
 import 'core/utils/app_utils.dart';
 import 'core/utils/linux_wakelock.dart';
@@ -200,18 +199,11 @@ class _AppRootState extends State<AppRoot> {
     }
 
     if (!_initialized) {
-      return Directionality(
+      return const Directionality(
         textDirection: TextDirection.ltr,
-        child: DynamicColorBuilder(
-          builder: (lightDynamic, darkDynamic) {
-            final color =
-                lightDynamic?.primary ??
-                const Color(0xFF6200EE); // Default Purple/Blue
-            return ColoredBox(
-              color: Colors.black,
-              child: Center(child: AppLoadingIndicator(color: color)),
-            );
-          },
+        child: ColoredBox(
+          color: AppTheme.background,
+          child: Center(child: AppLoadingIndicator(color: AppTheme.primary)),
         ),
       );
     }
@@ -530,204 +522,193 @@ class _MyAppState extends ConsumerState<MyApp> {
       if (value != null) TmdbConfig.setProfile(value);
     });
 
-    return DynamicColorBuilder(
-      builder: (lightDynamic, darkDynamic) {
-        ColorScheme? darkScheme;
-        if (darkDynamic != null) {
-          darkScheme = darkDynamic;
-        }
+    final materialApp = MaterialApp.router(
+      scaffoldMessengerKey: ref
+          .read(notificationServiceProvider)
+          .messengerKey,
+      title: 'SkyStream',
+      debugShowCheckedModeBanner: false,
+      themeMode: themeMode,
+      theme: AppTheme.createLightTheme(),
+      darkTheme: AppTheme.createDarkTheme(),
+      routerConfig: appRouter,
+      locale: locale,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) {
+        Widget result = child!;
 
-        final materialApp = MaterialApp.router(
-          scaffoldMessengerKey: ref
-              .read(notificationServiceProvider)
-              .messengerKey,
-          title: 'SkyStream',
-          debugShowCheckedModeBanner: false,
-          themeMode: themeMode,
-          theme: lightDynamic != null
-              ? AppTheme.createLightTheme(lightDynamic)
-              : AppTheme.createLightTheme(null),
-          darkTheme: AppTheme.createDarkTheme(darkScheme),
-          routerConfig: appRouter,
-          locale: locale,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) {
-            Widget result = child!;
-
-            // A television reports about 960 dp of width whatever its panel
-            // is, so the same layout that breathes on a laptop is drawn at
-            // twice the relative size on a set. [TvLogicalScale] hands the
-            // tree more logical pixels and scales the result back up to fill
-            // the screen; it steps aside on the player, whose video is a
-            // platform view and has to be laid out at the panel's own
-            // resolution. See that file for what this replaced and why the
-            // old `devicePixelRatio: 1.0` never did it.
-            final profile = profileAsync.asData?.value;
-            result = TvLogicalScale(
-              enabled: profile?.isTv == true,
-              router: appRouter,
-              child: result,
-            );
-
-            if (!kIsWeb &&
-                (Platform.isWindows || Platform.isMacOS || Platform.isLinux)) {
-              final isMac = Platform.isMacOS;
-              if (!isMac) {
-                result = Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Positioned.fill(child: result),
-                    const Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      child: CustomTitleBar(),
-                    ),
-                  ],
-                );
-              }
-            }
-
-            // Both of these stand down over the player, and both need the
-            // router to know it, so they sit together here - inside
-            // `MaterialApp.router`'s builder, i.e. around the Navigator that
-            // builds the player route.
-            result = UpdatePromptHost(child: M3ToastOverlay(child: result));
-
-            // Outermost, so every focus indicator in the app - the browsing
-            // UI, the player chrome, dialogs and the toast host alike - reads
-            // one answer to "is anyone driving this with a remote or a
-            // keyboard right now". See `shared/focus/app_focus.dart`.
-            //
-            // A television shows focus from the first frame; anything else
-            // waits for a key. See the scope for the rule.
-            return FocusVisibilityScope(
-              television: profile?.isTv == true,
-              child: result,
-            );
-          },
+        // A television reports about 960 dp of width whatever its panel
+        // is, so the same layout that breathes on a laptop is drawn at
+        // twice the relative size on a set. [TvLogicalScale] hands the
+        // tree more logical pixels and scales the result back up to fill
+        // the screen; it steps aside on the player, whose video is a
+        // platform view and has to be laid out at the panel's own
+        // resolution. See that file for what this replaced and why the
+        // old `devicePixelRatio: 1.0` never did it.
+        final profile = profileAsync.asData?.value;
+        result = TvLogicalScale(
+          enabled: profile?.isTv == true,
+          router: appRouter,
+          child: result,
         );
 
-        Widget rootWidget = materialApp;
+        if (!kIsWeb &&
+            (Platform.isWindows || Platform.isMacOS || Platform.isLinux)) {
+          final isMac = Platform.isMacOS;
+          if (!isMac) {
+            result = Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(child: result),
+                const Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: CustomTitleBar(),
+                ),
+              ],
+            );
+          }
+        }
 
-        if (Platform.isMacOS) {
-          final alwaysOnTop = ref.watch(
-            generalSettingsProvider.select((s) => s.alwaysOnTop),
-          );
-          rootWidget = PlatformMenuBar(
+        // Both of these stand down over the player, and both need the
+        // router to know it, so they sit together here - inside
+        // `MaterialApp.router`'s builder, i.e. around the Navigator that
+        // builds the player route.
+        result = UpdatePromptHost(child: M3ToastOverlay(child: result));
+
+        // Outermost, so every focus indicator in the app - the browsing
+        // UI, the player chrome, dialogs and the toast host alike - reads
+        // one answer to "is anyone driving this with a remote or a
+        // keyboard right now". See `shared/focus/app_focus.dart`.
+        //
+        // A television shows focus from the first frame; anything else
+        // waits for a key. See the scope for the rule.
+        return FocusVisibilityScope(
+          television: profile?.isTv == true,
+          child: result,
+        );
+      },
+    );
+
+    Widget rootWidget = materialApp;
+
+    if (Platform.isMacOS) {
+      final alwaysOnTop = ref.watch(
+        generalSettingsProvider.select((s) => s.alwaysOnTop),
+      );
+      rootWidget = PlatformMenuBar(
+        menus: <PlatformMenuItem>[
+          PlatformMenu(
+            label: 'SkyStream',
             menus: <PlatformMenuItem>[
-              PlatformMenu(
-                label: 'SkyStream',
-                menus: <PlatformMenuItem>[
-                  if (PlatformProvidedMenuItem.hasMenu(
-                    PlatformProvidedMenuItemType.about,
-                  ))
-                    const PlatformProvidedMenuItem(
-                      type: PlatformProvidedMenuItemType.about,
-                    ),
-                  const PlatformProvidedMenuItem(
-                    type: PlatformProvidedMenuItemType.quit,
-                  ),
-                ],
+              if (PlatformProvidedMenuItem.hasMenu(
+                PlatformProvidedMenuItemType.about,
+              ))
+                const PlatformProvidedMenuItem(
+                  type: PlatformProvidedMenuItemType.about,
+                ),
+              const PlatformProvidedMenuItem(
+                type: PlatformProvidedMenuItemType.quit,
               ),
-              PlatformMenu(
-                label: 'Edit',
-                menus: <PlatformMenuItem>[
-                  PlatformMenuItem(
-                    label: 'Undo',
-                    shortcut: const SingleActivator(
-                      LogicalKeyboardKey.keyZ,
-                      meta: true,
-                    ),
-                    onSelected: () {},
-                  ),
-                  PlatformMenuItem(
-                    label: 'Redo',
-                    shortcut: const SingleActivator(
-                      LogicalKeyboardKey.keyZ,
-                      meta: true,
-                      shift: true,
-                    ),
-                    onSelected: () {},
-                  ),
-                  const PlatformMenuItemGroup(
-                    members: <PlatformMenuItem>[
-                      PlatformMenuItem(
-                        label: 'Cut',
-                        shortcut: SingleActivator(
-                          LogicalKeyboardKey.keyX,
-                          meta: true,
-                        ),
-                        onSelected: null,
-                      ),
-                      PlatformMenuItem(
-                        label: 'Copy',
-                        shortcut: SingleActivator(
-                          LogicalKeyboardKey.keyC,
-                          meta: true,
-                        ),
-                        onSelected: null,
-                      ),
-                      PlatformMenuItem(
-                        label: 'Paste',
-                        shortcut: SingleActivator(
-                          LogicalKeyboardKey.keyV,
-                          meta: true,
-                        ),
-                        onSelected: null,
-                      ),
-                      PlatformMenuItem(
-                        label: 'Select All',
-                        shortcut: SingleActivator(
-                          LogicalKeyboardKey.keyA,
-                          meta: true,
-                        ),
-                        onSelected: null,
-                      ),
-                    ],
-                  ),
-                ],
+            ],
+          ),
+          PlatformMenu(
+            label: 'Edit',
+            menus: <PlatformMenuItem>[
+              PlatformMenuItem(
+                label: 'Undo',
+                shortcut: const SingleActivator(
+                  LogicalKeyboardKey.keyZ,
+                  meta: true,
+                ),
+                onSelected: () {},
               ),
-              PlatformMenu(
-                label: 'Window',
-                menus: <PlatformMenuItem>[
-                  const PlatformProvidedMenuItem(
-                    type: PlatformProvidedMenuItemType.minimizeWindow,
-                  ),
-                  const PlatformProvidedMenuItem(
-                    type: PlatformProvidedMenuItemType.zoomWindow,
+              PlatformMenuItem(
+                label: 'Redo',
+                shortcut: const SingleActivator(
+                  LogicalKeyboardKey.keyZ,
+                  meta: true,
+                  shift: true,
+                ),
+                onSelected: () {},
+              ),
+              const PlatformMenuItemGroup(
+                members: <PlatformMenuItem>[
+                  PlatformMenuItem(
+                    label: 'Cut',
+                    shortcut: SingleActivator(
+                      LogicalKeyboardKey.keyX,
+                      meta: true,
+                    ),
+                    onSelected: null,
                   ),
                   PlatformMenuItem(
-                    label: alwaysOnTop ? 'Disable Stay on Top' : 'Stay on Top',
-                    shortcut: const SingleActivator(
-                      LogicalKeyboardKey.keyT,
+                    label: 'Copy',
+                    shortcut: SingleActivator(
+                      LogicalKeyboardKey.keyC,
                       meta: true,
-                      control: true,
                     ),
-                    onSelected: () async {
-                      final nextVal = !alwaysOnTop;
-                      await ref
-                          .read(generalSettingsProvider.notifier)
-                          .setAlwaysOnTop(nextVal);
-                      await windowManager.setAlwaysOnTop(nextVal);
-                    },
+                    onSelected: null,
+                  ),
+                  PlatformMenuItem(
+                    label: 'Paste',
+                    shortcut: SingleActivator(
+                      LogicalKeyboardKey.keyV,
+                      meta: true,
+                    ),
+                    onSelected: null,
+                  ),
+                  PlatformMenuItem(
+                    label: 'Select All',
+                    shortcut: SingleActivator(
+                      LogicalKeyboardKey.keyA,
+                      meta: true,
+                    ),
+                    onSelected: null,
                   ),
                 ],
               ),
             ],
-            child: rootWidget,
-          );
-        }
+          ),
+          PlatformMenu(
+            label: 'Window',
+            menus: <PlatformMenuItem>[
+              const PlatformProvidedMenuItem(
+                type: PlatformProvidedMenuItemType.minimizeWindow,
+              ),
+              const PlatformProvidedMenuItem(
+                type: PlatformProvidedMenuItemType.zoomWindow,
+              ),
+              PlatformMenuItem(
+                label: alwaysOnTop ? 'Disable Stay on Top' : 'Stay on Top',
+                shortcut: const SingleActivator(
+                  LogicalKeyboardKey.keyT,
+                  meta: true,
+                  control: true,
+                ),
+                onSelected: () async {
+                  final nextVal = !alwaysOnTop;
+                  await ref
+                      .read(generalSettingsProvider.notifier)
+                      .setAlwaysOnTop(nextVal);
+                  await windowManager.setAlwaysOnTop(nextVal);
+                },
+              ),
+            ],
+          ),
+        ],
+        child: rootWidget,
+      );
+    }
 
-        return rootWidget;
-      },
-    );
+    return rootWidget;
   }
 }
 

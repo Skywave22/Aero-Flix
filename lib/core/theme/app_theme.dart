@@ -40,26 +40,44 @@ class AppTheme {
     });
   }
 
-  // Premium Colors
-  static const Color background = Color(0xFF0F0F13); // Deep dark blue-grey
-  static const Color surface = Color(0xFF18181F);
-  static const Color surfaceHighlight = Color(0xFF22222E);
-  static const Color primary = Color(0xFF448AFF); // Blue Accent
-  static const Color primaryVariant = Color(0xFF2962FF); // Blue Accent Darker
-  static const Color secondary = Color(0xFF10B981); // Emerald
-  static const Color error = Color(0xFFEF4444);
-  static const Color onSurface = Color(0xFFE5E7EB);
-  static const Color textSecondary = Color(0xFF9CA3AF);
+  // Emerald night: the dark palette. A near-black with a trace of green, three
+  // raised surfaces, and one accent - an emerald that leans to teal - for the
+  // things that act (Play, the selected tab, a selected chip). Everything
+  // else is neutral so the artwork stays the loudest thing on screen.
+  static const Color background = Color(0xFF060908);
+  static const Color backgroundRaised = Color(0xFF0A0F0D);
+  static const Color surface = Color(0xFF0F1613);
+  static const Color surfaceHigh = Color(0xFF16201C);
+  static const Color surfaceHighest = Color(0xFF1F2B26);
+  static const Color primary = Color(0xFF34D399); // emerald
+  static const Color secondary = Color(0xFF14B8A6); // teal
+  static const Color tertiary = Color(0xFF6EE7B7); // mint
+  /// Text and icons laid on the accent: 9.9:1 on [primary], 7.7:1 on teal.
+  static const Color onAccent = Color(0xFF02130C);
+  static const Color error = Color(0xFFF87171);
+  static const Color onSurface = Color(0xFFEEF6F2);
+  static const Color textSecondary = Color(0xFFA1B3AB);
+  static const Color outline = Color(0xFF3C4D46);
+  static const Color outlineVariant = Color(0xFF24312C);
 
-  // Light Theme Colors
-  static const Color lightBackground = Color(0xFFF5F1EC); // primary surface
-  static const Color lightSurface = Color(0xFFFAF8F5); // surfaceContainerLowest
-  static const Color lightSurfaceHighlight = Color(
-    0xFFE8E2D8,
-  ); // surfaceContainerHigh
-  static const Color lightTextPrimary = Color(0xFF2C2521); // onSurface
-  static const Color lightTextSecondary = Color(0xFF5C5C5C); // onSurfaceVariant
-  static const Color lightCoral = Color(0xFFC63523); // Coral Accent
+  /// The accent as a fill: mint into emerald into teal. The primary action
+  /// and the selected navigation item wear it; a flat [primary] is the
+  /// fallback wherever a gradient cannot go (a theme colour, a text style).
+  static const LinearGradient accentGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [tertiary, primary, secondary],
+  );
+
+  // Light theme: the same accent darkened until it reads on white, over cool
+  // mint-tinted neutrals.
+  static const Color lightBackground = Color(0xFFF3F7F5);
+  static const Color lightSurface = Color(0xFFFFFFFF);
+  static const Color lightSurfaceHighlight = Color(0xFFE3ECE8);
+  static const Color lightTextPrimary = Color(0xFF0E1A15);
+  static const Color lightTextSecondary = Color(0xFF4A5B53);
+  /// 5.1:1 on the scaffold, 5.5:1 on white.
+  static const Color lightAccent = Color(0xFF047857);
 
   static SnackBarThemeData snackBarThemeFor(ColorScheme colorScheme) {
     final isDark = colorScheme.brightness == Brightness.dark;
@@ -118,48 +136,84 @@ class AppTheme {
   static TabBarThemeData _tabBarTheme(ColorScheme cs) =>
       TabBarThemeData(overlayColor: AppFocus.overlay(cs));
 
-  static ThemeData createDarkTheme(ColorScheme? dynamicScheme) {
-    _registerFontLicence();
-    var colorScheme =
-        dynamicScheme ??
-        ColorScheme.fromSeed(
-          seedColor: const Color(0xFF448AFF), // Blue Accent seed
-          brightness: Brightness.dark,
-          surface: const Color(0xFF000000), // Default surface
-        );
+  /// The dark scheme is spelled out rather than seeded. A seed hands back
+  /// whatever tonal palette Material derives from it, and the brand is these
+  /// exact colours. Android 12's wallpaper colours are not applied either: on
+  /// such a phone they replaced the accent outright, so the app never looked
+  /// like itself on the devices most of its viewers use.
+  static const ColorScheme darkScheme = ColorScheme(
+    brightness: Brightness.dark,
+    primary: primary,
+    onPrimary: onAccent,
+    primaryContainer: Color(0xFF0E3B2C),
+    onPrimaryContainer: Color(0xFFA7F3D0),
+    secondary: secondary,
+    onSecondary: onAccent,
+    secondaryContainer: Color(0xFF113A35),
+    onSecondaryContainer: Color(0xFF99F6E4),
+    tertiary: tertiary,
+    onTertiary: onAccent,
+    tertiaryContainer: Color(0xFF134E3A),
+    onTertiaryContainer: Color(0xFFD1FAE5),
+    error: error,
+    onError: Color(0xFF2A0505),
+    errorContainer: Color(0xFF5B1414),
+    onErrorContainer: Color(0xFFFECACA),
+    surface: background,
+    onSurface: onSurface,
+    onSurfaceVariant: textSecondary,
+    surfaceDim: background,
+    surfaceBright: surfaceHighest,
+    surfaceContainerLowest: Color(0xFF040605),
+    surfaceContainerLow: backgroundRaised,
+    surfaceContainer: surface,
+    surfaceContainerHigh: surfaceHigh,
+    surfaceContainerHighest: surfaceHighest,
+    outline: outline,
+    outlineVariant: outlineVariant,
+    shadow: Colors.black,
+    scrim: Colors.black,
+    inverseSurface: onSurface,
+    onInverseSurface: surface,
+    inversePrimary: lightAccent,
+    // No tint over raised surfaces: elevation is the surface ramp above.
+    surfaceTint: Colors.transparent,
+  );
 
-    // Ensure surface is always Pitch Black for list items/cards
-    colorScheme = colorScheme.copyWith(surface: const Color(0xFF000000));
+  static ThemeData createDarkTheme() {
+    _registerFontLicence();
+    const colorScheme = darkScheme;
 
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
       fontFamily: fontFamily,
-      scaffoldBackgroundColor: const Color(
-        0xFF000000,
-      ), // Pure Black Background for Screens
-      // Dialog Theme (Premium Grey)
-      dialogTheme: const DialogThemeData(
-        backgroundColor: Color(0xFF18181F),
+      scaffoldBackgroundColor: background,
+      dialogTheme: DialogThemeData(
+        backgroundColor: surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: TextStyle(
+        titleTextStyle: const TextStyle(
           fontFamily: fontFamily,
           fontSize: 20,
           fontWeight: FontWeight.w600,
-          color: Color(0xFFF9FAFB),
+          color: onSurface,
         ),
       ),
 
-      // Bottom Sheet Theme (Premium Grey)
       bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: Color(0xFF18181F),
+        backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
-        modalBackgroundColor: Color(0xFF18181F),
+        modalBackgroundColor: surface,
+        showDragHandle: false,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
       ),
 
-      // Card Theme (Pitch Black for List Items)
+      // List items sit one step above the scaffold, not on a raised card.
       cardTheme: const CardThemeData(
-        color: Color(0xFF000000),
+        color: backgroundRaised,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -176,70 +230,69 @@ class AppTheme {
               fontFamily: fontFamily,
               fontSize: 32,
               fontWeight: FontWeight.bold,
-              color: Color(0xFFF9FAFB),
+              color: onSurface,
             ),
             displayMedium: const TextStyle(
               fontFamily: fontFamily,
               fontSize: 28,
               fontWeight: FontWeight.bold,
-              color: Color(0xFFF9FAFB),
+              color: onSurface,
             ),
             displaySmall: const TextStyle(
               fontFamily: fontFamily,
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: Color(0xFFF9FAFB),
+              color: onSurface,
             ),
             headlineMedium: const TextStyle(
               fontFamily: fontFamily,
               fontSize: 24,
               fontWeight: FontWeight.w600,
-              color: Color(0xFFF9FAFB),
+              color: onSurface,
             ),
             titleLarge: const TextStyle(
               fontFamily: fontFamily,
               fontSize: 20,
               fontWeight: FontWeight.w600,
-              color: Color(0xFFF9FAFB),
+              color: onSurface,
             ),
             titleMedium: const TextStyle(
               fontFamily: fontFamily,
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: Color(0xFFF9FAFB),
+              color: onSurface,
             ),
             bodyLarge: const TextStyle(
               fontFamily: fontFamily,
               fontSize: 16,
-              color: Color(0xFFE5E7EB),
+              color: onSurface,
             ),
             bodyMedium: const TextStyle(
               fontFamily: fontFamily,
               fontSize: 14,
-              color: Color(0xFF9CA3AF),
+              color: textSecondary,
             ),
             // WCAG AA (4.5:1) for 12 sp body text, which is the settings
-            // subtitle stating the current value of every setting. The old
-            // 0xFF6B7280 measured 4.34:1 on the pure-black scaffold and only
-            // 3.65:1 on the 0xFF18181F dialog and bottom sheet; this is the
-            // same slate lifted 15% and clears both (5.51:1 and 4.63:1).
+            // subtitle stating the current value of every setting: 6.7:1 on
+            // the scaffold, 6.2:1 on a dialog or sheet, and still 4.9:1 on
+            // the highest surface.
             bodySmall: const TextStyle(
               fontFamily: fontFamily,
               fontSize: 12,
-              color: Color(0xFF7B8393),
+              color: Color(0xFF879A92),
             ),
             labelLarge: const TextStyle(
               fontFamily: fontFamily,
               fontSize: 14,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.1,
-              color: Color(0xFFF9FAFB),
+              color: onSurface,
             ),
           ),
 
       // AppBar
       appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF000000),
+        backgroundColor: background,
         elevation: 0,
         centerTitle: false,
         scrolledUnderElevation: 0,
@@ -248,9 +301,7 @@ class AppTheme {
 
       // Bottom Navigation
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
-        backgroundColor: const Color(
-          0xFF000000,
-        ), // Pure Black matches background
+        backgroundColor: background,
         selectedItemColor: colorScheme.primary,
         unselectedItemColor: colorScheme.onSurfaceVariant,
         type: BottomNavigationBarType.fixed,
@@ -267,7 +318,7 @@ class AppTheme {
       // Input Decoration
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFF18181F), // Slightly lighter grey for fields
+        fillColor: surfaceHigh,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
@@ -286,11 +337,56 @@ class AppTheme {
         ),
       ),
 
-      dividerColor: const Color(0xFF22222E),
+      dividerColor: outlineVariant,
       dividerTheme: const DividerThemeData(
         thickness: 1,
         space: 1,
-        color: Color(0xFF22222E),
+        color: outlineVariant,
+      ),
+
+      chipTheme: ChipThemeData(
+        backgroundColor: surfaceHigh,
+        selectedColor: primary.withValues(alpha: 0.2),
+        secondarySelectedColor: primary.withValues(alpha: 0.2),
+        disabledColor: onSurface.withValues(alpha: 0.12),
+        labelStyle: const TextStyle(
+          fontFamily: fontFamily,
+          fontWeight: FontWeight.w500,
+          color: onSurface,
+        ),
+        secondaryLabelStyle: const TextStyle(
+          fontFamily: fontFamily,
+          fontWeight: FontWeight.w600,
+          color: tertiary,
+        ),
+        checkmarkColor: tertiary,
+        side: const BorderSide(color: outlineVariant),
+        shape: const StadiumBorder(),
+      ),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: primary,
+        inactiveTrackColor: primary.withValues(alpha: 0.24),
+        thumbColor: tertiary,
+        overlayColor: primary.withValues(alpha: 0.12),
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: primary,
+        linearTrackColor: surfaceHighest,
+        circularTrackColor: Colors.transparent,
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: primary,
+        foregroundColor: onAccent,
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: surfaceHigh,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: primary,
+        selectionColor: primary.withValues(alpha: 0.3),
+        selectionHandleColor: primary,
       ),
 
       // One focus indicator for every Material control. See
@@ -323,33 +419,34 @@ class AppTheme {
     );
   }
 
-  static ThemeData createLightTheme(ColorScheme? dynamicScheme) {
+  static ThemeData createLightTheme() {
     _registerFontLicence();
     const colorScheme = ColorScheme.light(
-      primary: lightCoral,
+      primary: lightAccent,
       onPrimary: Colors.white,
-      primaryContainer: Color(0xFFFFDAD4),
-      onPrimaryContainer: Color(0xFF410001),
-      secondary: Color(0xFF775651),
+      primaryContainer: Color(0xFFD1FAE5),
+      onPrimaryContainer: Color(0xFF022C22),
+      secondary: Color(0xFF0F766E),
       onSecondary: Colors.white,
       secondaryContainer: lightSurfaceHighlight,
-      onSecondaryContainer: Color(0xFF2C1512),
-      tertiary: lightCoral,
+      onSecondaryContainer: lightTextPrimary,
+      tertiary: lightAccent,
       onTertiary: Colors.white,
-      tertiaryContainer: Color(0xFFFFDAD4),
-      onTertiaryContainer: Color(0xFF410001),
+      tertiaryContainer: Color(0xFFD1FAE5),
+      onTertiaryContainer: Color(0xFF022C22),
       surface: lightBackground,
       onSurface: lightTextPrimary,
       onSurfaceVariant: lightTextSecondary,
-      outline: Color(0xFFC9BBA6), // Warm sand outline
-      outlineVariant: Color(0xFFD9C9AE), // Soft warm tan outlineVariant
+      outline: Color(0xFFB5C4BD),
+      outlineVariant: Color(0xFFD3DED9),
       error: Color(0xFFBA1A1A),
       onError: Colors.white,
       surfaceContainerLowest: lightSurface,
-      surfaceContainerLow: Color(0xFFF7F3EE),
-      surfaceContainer: Color(0xFFEFEAE2),
+      surfaceContainerLow: Color(0xFFF7FAF9),
+      surfaceContainer: Color(0xFFEDF3F0),
       surfaceContainerHigh: lightSurfaceHighlight,
-      surfaceContainerHighest: Color(0xFFE4D9C8),
+      surfaceContainerHighest: Color(0xFFD8E3DE),
+      surfaceTint: Colors.transparent,
     );
 
     return ThemeData(
@@ -481,11 +578,19 @@ class AppTheme {
         disabledColor: colorScheme.onSurface.withValues(alpha: 0.12),
         selectedColor: colorScheme.primary.withValues(alpha: 0.15),
         secondarySelectedColor: colorScheme.primary.withValues(alpha: 0.15),
-        labelStyle: TextStyle(color: colorScheme.onSurface),
-        secondaryLabelStyle: TextStyle(color: colorScheme.primary),
+        // The family by name: a chip's label style does not inherit it from
+        // the text theme, so without it light chips drew in the platform face.
+        labelStyle: TextStyle(
+          fontFamily: fontFamily,
+          color: colorScheme.onSurface,
+        ),
+        secondaryLabelStyle: TextStyle(
+          fontFamily: fontFamily,
+          color: colorScheme.primary,
+        ),
         checkmarkColor: colorScheme.primary,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(999),
           side: BorderSide.none,
         ),
       ),

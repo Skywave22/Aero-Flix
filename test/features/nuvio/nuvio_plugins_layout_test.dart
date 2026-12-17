@@ -54,7 +54,7 @@ void main() {
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          theme: AppTheme.createDarkTheme(null),
+          theme: AppTheme.createDarkTheme(),
           home: const Scaffold(body: NuvioPluginsView()),
         ),
       ),
@@ -123,7 +123,7 @@ void main() {
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          theme: AppTheme.createDarkTheme(null),
+          theme: AppTheme.createDarkTheme(),
           home: const Scaffold(body: NuvioPluginsView()),
         ),
       ),

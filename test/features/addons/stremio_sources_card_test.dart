@@ -40,7 +40,7 @@ Widget _app(Widget child, int addons) => ProviderScope(
   child: MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    theme: AppTheme.createDarkTheme(null),
+    theme: AppTheme.createDarkTheme(),
     home: Scaffold(body: SizedBox(width: 1200, child: child)),
   ),
 );

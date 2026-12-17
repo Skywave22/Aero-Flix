@@ -1,15 +1,14 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:skystream/l10n/generated/app_localizations.dart';
-import 'package:skystream/core/utils/layout_constants.dart';
+import 'package:skystream/core/theme/app_theme.dart';
 
 import '../focus/app_focus.dart';
 
 /// Global provider to track whether the D-pad/keyboard navigation mode is active.
-/// This prevents cursor hover magnification from fighting with focus magnification,
-/// especially during focus resets or Alt+Tab.
+/// This keeps a mouse hovering the rail from fighting a remote steering focus
+/// through it, especially during focus resets or Alt+Tab.
 class DpadActiveNotifier extends Notifier<bool> {
   @override
   bool build() => false;
@@ -24,26 +23,18 @@ final isDpadActiveProvider = NotifierProvider<DpadActiveNotifier, bool>(
 /// Number of destinations rendered by [AppSidebar].
 const int kSidebarDestinationCount = 5;
 
-/// Piecewise linear mapping for the container size (distance -150 to 150 maps to 40 to 80 to 40)
-double calculateContainerSize(double distance) {
-  final d = distance.clamp(-150.0, 150.0);
-  if (d < 0) {
-    return 40.0 + 40.0 * (1.0 + d / 150.0);
-  } else {
-    return 80.0 - 40.0 * (d / 150.0);
-  }
-}
+/// The rail itself, for tests asking whether it is open.
+@visibleForTesting
+const Key kSidebarRailKey = Key('sidebar-rail');
 
-/// Piecewise linear mapping for the icon size (distance -150 to 150 maps to 20 to 40 to 20)
-double calculateIconSize(double distance) {
-  final d = distance.clamp(-150.0, 150.0);
-  if (d < 0) {
-    return 20.0 + 20.0 * (1.0 + d / 150.0);
-  } else {
-    return 40.0 - 20.0 * (d / 150.0);
-  }
-}
-
+/// The navigation of a tablet, desktop or television layout: a floating pill
+/// on the left edge, icons only at rest.
+///
+/// It opens to show labels while a mouse is over it, or while a remote or
+/// keyboard is steering focus through it - never because a finger tapped an
+/// item. Open, it lays over the page rather than pushing it aside, so the
+/// content never reflows under the viewer. The selected destination wears the
+/// accent; focus is the app's neutral ring, so the two never look alike.
 class AppSidebar extends ConsumerStatefulWidget {
   final int currentIndex;
   final ValueChanged<int> onItemTapped;
@@ -56,28 +47,30 @@ class AppSidebar extends ConsumerStatefulWidget {
     required this.focusNodes,
   });
 
+  /// The rail's width at rest and open.
+  static const double collapsedWidth = 64;
+  static const double expandedWidth = 208;
+
   @override
   ConsumerState<AppSidebar> createState() => _AppSidebarState();
 }
 
 class _AppSidebarState extends ConsumerState<AppSidebar> {
-  late final ValueNotifier<double> _mouseY;
+  bool _hovering = false;
   int? _focusedIndex;
 
   @override
   void initState() {
     super.initState();
-    _mouseY = ValueNotifier(double.infinity);
-    for (int i = 0; i < widget.focusNodes.length; i++) {
-      widget.focusNodes[i].addListener(_onFocusChanged);
+    for (final node in widget.focusNodes) {
+      node.addListener(_onFocusChanged);
     }
   }
 
   @override
   void dispose() {
-    _mouseY.dispose();
-    for (int i = 0; i < widget.focusNodes.length; i++) {
-      widget.focusNodes[i].removeListener(_onFocusChanged);
+    for (final node in widget.focusNodes) {
+      node.removeListener(_onFocusChanged);
     }
     super.dispose();
   }
@@ -113,10 +106,8 @@ class _AppSidebarState extends ConsumerState<AppSidebar> {
           // (the last input was a key, or this is a television), we are in
           // D-pad mode. A tap moves focus too, and a finger never hovers:
           // without the last check every tap on a touch screen looked like
-          // a remote, and the tapped item stayed enlarged with its label.
-          if (currentFocused != null &&
-              _mouseY.value == double.infinity &&
-              FocusVisibility.visible) {
+          // a remote, and the rail opened under the finger.
+          if (currentFocused != null && !_hovering && FocusVisibility.visible) {
             ref
                 .read<DpadActiveNotifier>(isDpadActiveProvider.notifier)
                 .set(true);
@@ -129,17 +120,14 @@ class _AppSidebarState extends ConsumerState<AppSidebar> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    // Watch the global D-pad mode provider
+    final colorScheme = Theme.of(context).colorScheme;
     final isDpadMode = ref.watch<bool>(isDpadActiveProvider);
 
     final destinations = [
-      (Icons.home_outlined, Icons.home, l10n.home),
-      (Icons.search, Icons.search, l10n.search),
+      (Icons.home_outlined, Icons.home_rounded, l10n.home),
+      (Icons.search_rounded, Icons.search_rounded, l10n.search),
       (Icons.explore_outlined, Icons.explore, l10n.explore),
-      (Icons.video_library_outlined, Icons.video_library, l10n.library),
+      (Icons.bookmark_border_rounded, Icons.bookmark_rounded, l10n.library),
       (Icons.settings_outlined, Icons.settings, l10n.settings),
     ];
     assert(
@@ -151,204 +139,116 @@ class _AppSidebarState extends ConsumerState<AppSidebar> {
       'Sidebar focusNodes count must match destinations count',
     );
 
-    // Fixed width container (w-16 -> 64px)
-    const double dockWidth = 64.0;
+    final open = _hovering || (_focusedIndex != null && isDpadMode);
 
-    // Static unscaled Y coordinates of the item centers for calculating distance
-    // Top padding = 16.0, Item base size = 40.0, Gap = 16.0
-    const unscaledCenters = [36.0, 92.0, 148.0, 204.0, 260.0];
-
-    // Outer container colors matching bg-gray-50 / dark:bg-neutral-900 verbatim
-    final dockBgColor = isDark
-        ? const Color(0xFF171717)
-        : const Color(0xFFF9FAFB);
-    final dockBorderColor = isDark
-        ? const Color(0xFF262626)
-        : const Color(0xFFE5E7EB);
+    final rail = MouseRegion(
+      onEnter: (_) {
+        setState(() => _hovering = true);
+        if (ref.read<bool>(isDpadActiveProvider)) {
+          ref.read<DpadActiveNotifier>(isDpadActiveProvider.notifier).set(false);
+        }
+      },
+      onExit: (_) => setState(() => _hovering = false),
+      child: AnimatedContainer(
+        key: kSidebarRailKey,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        width: open ? AppSidebar.expandedWidth : AppSidebar.collapsedWidth,
+        // 7 + a 1 px border on each side leaves the 48 an item needs.
+        padding: const EdgeInsets.all(7),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: colorScheme.surfaceContainer.withValues(alpha: 0.94),
+          borderRadius: BorderRadius.circular(32),
+          border: Border.all(color: colorScheme.outlineVariant),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: open ? 0.5 : 0.3),
+              blurRadius: open ? 32 : 16,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (i, (outlinedIcon, filledIcon, label))
+                in destinations.indexed) ...[
+              if (i > 0) const SizedBox(height: 6),
+              _SidebarItem(
+                focusNode: widget.focusNodes[i],
+                icon: widget.currentIndex == i ? filledIcon : outlinedIcon,
+                label: label,
+                isSelected: widget.currentIndex == i,
+                showLabel: open,
+                onTap: () => widget.onItemTapped(i),
+                index: i,
+                focusNodes: widget.focusNodes,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
 
     return Material(
-      color: Colors.transparent,
-      clipBehavior: Clip.none,
-      child: Container(
-        width: LayoutConstants.sidebarWidthCompact, // 80.0
-        alignment: Alignment.center,
-        clipBehavior: Clip.none,
-        child: ValueListenableBuilder<double>(
-          valueListenable: _mouseY,
-          builder: (context, mouseYValue, child) {
-            // 1. Calculate individual target sizes dynamically based on distance
-            final itemSizes = List<double>.filled(destinations.length, 40.0);
-            final iconSizes = List<double>.filled(destinations.length, 20.0);
-
-            for (int i = 0; i < destinations.length; i++) {
-              double distance = 150.0;
-              if (mouseYValue != double.infinity) {
-                distance = mouseYValue - unscaledCenters[i];
-              } else if (_focusedIndex != null && isDpadMode) {
-                final diff = (i - _focusedIndex!).abs();
-                if (diff == 0) {
-                  distance = 0.0;
-                } else if (diff == 1) {
-                  distance = 56.0; // Spacing matches unhovered column gap
-                }
-              }
-              itemSizes[i] = calculateContainerSize(distance);
-              iconSizes[i] = calculateIconSize(distance);
-            }
-
-            // 2. Calculate dynamic positioning (tops) and total dock height to avoid overlaps
-            final tops = List<double>.filled(destinations.length, 0.0);
-            tops[0] = 16.0; // Top padding
-            for (int i = 1; i < destinations.length; i++) {
-              tops[i] =
-                  tops[i - 1] +
-                  itemSizes[i - 1] +
-                  16.0; // Dynamic height + 16.0px gap
-            }
-            final double dynamicDockHeight =
-                tops[destinations.length - 1] +
-                itemSizes[destinations.length - 1] +
-                16.0;
-
-            // The MouseRegion tracks coordinates only within the active size of the dock
-            return MouseRegion(
-              onHover: (event) {
-                _mouseY.value = event.localPosition.dy;
-                if (ref.read<bool>(isDpadActiveProvider)) {
-                  ref
-                      .read<DpadActiveNotifier>(isDpadActiveProvider.notifier)
-                      .set(false);
-                }
-              },
-              onExit: (_) {
-                _mouseY.value = double.infinity;
-              },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 350),
-                curve: const _AceternitySpringCurve(),
-                width: dockWidth,
-                height:
-                    dynamicDockHeight, // Dynamic height scales on the spring curve!
-                clipBehavior: Clip.none,
-                decoration: BoxDecoration(
-                  color: dockBgColor,
-                  borderRadius: BorderRadius.circular(28),
-                  border: Border.all(
-                    color: dockBorderColor.withValues(alpha: 0.8),
-                    width: 1.0,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(
-                        alpha: isDark ? 0.35 : 0.08,
-                      ),
-                      blurRadius: 16,
-                      spreadRadius: 0,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: List.generate(destinations.length, (i) {
-                    final (outlinedIcon, filledIcon, label) = destinations[i];
-                    final isSelected = widget.currentIndex == i;
-
-                    return AnimatedPositioned(
-                      key: ValueKey('dock_item_$i'),
-                      duration: const Duration(milliseconds: 350),
-                      curve: const _AceternitySpringCurve(),
-                      left:
-                          12.0, // Fixed left baseline anchors growth horizontally to the right
-                      top: tops[i],
-                      width: itemSizes[i],
-                      height: itemSizes[i],
-                      child: _SidebarDockItem(
-                        focusNode: widget.focusNodes[i],
-                        icon: isSelected ? filledIcon : outlinedIcon,
-                        label: label,
-                        isSelected: isSelected,
-                        iconSize: iconSizes[i],
-                        onTap: () => widget.onItemTapped(i),
-                        index: i,
-                        focusNodes: widget.focusNodes,
-                        isDpadMode: isDpadMode,
-                      ),
-                    );
-                  }),
-                ),
-              ),
-            );
-          },
-        ),
+      type: MaterialType.transparency,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 8),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [rail]),
       ),
     );
   }
 }
 
-class _SidebarDockItem extends ConsumerStatefulWidget {
+class _SidebarItem extends ConsumerStatefulWidget {
   final FocusNode focusNode;
   final IconData icon;
   final String label;
   final bool isSelected;
-  final double iconSize;
+  final bool showLabel;
   final VoidCallback onTap;
   final int index;
   final List<FocusNode> focusNodes;
-  final bool isDpadMode;
 
-  const _SidebarDockItem({
+  const _SidebarItem({
     required this.focusNode,
     required this.icon,
     required this.label,
     required this.isSelected,
-    required this.iconSize,
+    required this.showLabel,
     required this.onTap,
     required this.index,
     required this.focusNodes,
-    required this.isDpadMode,
   });
 
   @override
-  ConsumerState<_SidebarDockItem> createState() => _SidebarDockItemState();
+  ConsumerState<_SidebarItem> createState() => _SidebarItemState();
 }
 
-class _SidebarDockItemState extends ConsumerState<_SidebarDockItem> {
+class _SidebarItemState extends ConsumerState<_SidebarItem> {
   bool _isFocused = false;
   bool _isHovered = false;
+
+  static const double _size = 48;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-
-    // Background color of the items (bg-gray-200 / dark:bg-neutral-800 verbatim, no accent highlight)
-    final itemBgColor = isDark
-        ? const Color(0xFF262626)
-        : const Color(0xFFE5E7EB);
-
-    // Icon color of the items (high contrast in both dark and light modes)
-    final iconColor = isDark ? Colors.white : const Color(0xFF171717);
-
-    // Tooltip style color variables (bg-gray-100 / dark:bg-neutral-800 verbatim)
-    final tooltipBgColor = isDark
-        ? const Color(0xFF262626)
-        : const Color(0xFFF3F4F6);
-    final tooltipBorderColor = isDark
-        ? const Color(0xFF171717)
-        : const Color(0xFFE5E7EB);
-    final tooltipTextColor = isDark
-        ? const Color(0xFFFFFFFF)
-        : const Color(0xFF374151);
-
+    final selected = widget.isSelected;
     final showFocus = showFocusIndicator(context, _isFocused);
-    final showTooltip = _isHovered || (_isFocused && widget.isDpadMode);
+
+    final foreground = selected
+        ? colorScheme.onPrimary
+        : (showFocus || _isHovered
+              ? colorScheme.onSurface
+              : colorScheme.onSurfaceVariant);
 
     return Focus(
       focusNode: widget.focusNode,
-      onFocusChange: (focused) {
-        setState(() => _isFocused = focused);
-      },
+      onFocusChange: (focused) => setState(() => _isFocused = focused),
       onKeyEvent: (node, event) {
         if (event is KeyDownEvent || event is KeyRepeatEvent) {
           ref.read<DpadActiveNotifier>(isDpadActiveProvider.notifier).set(true);
@@ -375,152 +275,70 @@ class _SidebarDockItemState extends ConsumerState<_SidebarDockItem> {
         }
         return KeyEventResult.ignored;
       },
-      child: MouseRegion(
-        onEnter: (_) {
-          setState(() => _isHovered = true);
-        },
-        onExit: (_) {
-          setState(() => _isHovered = false);
-        },
-        cursor: SystemMouseCursors.click,
-        child: SizedBox.expand(
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment
-                .centerLeft, // Centered to the left edge of the animated positioned widget
-            children: [
-              Positioned(
-                left: 0,
-                top: 0,
-                bottom: 0,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final size = constraints.maxHeight;
-                        return AnimatedContainer(
-                          duration: AppFocus.duration,
-                          width: size,
-                          height: size,
-                          decoration: BoxDecoration(
-                            color: itemBgColor,
-                            shape: BoxShape.circle,
-                            // The dock used to answer focus with a tooltip and
-                            // nothing else, so on a television the rail showed
-                            // a label floating beside five identical circles
-                            // and never said which one the remote was on.
-                            border: AppFocus.border(
-                              context,
-                              focused: showFocus,
-                              outside: true,
-                            ),
-                            boxShadow: AppFocus.shadows(focused: showFocus),
-                          ),
-                          child: GestureDetector(
-                            onTap: () {
-                              widget.focusNode.requestFocus();
-                              widget.onTap();
-                            },
-                            child: Container(
-                              color: Colors.transparent,
-                              alignment: Alignment.center,
-                              child: TweenAnimationBuilder<double>(
-                                duration: const Duration(milliseconds: 350),
-                                curve: const _AceternitySpringCurve(),
-                                tween: Tween<double>(end: widget.iconSize),
-                                builder: (context, animatedIconSize, child) {
-                                  return Icon(
-                                    widget.icon,
-                                    color: iconColor,
-                                    size:
-                                        animatedIconSize, // Dynamic font size animated on the spring curve
-                                  );
-                                },
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(
-                      width: 12.0,
-                    ), // Constant gap of 12.0px between badge and tooltip!
-                    IgnorePointer(
-                      child: AnimatedOpacity(
-                        opacity: showTooltip ? 1.0 : 0.0,
-                        duration: const Duration(milliseconds: 150),
-                        curve: Curves.easeOut,
-                        child: TweenAnimationBuilder<double>(
-                          duration: const Duration(milliseconds: 150),
-                          curve: Curves.easeOut,
-                          tween: Tween<double>(end: showTooltip ? 0.0 : 8.0),
-                          builder: (context, xOffset, child) {
-                            return Transform.translate(
-                              offset: Offset(xOffset, 0.0),
-                              child: child,
-                            );
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: tooltipBgColor,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: tooltipBorderColor,
-                                width: 1.0,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.25),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: Text(
-                              widget.label,
-                              style: TextStyle(
-                                color: tooltipTextColor,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 0.2,
-                              ),
-                            ),
-                          ),
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: widget.label,
+        child: MouseRegion(
+          onEnter: (_) => setState(() => _isHovered = true),
+          onExit: (_) => setState(() => _isHovered = false),
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              widget.focusNode.requestFocus();
+              widget.onTap();
+            },
+            child: AnimatedContainer(
+              duration: AppFocus.duration,
+              height: _size,
+              decoration: BoxDecoration(
+                // The accent as a gradient on the dark theme; flat on the
+                // light one, where white on mint would not read.
+                gradient: selected && isDark ? AppTheme.accentGradient : null,
+                color: selected
+                    ? (isDark ? null : colorScheme.primary)
+                    : (showFocus || _isHovered
+                          ? colorScheme.onSurface.withValues(alpha: 0.1)
+                          : Colors.transparent),
+                borderRadius: BorderRadius.circular(_size / 2),
+              ),
+              // The ring in front, inside the shape: the rail clips its edge,
+              // and a border in the decoration would pad the icon off-centre.
+              foregroundDecoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(_size / 2),
+                border: AppFocus.border(context, focused: showFocus),
+              ),
+              child: Row(
+                children: [
+                  SizedBox.square(
+                    dimension: _size,
+                    child: Icon(widget.icon, color: foreground, size: 22),
+                  ),
+                  Expanded(
+                    child: AnimatedOpacity(
+                      opacity: widget.showLabel ? 1 : 0,
+                      duration: const Duration(milliseconds: 160),
+                      child: Text(
+                        widget.label,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.fade,
+                        style: TextStyle(
+                          color: foreground,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.1,
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
     );
-  }
-}
-
-/// Custom spring curve that solves the exact step-response equation of:
-/// mass: 0.1, stiffness: 150, damping: 12
-class _AceternitySpringCurve extends Curve {
-  const _AceternitySpringCurve();
-
-  @override
-  double transformInternal(double t) {
-    if (t == 0.0) return 0.0;
-    if (t == 1.0) return 1.0;
-    // Map normalized t [0, 1] to actual spring time (overdamped settling completes by 0.35s)
-    final double actualT = t * 0.35;
-    final double val =
-        1.0 -
-        1.15465359 * math.exp(-14.1742431 * actualT) +
-        0.15465359 * math.exp(-105.8257569 * actualT);
-    return val.clamp(0.0, 1.0);
   }
 }

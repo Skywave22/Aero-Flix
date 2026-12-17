@@ -99,7 +99,7 @@ void main() {
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          theme: AppTheme.createDarkTheme(null),
+          theme: AppTheme.createDarkTheme(),
           home: AddonSourcesSheet(
             item: MultimediaItem(title: 'T', url: '', posterUrl: ''),
             request: const AddonStreamRequest(type: 'movie', contentId: 'tt1'),

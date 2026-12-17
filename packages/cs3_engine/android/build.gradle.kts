@@ -99,8 +99,7 @@ dependencies {
     api("androidx.appcompat:appcompat:1.7.1")
     // CloudStream ships it and plugins read their settings through PreferenceManager.
     api("androidx.preference:preference-ktx:1.2.1")
-    // Extensions' settings screens are Material bottom sheets and dialogs, often with lists. Declared
-    // here rather than left to arrive through dynamic_color (1.7.0).
+    // Extensions' settings screens are Material bottom sheets and dialogs, often with lists.
     api("com.google.android.material:material:1.14.0")
     api("androidx.recyclerview:recyclerview:1.4.0")
 

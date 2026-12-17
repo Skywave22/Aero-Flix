@@ -55,17 +55,6 @@ dependencies:
   hive_flutter: ^1.1.0
   flutter_js_ng:
     path: packages/flutter_js_ng
-  # Held at 1.x. 2.0.0 swapped the library that derives the scheme, so
-  # DynamicColorBuilder now hands back a material_ui ColorScheme rather
-  # than Flutter's - main.dart:407,418 stop compiling, and AppTheme's
-  # createLightTheme/createDarkTheme would both need adapting. Worth doing
-  # with a side-by-side visual check of Material You pickup, not blind.
-  # material_ui is the Material library Flutter 3.47 moved out of the
-  # framework, so 2.x belongs with migrating the app off
-  # package:flutter/material.dart (imports in ~250 files, the localization
-  # delegates, MaterialUiCompatibilityBridge for packages still on it). 2.x
-  # adds nothing SkyStream uses (2.1 is a Linux accent-colour source).
-  dynamic_color: ^1.9.0
   window_manager: ^0.5.1
   device_info_plus: any
   crypto: ^3.0.7

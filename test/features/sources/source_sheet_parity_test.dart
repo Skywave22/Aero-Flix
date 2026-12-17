@@ -83,7 +83,7 @@ Future<Map<String, Rect>> _measure(
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        theme: AppTheme.createDarkTheme(null),
+        theme: AppTheme.createDarkTheme(),
         home: Builder(builder: (_) => sheet),
       ),
     ),

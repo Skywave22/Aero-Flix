@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:skystream/l10n/generated/app_localizations.dart';
 import 'package:skystream/shared/widgets/custom_bottom_nav.dart';
-import 'package:skystream/shared/widgets/matte_glass_pill.dart';
 
 /// The bar a phone shows, and a desktop window narrower than 600 dp, where a
 /// keyboard moves through it.
@@ -58,21 +57,28 @@ void main() {
     expect(tester.getRect(rings()).left, greaterThan(home.right - 1));
   });
 
-  for (final brightness in Brightness.values) {
-    testWidgets('the bar is the ${brightness.name} theme\'s surface at 80%', (
-      tester,
-    ) async {
-      // Over the brightest and darkest posters the icons keep at least 3:1
-      // (WCAG 1.4.11) at this opacity - 7.4:1 dark, 3.7:1 light; at the 22% of
-      // a glass pill they fell to 1.1:1 and 1.8:1.
-      await pump(tester, brightness);
-      final pill = find.byType(MatteGlassPill);
-      final scheme = Theme.of(tester.element(pill)).colorScheme;
+  testWidgets('the selected tab is labelled; the others are icons only', (
+    tester,
+  ) async {
+    await pump(tester, Brightness.dark);
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(CustomBottomNavBar)),
+    )!;
+    expect(find.text(l10n.home), findsOne);
+    for (final other in [l10n.search, l10n.explore, l10n.library]) {
+      expect(find.text(other), findsNothing, reason: other);
+    }
+  });
 
-      expect(
-        tester.widget<MatteGlassPill>(pill).surfaceColor,
-        scheme.surface.withValues(alpha: 0.8),
-      );
-    });
-  }
+  testWidgets('a narrow phone lays the bar out without overflowing', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pump(tester, Brightness.dark);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
 }

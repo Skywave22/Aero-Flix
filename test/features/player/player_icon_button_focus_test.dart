@@ -70,7 +70,7 @@ void main() {
     addTearDown(node.dispose);
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.createLightTheme(null),
+        theme: AppTheme.createLightTheme(),
         home: Scaffold(
           backgroundColor: Colors.black,
           body: Center(

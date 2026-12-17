@@ -1,7 +1,7 @@
-/// The side rail of a tablet, desktop or television layout: its enlarged,
-/// labelled item belongs to a mouse hovering it or to a remote or keyboard
-/// steering focus to it - never to a finger that tapped it (on an iPad the
-/// tapped item stayed enlarged, as if hovered, until a mouse came by).
+/// The side rail of a tablet, desktop or television layout: it opens to show
+/// its labels for a mouse hovering it or a remote or keyboard steering focus
+/// through it - never for a finger that tapped it (on an iPad a tapped item
+/// once stayed enlarged, as if hovered, until a mouse came by).
 library;
 
 import 'package:flutter/material.dart';
@@ -53,10 +53,10 @@ Future<List<FocusNode>> _pump(
   return nodes;
 }
 
-/// Item [i]'s side: 40 at rest, 80 enlarged.
-double _size(WidgetTester tester, int i) => tester
-    .widget<AnimatedPositioned>(find.byKey(ValueKey('dock_item_$i')))
-    .width!;
+/// Whether the rail is open: wide enough for its labels.
+bool _open(WidgetTester tester) =>
+    tester.getSize(find.byKey(kSidebarRailKey)).width ==
+    AppSidebar.expandedWidth;
 
 /// Whether any item's label shows.
 bool _labelShows(WidgetTester tester) => tester
@@ -69,19 +69,17 @@ bool _labelShows(WidgetTester tester) => tester
     .any((label) => label.opacity > 0);
 
 void main() {
-  testWidgets('a tap leaves the rail at rest: nothing enlarged, no label', (
+  testWidgets('a tap leaves the rail at rest: closed, no label', (
     tester,
   ) async {
     await _pump(tester);
     await tester.tap(find.byIcon(Icons.explore_outlined));
     await tester.pumpAndSettle();
-    for (var i = 0; i < kSidebarDestinationCount; i++) {
-      expect(_size(tester, i), 40, reason: 'item $i');
-    }
+    expect(_open(tester), isFalse);
     expect(_labelShows(tester), isFalse);
   });
 
-  testWidgets('a key steering focus still enlarges the item it lands on', (
+  testWidgets('a key steering focus opens the rail', (
     tester,
   ) async {
     final nodes = await _pump(tester);
@@ -89,16 +87,35 @@ void main() {
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
-    expect(_size(tester, 1), 80);
+    expect(nodes[1].hasFocus, isTrue);
+    expect(_open(tester), isTrue);
     expect(_labelShows(tester), isTrue);
   });
 
-  testWidgets('on a television, focus enlarges its item from the start', (
+  testWidgets('on a television, focus opens the rail from the start', (
     tester,
   ) async {
     final nodes = await _pump(tester, television: true);
     nodes.first.requestFocus();
     await tester.pumpAndSettle();
-    expect(_size(tester, 0), 80);
+    expect(_open(tester), isTrue);
+  });
+
+  testWidgets('the selected destination wears the accent, the rest do not', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await tester.tap(find.byIcon(Icons.explore_outlined));
+    await tester.pumpAndSettle();
+    final scheme = Theme.of(tester.element(find.byType(AppSidebar))).colorScheme;
+    // The selected item's icon is filled and laid on the accent.
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.explore)).color,
+      scheme.onPrimary,
+    );
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.home_outlined)).color,
+      scheme.onSurfaceVariant,
+    );
   });
 }

@@ -4,7 +4,6 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   challenge_browser
-  dynamic_color
   flutter_js_ng
   flutter_secure_storage_linux
   media_kit_libs_linux

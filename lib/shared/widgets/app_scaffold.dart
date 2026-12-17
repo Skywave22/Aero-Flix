@@ -336,11 +336,13 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                             ),
                           ),
                           // Sidebar in its own traversal group, positioned second (top layer)
+                          // No width: the rail sizes itself, and while it is
+                          // open it lays over the content rather than
+                          // pushing it aside.
                           Positioned(
                             left: 0,
                             top: 0,
                             bottom: 0,
-                            width: LayoutConstants.sidebarWidthCompact,
                             child: FocusTraversalGroup(
                               policy: WidgetOrderTraversalPolicy(),
                               child: AppSidebar(
@@ -362,9 +364,8 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
           );
         }
 
-        // Mobile uses Bottom Navigation
-        final bottomInset = CustomBottomNavBar.bottomInsetFor(context);
-        final navBarTotalHeight = CustomBottomNavBar.height + bottomInset;
+        // Mobile uses Bottom Navigation. The bar covers the system gesture
+        // inset itself, so the content clears the inset plus the bar.
         final mq = MediaQuery.of(context);
 
         return PopScope(
@@ -384,24 +385,17 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
             body: MediaQuery(
               data: mq.copyWith(
                 padding: mq.padding.copyWith(
-                  bottom: mq.padding.bottom + navBarTotalHeight,
+                  bottom: mq.padding.bottom + CustomBottomNavBar.height,
                 ),
                 viewPadding: mq.viewPadding.copyWith(
-                  bottom: mq.viewPadding.bottom + navBarTotalHeight,
+                  bottom: mq.viewPadding.bottom + CustomBottomNavBar.height,
                 ),
               ),
               child: widget.navigationShell,
             ),
-            bottomNavigationBar: Padding(
-              padding: EdgeInsets.only(
-                left: 24,
-                right: 24,
-                bottom: bottomInset,
-              ),
-              child: CustomBottomNavBar(
-                currentIndex: widget.navigationShell.currentIndex,
-                onTap: (index) => _onItemTapped(index, context),
-              ),
+            bottomNavigationBar: CustomBottomNavBar(
+              currentIndex: widget.navigationShell.currentIndex,
+              onTap: (index) => _onItemTapped(index, context),
             ),
           ),
         );

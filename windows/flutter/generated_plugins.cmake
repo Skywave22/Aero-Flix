@@ -5,7 +5,6 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   challenge_browser
   connectivity_plus
-  dynamic_color
   flutter_js_ng
   flutter_secure_storage_windows
   media_kit_libs_windows_video

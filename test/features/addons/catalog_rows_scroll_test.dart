@@ -110,7 +110,7 @@ void main() {
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          theme: AppTheme.createDarkTheme(null),
+          theme: AppTheme.createDarkTheme(),
           home: Scaffold(
             body: AddonCatalogsTabView(scrollController: controller),
           ),
