@@ -109,7 +109,7 @@ class MpvPlayerController extends ValueNotifier<VlcPlayerValue>
     _output = output;
     _player = Player(
       configuration: const PlayerConfiguration(
-        title: 'SkyStream',
+        title: 'AeroFlix',
         // Subtitles are read out as text and drawn by the screen.
         libass: false,
         logLevel: MPVLogLevel.warn,

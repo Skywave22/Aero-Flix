@@ -8,7 +8,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/vega/vega_runtime.dart';
+import 'package:aeroflix/core/vega/vega_runtime.dart';
 
 void main() {
   group('a result', () {

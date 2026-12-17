@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'cards_wrapper.dart';
 
 /// Small controls shared by the hero, the headers and the details page: the
-/// pieces of the Emerald night look that are not a theme colour.
+/// pieces of the Lime night look that are not a theme colour.
 
 /// A round icon button over artwork: a dark glass disc with a hairline edge,
 /// so it reads over the brightest backdrop as well as the darkest.

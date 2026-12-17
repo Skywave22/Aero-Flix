@@ -27,7 +27,7 @@ import '../../../../core/providers/device_info_provider.dart';
 import '../../../../core/providers/locale_provider.dart';
 import '../../../player/presentation/player_platform_service.dart';
 
-import 'package:skystream/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
 import '../../../../core/services/notification_service.dart';
 import '../cache_provider.dart';

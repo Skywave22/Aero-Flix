@@ -10,22 +10,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart' show Override;
-import 'package:skystream/core/domain/entity/multimedia_item.dart';
-import 'package:skystream/core/network/dio_client_provider.dart';
-import 'package:skystream/core/services/download_service.dart';
-import 'package:skystream/core/services/local_proxy_service.dart';
-import 'package:skystream/features/player/domain/media_options.dart'
+import 'package:aeroflix/core/domain/entity/multimedia_item.dart';
+import 'package:aeroflix/core/network/dio_client_provider.dart';
+import 'package:aeroflix/core/services/download_service.dart';
+import 'package:aeroflix/core/services/local_proxy_service.dart';
+import 'package:aeroflix/features/player/domain/media_options.dart'
     show kLiveDelayMs;
-import 'package:skystream/features/player/presentation/vlc/panel/player_panel.dart';
-import 'package:skystream/features/player/presentation/vlc/panel/player_panel_row.dart';
-import 'package:skystream/features/player/presentation/vlc/source_check_provider.dart';
-import 'package:skystream/features/player/presentation/vlc/vlc_player_controls.dart';
-import 'package:skystream/features/player/presentation/vlc/vlc_player_screen.dart'
+import 'package:aeroflix/features/player/presentation/vlc/panel/player_panel.dart';
+import 'package:aeroflix/features/player/presentation/vlc/panel/player_panel_row.dart';
+import 'package:aeroflix/features/player/presentation/vlc/source_check_provider.dart';
+import 'package:aeroflix/features/player/presentation/vlc/vlc_player_controls.dart';
+import 'package:aeroflix/features/player/presentation/vlc/vlc_player_screen.dart'
     show openingOverlayKey;
-import 'package:skystream/features/player/presentation/widgets/player_stream_widgets.dart'
+import 'package:aeroflix/features/player/presentation/widgets/player_stream_widgets.dart'
     show PlayerBufferingIndicator;
-import 'package:skystream/features/settings/presentation/player_settings_provider.dart';
-import 'package:skystream/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/features/settings/presentation/player_settings_provider.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
 import 'package:vlc_player/vlc_player.dart' show VlcPlayerController;
 
 import 'fake_vlc_engine.dart';

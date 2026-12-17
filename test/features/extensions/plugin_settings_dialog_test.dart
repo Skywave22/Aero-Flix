@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/extensions/base_provider.dart';
-import 'package:skystream/core/extensions/extension_manager.dart';
-import 'package:skystream/core/extensions/models/extension_plugin.dart';
-import 'package:skystream/core/storage/extension_repository.dart';
-import 'package:skystream/core/storage/settings_repository.dart';
-import 'package:skystream/core/theme/app_theme.dart';
-import 'package:skystream/features/extensions/screens/plugin_settings_dialog.dart';
-import 'package:skystream/features/settings/presentation/widgets/settings_widgets.dart';
-import 'package:skystream/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/core/extensions/base_provider.dart';
+import 'package:aeroflix/core/extensions/extension_manager.dart';
+import 'package:aeroflix/core/extensions/models/extension_plugin.dart';
+import 'package:aeroflix/core/storage/extension_repository.dart';
+import 'package:aeroflix/core/storage/settings_repository.dart';
+import 'package:aeroflix/core/theme/app_theme.dart';
+import 'package:aeroflix/features/extensions/screens/plugin_settings_dialog.dart';
+import 'package:aeroflix/features/settings/presentation/widgets/settings_widgets.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
 /// Plugin settings used to be a pushed page. On a television that meant losing
 /// the extensions list - and the gear the focus was on - to read three

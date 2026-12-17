@@ -15,7 +15,7 @@ import '../../../shared/widgets/text_input_dialog.dart';
 import '../../../core/router/app_router.dart';
 import '../../../shared/focus/app_focus.dart';
 
-import 'package:skystream/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
 /// Whether [installed] came from the repository at [repositoryUrl]. An
 /// install from before addresses were kept came from none that can be told.

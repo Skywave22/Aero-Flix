@@ -9,7 +9,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/features/player/presentation/player_debug_flags.dart';
+import 'package:aeroflix/features/player/presentation/player_debug_flags.dart';
 
 void main() {
   setUp(() {

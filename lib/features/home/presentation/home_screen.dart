@@ -10,12 +10,12 @@ import 'home_provider.dart';
 import 'home_state.dart';
 import 'widgets/home_check_card.dart';
 
-import 'package:skystream/features/home/presentation/widgets/continue_watching_section.dart';
-import 'package:skystream/features/search/presentation/search_provider.dart';
-import 'package:skystream/features/tracking/data/sync_manager.dart';
-import 'package:skystream/features/tracking/domain/sync_progress_item.dart';
-import 'package:skystream/features/home/presentation/widgets/synced_progress_section.dart';
-import 'package:skystream/features/library/presentation/history_provider.dart';
+import 'package:aeroflix/features/home/presentation/widgets/continue_watching_section.dart';
+import 'package:aeroflix/features/search/presentation/search_provider.dart';
+import 'package:aeroflix/features/tracking/data/sync_manager.dart';
+import 'package:aeroflix/features/tracking/domain/sync_progress_item.dart';
+import 'package:aeroflix/features/home/presentation/widgets/synced_progress_section.dart';
+import 'package:aeroflix/features/library/presentation/history_provider.dart';
 
 import '../../settings/presentation/general_settings_provider.dart';
 import '../../explore/presentation/widgets/explore_carousel.dart';
@@ -32,10 +32,10 @@ import '../../../core/vega/vega_provider.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 
-import 'package:skystream/core/extensions/extension_manager.dart';
-import 'package:skystream/core/extensions/base_provider.dart';
-import 'package:skystream/core/router/app_router.dart';
-import 'package:skystream/core/utils/error_classification.dart';
+import 'package:aeroflix/core/extensions/extension_manager.dart';
+import 'package:aeroflix/core/extensions/base_provider.dart';
+import 'package:aeroflix/core/router/app_router.dart';
+import 'package:aeroflix/core/utils/error_classification.dart';
 
 import 'delegates/home_search_delegate.dart';
 import '../../../shared/widgets/aero_controls.dart';

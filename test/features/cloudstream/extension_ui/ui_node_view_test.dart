@@ -6,10 +6,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/cloudstream/extension_ui/extension_ui_session.dart';
-import 'package:skystream/core/cloudstream/extension_ui/ui_tree.dart';
-import 'package:skystream/features/cloudstream/presentation/extension_ui/ui_node_view.dart';
-import 'package:skystream/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/core/cloudstream/extension_ui/extension_ui_session.dart';
+import 'package:aeroflix/core/cloudstream/extension_ui/ui_tree.dart';
+import 'package:aeroflix/features/cloudstream/presentation/extension_ui/ui_node_view.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
 class _Api implements ExtensionUiApi {
   final sent = <String>[];

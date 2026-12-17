@@ -9,11 +9,11 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/extensions/base_provider.dart';
-import 'package:skystream/core/seanime/seanime_anilist.dart';
-import 'package:skystream/core/seanime/seanime_extension.dart';
-import 'package:skystream/core/seanime/seanime_provider.dart';
-import 'package:skystream/core/seanime/seanime_repository.dart';
+import 'package:aeroflix/core/extensions/base_provider.dart';
+import 'package:aeroflix/core/seanime/seanime_anilist.dart';
+import 'package:aeroflix/core/seanime/seanime_extension.dart';
+import 'package:aeroflix/core/seanime/seanime_provider.dart';
+import 'package:aeroflix/core/seanime/seanime_repository.dart';
 
 const _market = 'https://raw.githubusercontent.com/o/r/main/marketplace.json';
 const _code = 'class Provider { getSettings() { return { episodeServers: [], supportsDub: false } } }';

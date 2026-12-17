@@ -4,7 +4,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/cloudstream/cloudstream_models.dart';
+import 'package:aeroflix/core/cloudstream/cloudstream_models.dart';
 
 const _repoUrl = 'https://repo.test/repo.json';
 

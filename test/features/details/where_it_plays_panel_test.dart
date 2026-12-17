@@ -6,13 +6,13 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/domain/entity/multimedia_item.dart';
-import 'package:skystream/features/details/presentation/widgets/details_layout_widgets.dart';
-import 'package:skystream/features/details/presentation/widgets/provider_search_section.dart';
-import 'package:skystream/features/details/presentation/widgets/where_it_plays_panel.dart';
-import 'package:skystream/features/search/presentation/search_provider.dart';
-import 'package:skystream/features/search/presentation/search_sources.dart';
-import 'package:skystream/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/core/domain/entity/multimedia_item.dart';
+import 'package:aeroflix/features/details/presentation/widgets/details_layout_widgets.dart';
+import 'package:aeroflix/features/details/presentation/widgets/provider_search_section.dart';
+import 'package:aeroflix/features/details/presentation/widgets/where_it_plays_panel.dart';
+import 'package:aeroflix/features/search/presentation/search_provider.dart';
+import 'package:aeroflix/features/search/presentation/search_sources.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
 MultimediaItem _item(String title) =>
     MultimediaItem(title: title, url: 'https://x/$title', posterUrl: '');

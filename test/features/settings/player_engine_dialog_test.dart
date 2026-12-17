@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/features/settings/presentation/player_settings_provider.dart';
-import 'package:skystream/features/settings/presentation/widgets/settings_dialogs.dart';
-import 'package:skystream/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/features/settings/presentation/player_settings_provider.dart';
+import 'package:aeroflix/features/settings/presentation/widgets/settings_dialogs.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
 /// The engine is saved before the dialog closes. The close used the screen's
 /// context rather than the dialog's, so a dialog dismissed while the save was

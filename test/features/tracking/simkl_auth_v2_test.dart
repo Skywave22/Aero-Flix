@@ -15,9 +15,9 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/domain/entity/multimedia_item.dart';
-import 'package:skystream/core/storage/secure_token_storage.dart';
-import 'package:skystream/features/tracking/data/simkl_service.dart';
+import 'package:aeroflix/core/domain/entity/multimedia_item.dart';
+import 'package:aeroflix/core/storage/secure_token_storage.dart';
+import 'package:aeroflix/features/tracking/data/simkl_service.dart';
 
 class _FakeTokenStorage implements SecureTokenStorage {
   _FakeTokenStorage([Map<String, String>? seed]) : values = {...?seed};

@@ -4,10 +4,10 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/vega/vega_provider.dart';
-import 'package:skystream/core/vega/vega_runtime.dart';
-import 'package:skystream/core/vega/vega_settings.dart';
-import 'package:skystream/core/vega/vega_source.dart';
+import 'package:aeroflix/core/vega/vega_provider.dart';
+import 'package:aeroflix/core/vega/vega_runtime.dart';
+import 'package:aeroflix/core/vega/vega_settings.dart';
+import 'package:aeroflix/core/vega/vega_source.dart';
 
 /// hdhub4u's schema, as its settings.js answers it.
 const _schema = [

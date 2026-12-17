@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/domain/entity/multimedia_item.dart';
-import 'package:skystream/core/extensions/base_provider.dart';
-import 'package:skystream/features/explore/data/explore_language_provider.dart';
-import 'package:skystream/features/explore/presentation/controllers/view_all_controller.dart';
-import 'package:skystream/features/explore/presentation/view_all_screen.dart';
+import 'package:aeroflix/core/domain/entity/multimedia_item.dart';
+import 'package:aeroflix/core/extensions/base_provider.dart';
+import 'package:aeroflix/features/explore/data/explore_language_provider.dart';
+import 'package:aeroflix/features/explore/presentation/controllers/view_all_controller.dart';
+import 'package:aeroflix/features/explore/presentation/view_all_screen.dart';
 
 class _FixedLanguage extends Language {
   @override

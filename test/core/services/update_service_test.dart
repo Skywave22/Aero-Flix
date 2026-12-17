@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/data/models/github_release.dart';
-import 'package:skystream/core/services/update_service.dart';
+import 'package:aeroflix/core/data/models/github_release.dart';
+import 'package:aeroflix/core/services/update_service.dart';
 
 GithubAsset _asset(String name) => GithubAsset(
   name: name,
@@ -27,7 +27,7 @@ void main() {
             'APPIMAGE': '/home/u/Apps/SkyStream.AppImage',
             'APPDIR': '/tmp/.mount_SkyStrAbC123',
           },
-          executable: '/tmp/.mount_SkyStrAbC123/opt/skystream/skystream',
+          executable: '/tmp/.mount_SkyStrAbC123/opt/aeroflix/aeroflix',
         ),
         LinuxInstall.appImage,
       );
@@ -41,17 +41,17 @@ void main() {
             'APPIMAGE': '/home/u/Apps/Launcher.AppImage',
             'APPDIR': '/tmp/.mount_LauncXyZ789',
           },
-          executable: '/opt/skystream/skystream',
+          executable: '/opt/aeroflix/aeroflix',
         ),
         LinuxInstall.deb,
       );
     });
 
-    test('the .deb installs to /opt/skystream', () {
+    test('the .deb installs to /opt/aeroflix', () {
       expect(
         UpdateService.linuxInstallOf(
           environment: const {},
-          executable: '/opt/skystream/skystream',
+          executable: '/opt/aeroflix/aeroflix',
         ),
         LinuxInstall.deb,
       );
@@ -61,14 +61,14 @@ void main() {
       expect(
         UpdateService.linuxInstallOf(
           environment: const {},
-          executable: '/home/u/skystream/skystream',
+          executable: '/home/u/aeroflix/aeroflix',
         ),
         LinuxInstall.tarball,
       );
       expect(
         UpdateService.linuxInstallOf(
           environment: const {},
-          executable: '/opt/skystream-old/skystream',
+          executable: '/opt/aeroflix-old/aeroflix',
         ),
         LinuxInstall.tarball,
       );

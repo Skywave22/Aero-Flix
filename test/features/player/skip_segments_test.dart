@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/domain/entity/multimedia_item.dart';
-import 'package:skystream/features/player/domain/skip_segments.dart';
-import 'package:skystream/features/skip/data/skip_service.dart';
+import 'package:aeroflix/core/domain/entity/multimedia_item.dart';
+import 'package:aeroflix/features/player/domain/skip_segments.dart';
+import 'package:aeroflix/features/skip/data/skip_service.dart';
 
 void main() {
   SkipSegment seg(double start, double end, [SkipType type = SkipType.intro]) =>

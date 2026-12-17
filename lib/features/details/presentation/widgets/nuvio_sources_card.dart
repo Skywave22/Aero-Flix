@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/nuvio/data/nuvio_repository.dart';
 
-import 'package:skystream/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
 import 'source_section_card.dart';
 

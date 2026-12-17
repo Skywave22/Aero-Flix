@@ -5,18 +5,18 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart' hide Step;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/domain/entity/multimedia_item.dart';
-import 'package:skystream/core/extensions/base_provider.dart';
-import 'package:skystream/core/extensions/extension_manager.dart';
-import 'package:skystream/core/network/clearance/clearance.dart';
-import 'package:skystream/core/network/clearance/clearance_solver.dart';
-import 'package:skystream/core/network/clearance/clearance_store.dart';
-import 'package:skystream/core/network/clearance/site_checks.dart';
-import 'package:skystream/core/network/clearance/site_keys.dart';
-import 'package:skystream/features/home/presentation/home_provider.dart';
-import 'package:skystream/features/home/presentation/home_state.dart';
-import 'package:skystream/features/home/presentation/widgets/home_check_card.dart';
-import 'package:skystream/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/core/domain/entity/multimedia_item.dart';
+import 'package:aeroflix/core/extensions/base_provider.dart';
+import 'package:aeroflix/core/extensions/extension_manager.dart';
+import 'package:aeroflix/core/network/clearance/clearance.dart';
+import 'package:aeroflix/core/network/clearance/clearance_solver.dart';
+import 'package:aeroflix/core/network/clearance/clearance_store.dart';
+import 'package:aeroflix/core/network/clearance/site_checks.dart';
+import 'package:aeroflix/core/network/clearance/site_keys.dart';
+import 'package:aeroflix/features/home/presentation/home_provider.dart';
+import 'package:aeroflix/features/home/presentation/home_state.dart';
+import 'package:aeroflix/features/home/presentation/widgets/home_check_card.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
 import '../../core/network/clearance/fakes.dart';
 
@@ -203,7 +203,7 @@ void main() {
       await tester.pump();
       expect(
         find.text(
-          'The check passed, but this site still refuses SkyStream. Trying '
+          'The check passed, but this site still refuses AeroFlix. Trying '
           'again in a few minutes.',
         ),
         findsOneWidget,

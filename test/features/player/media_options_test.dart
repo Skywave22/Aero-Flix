@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/providers/device_info_provider.dart';
-import 'package:skystream/core/providers/device_memory.dart';
-import 'package:skystream/features/player/domain/media_options.dart';
-import 'package:skystream/features/player/domain/network_buffer.dart';
+import 'package:aeroflix/core/providers/device_info_provider.dart';
+import 'package:aeroflix/core/providers/device_memory.dart';
+import 'package:aeroflix/features/player/domain/media_options.dart';
+import 'package:aeroflix/features/player/domain/network_buffer.dart';
 import 'package:vlc_player/vlc_player.dart';
 
 BufferPlan plan(BufferMedia media) => bufferPlanFor(

@@ -6,7 +6,7 @@ library;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/aniyomi/aniyomi_engine_host_desktop.dart';
+import 'package:aeroflix/core/aniyomi/aniyomi_engine_host_desktop.dart';
 
 void main() {
   late Directory dataDir;

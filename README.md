@@ -1,27 +1,20 @@
-# SkyStream
-
 <div align="center">
-  <a href="https://github.com/akashdh11/skystream/releases">
-    <img src="https://img.shields.io/github/downloads/akashdh11/skystream/total?style=for-the-badge&color=1f6feb" />
+  <img src="assets/branding/aeroflix_icon_1024.png" width="128" alt="AeroFlix" />
+
+# AeroFlix
+
+  <a href="https://github.com/Skywave22/Aero-Flix/releases">
+    <img src="https://img.shields.io/github/v/release/Skywave22/Aero-Flix?style=for-the-badge&color=C7F24A&labelColor=0B0C10" />
   </a>
-  <a href="https://github.com/akashdh11/skystream/stargazers">
-    <img src="https://img.shields.io/github/stars/akashdh11/skystream?style=for-the-badge&color=f1c40f" />
+  <a href="https://github.com/Skywave22/Aero-Flix/issues">
+    <img src="https://img.shields.io/github/issues/Skywave22/Aero-Flix?style=for-the-badge&color=C7F24A&labelColor=0B0C10" />
   </a>
-  <a href="https://github.com/akashdh11/skystream/releases">
-    <img src="https://img.shields.io/github/v/release/akashdh11/skystream?style=for-the-badge&color=f39c12" />
-  </a>
-  <a href="https://github.com/akashdh11/skystream/issues">
-    <img src="https://img.shields.io/github/issues/akashdh11/skystream?style=for-the-badge&color=e74c3c" />
-  </a>
-  <a href="https://github.com/akashdh11/skystream/issues?q=is%3Aissue+is%3Aclosed">
-    <img src="https://img.shields.io/github/issues-search/akashdh11/skystream?query=is%3Aissue+is%3Aclosed&style=for-the-badge&color=2ecc71" />
-  </a>
-  <a href="https://github.com/akashdh11/skystream/commits/main">
-    <img src="https://img.shields.io/github/last-commit/akashdh11/skystream?style=for-the-badge&color=17a2b8" />
+  <a href="https://github.com/Skywave22/Aero-Flix/commits/main">
+    <img src="https://img.shields.io/github/last-commit/Skywave22/Aero-Flix?style=for-the-badge&color=C7F24A&labelColor=0B0C10" />
   </a>
 </div>
 
-
+> **AeroFlix is a modified version of [SkyStream](https://github.com/akashdh11/skystream)** by akashdh11 and its contributors, released under the same GNU GPL v3. It has its own name, branding, app ID (`com.aeroflix.app`) and design, and keeps SkyStream's plugin engine, so SkyStream plugins, CloudStream extensions, Stremio add-ons, Vega, Aniyomi and Seanime sources all run in it. The rest of this README is SkyStream's and still describes the features AeroFlix inherits.
 
 **⚠️ Warning: By default, this app doesn't provide any video sources; you have to install extensions to add functionality to the app.**
 
@@ -291,4 +284,6 @@ SkyStream is a streaming client and does not host any content. All media is stre
 
 ## License
 
-SkyStream is licensed under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-only). 
+AeroFlix is licensed under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-only).
+
+Copyright © 2025–2026 SkyStream contributors. Copyright © 2026 AeroFlix contributors. AeroFlix is a modified version of SkyStream (https://github.com/akashdh11/skystream); the modifications are recorded in this repository's history.

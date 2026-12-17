@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/domain/entity/multimedia_item.dart';
-import 'package:skystream/features/player/domain/playback_recovery.dart'
+import 'package:aeroflix/core/domain/entity/multimedia_item.dart';
+import 'package:aeroflix/features/player/domain/playback_recovery.dart'
     show kFirstFrameDeadline;
-import 'package:skystream/features/player/presentation/vlc/vlc_player_controls.dart';
-import 'package:skystream/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/features/player/presentation/vlc/vlc_player_controls.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
 import 'fake_vlc_engine.dart';
 import 'vlc_screen_harness.dart';

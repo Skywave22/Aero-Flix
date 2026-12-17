@@ -15,9 +15,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:skystream/core/cloudstream/cloudstream_models.dart';
-import 'package:skystream/core/cloudstream/cloudstream_repository.dart';
-import 'package:skystream/main.dart' as app;
+import 'package:aeroflix/core/cloudstream/cloudstream_models.dart';
+import 'package:aeroflix/core/cloudstream/cloudstream_repository.dart';
+import 'package:aeroflix/main.dart' as app;
 
 import 'frame_watch.dart';
 

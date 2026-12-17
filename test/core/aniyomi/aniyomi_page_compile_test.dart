@@ -7,7 +7,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/features/aniyomi/presentation/aniyomi_extension_page.dart';
+import 'package:aeroflix/features/aniyomi/presentation/aniyomi_extension_page.dart';
 
 void main() {
   test('the Aniyomi extensions screen compiles', () {

@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:challenge_browser/challenge_browser.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/cloudstream/extension_ui/extension_pages.dart';
+import 'package:aeroflix/core/cloudstream/extension_ui/extension_pages.dart';
 
 import 'fake_page_browser.dart';
 

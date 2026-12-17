@@ -25,10 +25,10 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:skystream/core/extensions/extension_manager.dart';
-import 'package:skystream/core/network/clearance/clearance.dart';
-import 'package:skystream/core/network/clearance/site_checks.dart';
-import 'package:skystream/features/search/presentation/search_provider.dart';
+import 'package:aeroflix/core/extensions/extension_manager.dart';
+import 'package:aeroflix/core/network/clearance/clearance.dart';
+import 'package:aeroflix/core/network/clearance/site_checks.dart';
+import 'package:aeroflix/features/search/presentation/search_provider.dart';
 
 import '../cloudstream/support.dart';
 

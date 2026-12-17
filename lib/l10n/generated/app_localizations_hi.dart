@@ -10,7 +10,7 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
-  String get appTitle => 'SkyStream';
+  String get appTitle => 'AeroFlix';
 
   @override
   String get languageName => 'हिन्दी';
@@ -166,11 +166,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get openSourceLicencesSubtitle =>
-      'SkyStream, GNU GPL v3 के तहत मुफ़्त सॉफ़्टवेयर है';
+      'AeroFlix, GNU GPL v3 के तहत मुफ़्त सॉफ़्टवेयर है';
 
   @override
   String get appLegalese =>
-      'कॉपीराइट © 2025–2026 SkyStream योगदानकर्ता।\nSkyStream मुफ़्त सॉफ़्टवेयर है: आप इसे GNU जनरल पब्लिक लाइसेंस, संस्करण 3 की शर्तों के तहत फिर से वितरित और संशोधित कर सकते हैं। यह बिना किसी वारंटी के आता है। इसका सोर्स कोड github.com/akashdh11/skystream पर है।';
+      'कॉपीराइट © 2025–2026 SkyStream योगदानकर्ता।\nAeroFlix मुफ़्त सॉफ़्टवेयर है: आप इसे GNU जनरल पब्लिक लाइसेंस, संस्करण 3 की शर्तों के तहत फिर से वितरित और संशोधित कर सकते हैं। यह बिना किसी वारंटी के आता है। इसका सोर्स कोड github.com/Skywave22/Aero-Flix पर है।';
 
   @override
   String get enabled => 'सक्षम';
@@ -2298,7 +2298,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get checkStateIneffective =>
-      'जाँच पूरी हो गई, पर यह साइट अब भी SkyStream को मना कर रही है। कुछ मिनटों में फिर कोशिश होगी।';
+      'जाँच पूरी हो गई, पर यह साइट अब भी AeroFlix को मना कर रही है। कुछ मिनटों में फिर कोशिश होगी।';
 
   @override
   String get checkStateKeepsAsking =>
@@ -2333,7 +2333,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get extensionSheetCantShow =>
-      'यह हिस्सा अभी SkyStream में नहीं दिखाया जा सकता।';
+      'यह हिस्सा अभी AeroFlix में नहीं दिखाया जा सकता।';
 
   @override
   String get extensionSheetClose => 'बंद करें';
@@ -2803,8 +2803,8 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'दूसरी तरह के $count एक्सटेंशन (मंगा, प्लगइन) छिपे हैं: ये SkyStream में नहीं चलते',
-      one: 'दूसरी तरह का 1 एक्सटेंशन (मंगा, प्लगइन) छिपा है: यह SkyStream में नहीं चलता',
+          'दूसरी तरह के $count एक्सटेंशन (मंगा, प्लगइन) छिपे हैं: ये AeroFlix में नहीं चलते',
+      one: 'दूसरी तरह का 1 एक्सटेंशन (मंगा, प्लगइन) छिपा है: यह AeroFlix में नहीं चलता',
     );
     return '$_temp0';
   }

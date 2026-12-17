@@ -3,7 +3,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/vega/vega_source.dart';
+import 'package:aeroflix/core/vega/vega_source.dart';
 
 void main() {
   group('a shortcode', () {

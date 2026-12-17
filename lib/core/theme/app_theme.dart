@@ -35,49 +35,50 @@ class AppTheme {
         fontFamily,
       ], await rootBundle.loadString('assets/fonts/OFL.txt'));
       yield LicenseEntryWithLineBreaks(const <String>[
-        'SkyStream',
+        'AeroFlix',
       ], await rootBundle.loadString('LICENSE'));
     });
   }
 
-  // Emerald night: the dark palette. A near-black with a trace of green, three
-  // raised surfaces, and one accent - an emerald that leans to teal - for the
-  // things that act (Play, the selected tab, a selected chip). Everything
-  // else is neutral so the artwork stays the loudest thing on screen.
-  static const Color background = Color(0xFF060908);
-  static const Color backgroundRaised = Color(0xFF0A0F0D);
-  static const Color surface = Color(0xFF0F1613);
-  static const Color surfaceHigh = Color(0xFF16201C);
-  static const Color surfaceHighest = Color(0xFF1F2B26);
-  static const Color primary = Color(0xFF34D399); // emerald
-  static const Color secondary = Color(0xFF14B8A6); // teal
-  static const Color tertiary = Color(0xFF6EE7B7); // mint
-  /// Text and icons laid on the accent: 9.9:1 on [primary], 7.7:1 on teal.
-  static const Color onAccent = Color(0xFF02130C);
+  // Lime night: the dark palette. A blue-black, three raised graphite
+  // surfaces and one accent - an electric lime - for the things that act
+  // (Play, the selected tab, a selected chip). Text is a warm off-white.
+  // Everything else is neutral so the artwork stays the loudest thing on
+  // screen.
+  static const Color background = Color(0xFF0B0C10);
+  static const Color backgroundRaised = Color(0xFF0F1014);
+  static const Color surface = Color(0xFF141519);
+  static const Color surfaceHigh = Color(0xFF18191E);
+  static const Color surfaceHighest = Color(0xFF22232A);
+  static const Color primary = Color(0xFFC7F24A); // lime
+  static const Color secondary = Color(0xFFA3E635); // deeper lime
+  static const Color tertiary = Color(0xFFE4FF8A); // pale lime
+  /// Text and icons laid on the accent: 14.6:1 on [primary].
+  static const Color onAccent = Color(0xFF0B0C10);
   static const Color error = Color(0xFFF87171);
-  static const Color onSurface = Color(0xFFEEF6F2);
-  static const Color textSecondary = Color(0xFFA1B3AB);
-  static const Color outline = Color(0xFF3C4D46);
-  static const Color outlineVariant = Color(0xFF24312C);
+  static const Color onSurface = Color(0xFFF5F1E8);
+  static const Color textSecondary = Color(0xFFA6A8B0);
+  static const Color outline = Color(0xFF3A3C44);
+  static const Color outlineVariant = Color(0xFF26282F);
 
-  /// The accent as a fill: mint into emerald into teal. The primary action
-  /// and the selected navigation item wear it; a flat [primary] is the
-  /// fallback wherever a gradient cannot go (a theme colour, a text style).
+  /// The accent as a fill: pale lime into lime into a deeper lime. The
+  /// primary action and the selected navigation item wear it; a flat
+  /// [primary] is the fallback wherever a gradient cannot go.
   static const LinearGradient accentGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [tertiary, primary, secondary],
   );
 
-  // Light theme: the same accent darkened until it reads on white, over cool
-  // mint-tinted neutrals.
-  static const Color lightBackground = Color(0xFFF3F7F5);
+  // Light theme: the lime darkened to an olive that reads on white, over warm
+  // neutral paper.
+  static const Color lightBackground = Color(0xFFF4F5F0);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceHighlight = Color(0xFFE3ECE8);
-  static const Color lightTextPrimary = Color(0xFF0E1A15);
-  static const Color lightTextSecondary = Color(0xFF4A5B53);
-  /// 5.1:1 on the scaffold, 5.5:1 on white.
-  static const Color lightAccent = Color(0xFF047857);
+  static const Color lightSurfaceHighlight = Color(0xFFE6E8E0);
+  static const Color lightTextPrimary = Color(0xFF121410);
+  static const Color lightTextSecondary = Color(0xFF50534A);
+  /// 4.6:1 on the scaffold, 5.0:1 on white.
+  static const Color lightAccent = Color(0xFF4D7C0F);
 
   static SnackBarThemeData snackBarThemeFor(ColorScheme colorScheme) {
     final isDark = colorScheme.brightness == Brightness.dark;
@@ -225,16 +226,16 @@ class AppTheme {
     brightness: Brightness.dark,
     primary: primary,
     onPrimary: onAccent,
-    primaryContainer: Color(0xFF0E3B2C),
-    onPrimaryContainer: Color(0xFFA7F3D0),
+    primaryContainer: Color(0xFF2E3A10),
+    onPrimaryContainer: Color(0xFFE4FF9E),
     secondary: secondary,
     onSecondary: onAccent,
-    secondaryContainer: Color(0xFF113A35),
-    onSecondaryContainer: Color(0xFF99F6E4),
+    secondaryContainer: Color(0xFF283414),
+    onSecondaryContainer: Color(0xFFD9F99D),
     tertiary: tertiary,
     onTertiary: onAccent,
-    tertiaryContainer: Color(0xFF134E3A),
-    onTertiaryContainer: Color(0xFFD1FAE5),
+    tertiaryContainer: Color(0xFF34401A),
+    onTertiaryContainer: Color(0xFFF0FFC2),
     error: error,
     onError: Color(0xFF2A0505),
     errorContainer: Color(0xFF5B1414),
@@ -244,7 +245,7 @@ class AppTheme {
     onSurfaceVariant: textSecondary,
     surfaceDim: background,
     surfaceBright: surfaceHighest,
-    surfaceContainerLowest: Color(0xFF040605),
+    surfaceContainerLowest: Color(0xFF07080B),
     surfaceContainerLow: backgroundRaised,
     surfaceContainer: surface,
     surfaceContainerHigh: surfaceHigh,
@@ -515,28 +516,28 @@ class AppTheme {
     const colorScheme = ColorScheme.light(
       primary: lightAccent,
       onPrimary: Colors.white,
-      primaryContainer: Color(0xFFD1FAE5),
-      onPrimaryContainer: Color(0xFF022C22),
-      secondary: Color(0xFF0F766E),
+      primaryContainer: Color(0xFFE7F7C0),
+      onPrimaryContainer: Color(0xFF1A2E05),
+      secondary: Color(0xFF3F6212),
       onSecondary: Colors.white,
       secondaryContainer: lightSurfaceHighlight,
       onSecondaryContainer: lightTextPrimary,
       tertiary: lightAccent,
       onTertiary: Colors.white,
-      tertiaryContainer: Color(0xFFD1FAE5),
-      onTertiaryContainer: Color(0xFF022C22),
+      tertiaryContainer: Color(0xFFE7F7C0),
+      onTertiaryContainer: Color(0xFF1A2E05),
       surface: lightBackground,
       onSurface: lightTextPrimary,
       onSurfaceVariant: lightTextSecondary,
-      outline: Color(0xFFB5C4BD),
-      outlineVariant: Color(0xFFD3DED9),
+      outline: Color(0xFFBFC2B6),
+      outlineVariant: Color(0xFFDADCD2),
       error: Color(0xFFBA1A1A),
       onError: Colors.white,
       surfaceContainerLowest: lightSurface,
-      surfaceContainerLow: Color(0xFFF7FAF9),
-      surfaceContainer: Color(0xFFEDF3F0),
+      surfaceContainerLow: Color(0xFFF8F9F5),
+      surfaceContainer: Color(0xFFEEF0E9),
       surfaceContainerHigh: lightSurfaceHighlight,
-      surfaceContainerHighest: Color(0xFFD8E3DE),
+      surfaceContainerHighest: Color(0xFFDCDFD4),
       surfaceTint: Colors.transparent,
     );
 

@@ -14,13 +14,13 @@ import 'dart:isolate';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/extensions/engine/js_bytecode_compiler.dart';
-import 'package:skystream/core/extensions/engine/js_engine.dart';
-import 'package:skystream/core/extensions/engine/js_engine_worker.dart';
-import 'package:skystream/core/extensions/providers/js_based_provider.dart';
-import 'package:skystream/core/services/local_proxy_service.dart';
-import 'package:skystream/core/storage/extension_repository.dart';
-import 'package:skystream/core/storage/storage_service.dart';
+import 'package:aeroflix/core/extensions/engine/js_bytecode_compiler.dart';
+import 'package:aeroflix/core/extensions/engine/js_engine.dart';
+import 'package:aeroflix/core/extensions/engine/js_engine_worker.dart';
+import 'package:aeroflix/core/extensions/providers/js_based_provider.dart';
+import 'package:aeroflix/core/services/local_proxy_service.dart';
+import 'package:aeroflix/core/storage/extension_repository.dart';
+import 'package:aeroflix/core/storage/storage_service.dart';
 
 class _MemoryExtensionRepository extends ExtensionRepository {
   _MemoryExtensionRepository() : super(StorageService());

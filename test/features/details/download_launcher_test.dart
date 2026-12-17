@@ -5,16 +5,16 @@ import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/domain/entity/multimedia_item.dart';
-import 'package:skystream/core/logger/app_logger.dart';
-import 'package:skystream/core/router/app_router.dart';
-import 'package:skystream/core/services/download_service.dart';
-import 'package:skystream/core/services/notification_service.dart';
-import 'package:skystream/features/details/presentation/download_launcher.dart';
-import 'package:skystream/l10n/generated/app_localizations.dart';
-import 'package:skystream/shared/widgets/loading_dialog.dart';
-import 'package:skystream/core/extensions/extension_manager.dart';
-import 'package:skystream/core/extensions/base_provider.dart';
+import 'package:aeroflix/core/domain/entity/multimedia_item.dart';
+import 'package:aeroflix/core/logger/app_logger.dart';
+import 'package:aeroflix/core/router/app_router.dart';
+import 'package:aeroflix/core/services/download_service.dart';
+import 'package:aeroflix/core/services/notification_service.dart';
+import 'package:aeroflix/features/details/presentation/download_launcher.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/shared/widgets/loading_dialog.dart';
+import 'package:aeroflix/core/extensions/extension_manager.dart';
+import 'package:aeroflix/core/extensions/base_provider.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 /// "Download Now" used to be able to do nothing at all.

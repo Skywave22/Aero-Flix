@@ -5,7 +5,7 @@ library;
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/storage/storage_service.dart';
+import 'package:aeroflix/core/storage/storage_service.dart';
 
 void main() {
   test('the names of the providers are read back as they were stored', () {

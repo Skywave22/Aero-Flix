@@ -8,7 +8,7 @@
 # instead of the suite; other arguments go to flutter as they are.
 #
 #   macos    in the scratch mirror $QOE_MIRROR, refreshed from this tree first. Its bundle id is
-#            dev.akash.skystream.cs3mvp, so the owner's own app data (dev.akash.skystream) is never touched.
+#            com.aeroflix.app.qoe, so the owner's own app data (com.aeroflix.app) is never touched.
 #   ios      on the one booted simulator.
 #   android  boots the $QOE_AVD emulator (SkyStream_SignIn_Phone by default) on its cellular link, because an
 #            emulator's virtual Wi-Fi drops connections every 30-60 s, and shuts it down after with its Wi-Fi back
@@ -65,9 +65,9 @@ case $platform in
     rsync -a --delete --exclude .git --exclude build --exclude .dart_tool --exclude .superpowers \
       --exclude dart-defines.json --exclude tool/qoe/media --exclude macos/Runner/Configs/AppInfo.xcconfig \
       "$root/" "$QOE_MIRROR/"
-    sed 's/^PRODUCT_BUNDLE_IDENTIFIER = dev\.akash\.skystream$/PRODUCT_BUNDLE_IDENTIFIER = dev.akash.skystream.cs3mvp/' \
+    sed 's/^PRODUCT_BUNDLE_IDENTIFIER = com\.aeroflix\.app$/PRODUCT_BUNDLE_IDENTIFIER = com.aeroflix.app.qoe/' \
       "$root/macos/Runner/Configs/AppInfo.xcconfig" > "$QOE_MIRROR/macos/Runner/Configs/AppInfo.xcconfig"
-    grep -q '^PRODUCT_BUNDLE_IDENTIFIER = dev.akash.skystream.cs3mvp$' \
+    grep -q '^PRODUCT_BUNDLE_IDENTIFIER = com.aeroflix.app.qoe$' \
       "$QOE_MIRROR/macos/Runner/Configs/AppInfo.xcconfig"
     cd "$QOE_MIRROR"
     device=macos

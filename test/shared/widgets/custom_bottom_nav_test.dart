@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/l10n/generated/app_localizations.dart';
-import 'package:skystream/shared/widgets/custom_bottom_nav.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/shared/widgets/custom_bottom_nav.dart';
 
 /// The bar a phone shows, and a desktop window narrower than 600 dp, where a
 /// keyboard moves through it.

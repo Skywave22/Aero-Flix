@@ -10,7 +10,7 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
-  String get appTitle => 'SkyStream';
+  String get appTitle => 'AeroFlix';
 
   @override
   String get languageName => '한국어';
@@ -165,11 +165,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get openSourceLicencesSubtitle =>
-      'SkyStream is free software under the GNU GPL v3';
+      'AeroFlix is free software under the GNU GPL v3';
 
   @override
   String get appLegalese =>
-      'Copyright © 2025–2026 SkyStream contributors.\nSkyStream is free software: you can redistribute it and modify it under the terms of the GNU General Public License, version 3. It comes with ABSOLUTELY NO WARRANTY. Its source code is at github.com/akashdh11/skystream.';
+      'Copyright © 2025–2026 SkyStream contributors.\nCopyright © 2026 AeroFlix contributors.\nAeroFlix is a modified version of SkyStream (github.com/akashdh11/skystream). It is free software: you can redistribute it and modify it under the terms of the GNU General Public License, version 3. It comes with ABSOLUTELY NO WARRANTY. Its source code is at github.com/Skywave22/Aero-Flix.';
 
   @override
   String get enabled => '활성화됨';
@@ -2272,7 +2272,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get checkStateIneffective =>
-      'The check passed, but this site still refuses SkyStream. Trying again in a few minutes.';
+      'The check passed, but this site still refuses AeroFlix. Trying again in a few minutes.';
 
   @override
   String get checkStateKeepsAsking =>
@@ -2307,7 +2307,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get extensionSheetCantShow =>
-      'This part can\'t be shown in SkyStream yet.';
+      'This part can\'t be shown in AeroFlix yet.';
 
   @override
   String get extensionSheetClose => 'Close';
@@ -2774,8 +2774,8 @@ class AppLocalizationsKo extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count extensions of other kinds (manga, plugins) are hidden: they do not run in SkyStream',
-      one: '1 extension of another kind (manga, plugins) is hidden: it does not run in SkyStream',
+          '$count extensions of other kinds (manga, plugins) are hidden: they do not run in AeroFlix',
+      one: '1 extension of another kind (manga, plugins) is hidden: it does not run in AeroFlix',
     );
     return '$_temp0';
   }

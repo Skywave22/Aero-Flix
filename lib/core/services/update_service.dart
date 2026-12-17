@@ -25,8 +25,8 @@ UpdateService updateService(Ref ref) {
 
 class UpdateService {
   final Dio _dio;
-  static const String _owner = 'akashdh11';
-  static const String _repo = 'skystream';
+  static const String _owner = 'Skywave22';
+  static const String _repo = 'Aero-Flix';
 
   UpdateService(this._dio);
 
@@ -256,7 +256,7 @@ class UpdateService {
   }
 
   /// Where the .deb installs SkyStream (fastforge's `/opt/<package_name>`).
-  static const _debInstallDir = '/opt/skystream';
+  static const _debInstallDir = '/opt/aeroflix';
 
   /// The Linux asset an update of [install] downloads: its own format, built
   /// for its architecture, so an update never installs a second copy beside

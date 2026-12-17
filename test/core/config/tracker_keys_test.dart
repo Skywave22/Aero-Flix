@@ -3,11 +3,11 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/config/tracker_keys.dart';
-import 'package:skystream/core/storage/secure_token_storage.dart';
-import 'package:skystream/features/tracking/data/mal_service.dart';
-import 'package:skystream/features/tracking/data/simkl_service.dart';
-import 'package:skystream/features/tracking/data/trakt_service.dart';
+import 'package:aeroflix/core/config/tracker_keys.dart';
+import 'package:aeroflix/core/storage/secure_token_storage.dart';
+import 'package:aeroflix/features/tracking/data/mal_service.dart';
+import 'package:aeroflix/features/tracking/data/simkl_service.dart';
+import 'package:aeroflix/features/tracking/data/trakt_service.dart';
 
 /// A build made without the trackers' API apps - every fork's, until its
 /// owner adds the repository secrets - has no client ids, and each sign-in

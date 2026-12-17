@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "SkyStream",
+  "appTitle": "AeroFlix",
   "languageName": "English",
   "addonHealthChecking": "Checking add-on…",
   "@addonHealthChecking": {
@@ -77,8 +77,8 @@
   "about": "About",
   "version": "Version",
   "openSourceLicences": "Open-source licences",
-  "openSourceLicencesSubtitle": "SkyStream is free software under the GNU GPL v3",
-  "appLegalese": "Copyright © 2025–2026 SkyStream contributors.\nSkyStream is free software: you can redistribute it and modify it under the terms of the GNU General Public License, version 3. It comes with ABSOLUTELY NO WARRANTY. Its source code is at github.com/akashdh11/skystream.",
+  "openSourceLicencesSubtitle": "AeroFlix is free software under the GNU GPL v3",
+  "appLegalese": "Copyright © 2025–2026 SkyStream contributors.\nCopyright © 2026 AeroFlix contributors.\nAeroFlix is a modified version of SkyStream (github.com/akashdh11/skystream). It is free software: you can redistribute it and modify it under the terms of the GNU General Public License, version 3. It comes with ABSOLUTELY NO WARRANTY. Its source code is at github.com/Skywave22/Aero-Flix.",
   "@appLegalese": {
     "description": "The GPL notice on the licence page: copyright, the licence, no warranty, where the source is."
   },
@@ -1541,7 +1541,7 @@
   },
   "searchTagSkyStream": "SkyStream",
   "@searchTagSkyStream": {
-    "description": "Search: tag on a section of SkyStream extensions' results; the app's name, never translated."
+    "description": "Search: tag on a section of SkyStream extensions' results; SkyStream is the name of that plugin ecosystem (the upstream app AeroFlix is built from), never translated."
   },
   "searchTagAniyomi": "Aniyomi",
   "@searchTagAniyomi": {
@@ -1921,7 +1921,7 @@
   "@checkStateTooOld": {
     "description": "A site's row: Android System WebView is too old for its check, and this Android version can't update it."
   },
-  "checkStateIneffective": "The check passed, but this site still refuses SkyStream. Trying again in a few minutes.",
+  "checkStateIneffective": "The check passed, but this site still refuses AeroFlix. Trying again in a few minutes.",
   "@checkStateIneffective": {
     "description": "A site's row: its check passed, but the site still refuses requests; SkyStream waits before trying again."
   },
@@ -1976,7 +1976,7 @@
       }
     }
   },
-  "extensionSheetCantShow": "This part can't be shown in SkyStream yet.",
+  "extensionSheetCantShow": "This part can't be shown in AeroFlix yet.",
   "@extensionSheetCantShow": {
     "description": "In an extension's settings sheet, in place of a part SkyStream can't draw yet (a web page)."
   },
@@ -2583,7 +2583,7 @@
   "@seanimeKindTorrent": {
     "description": "An extension that finds torrents."
   },
-  "seanimeHidden": "{count, plural, =1{1 extension of another kind (manga, plugins) is hidden: it does not run in SkyStream} other{{count} extensions of other kinds (manga, plugins) are hidden: they do not run in SkyStream}}",
+  "seanimeHidden": "{count, plural, =1{1 extension of another kind (manga, plugins) is hidden: it does not run in AeroFlix} other{{count} extensions of other kinds (manga, plugins) are hidden: they do not run in AeroFlix}}",
   "@seanimeHidden": {
     "description": "Under a source: how many of its extensions are of kinds the app cannot run. Keep SkyStream as written.",
     "placeholders": {

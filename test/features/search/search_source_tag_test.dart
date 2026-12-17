@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/aniyomi/aniyomi_repository.dart';
-import 'package:skystream/core/cloudstream/cloudstream_provider.dart';
-import 'package:skystream/core/seanime/seanime_provider.dart';
-import 'package:skystream/core/vega/vega_provider.dart';
-import 'package:skystream/features/search/presentation/search_sources.dart';
-import 'package:skystream/features/search/presentation/widgets/search_source_tag.dart';
-import 'package:skystream/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/core/aniyomi/aniyomi_repository.dart';
+import 'package:aeroflix/core/cloudstream/cloudstream_provider.dart';
+import 'package:aeroflix/core/seanime/seanime_provider.dart';
+import 'package:aeroflix/core/vega/vega_provider.dart';
+import 'package:aeroflix/features/search/presentation/search_sources.dart';
+import 'package:aeroflix/features/search/presentation/widgets/search_source_tag.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
 /// The tag naming a search section's system.
 void main() {

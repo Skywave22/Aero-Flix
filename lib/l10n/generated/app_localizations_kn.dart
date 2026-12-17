@@ -10,7 +10,7 @@ class AppLocalizationsKn extends AppLocalizations {
   AppLocalizationsKn([String locale = 'kn']) : super(locale);
 
   @override
-  String get appTitle => 'SkyStream';
+  String get appTitle => 'AeroFlix';
 
   @override
   String get languageName => 'ಕನ್ನಡ';
@@ -167,11 +167,11 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get openSourceLicencesSubtitle =>
-      'SkyStream, GNU GPL v3 ಅಡಿಯಲ್ಲಿ ಉಚಿತ ತಂತ್ರಾಂಶವಾಗಿದೆ';
+      'AeroFlix, GNU GPL v3 ಅಡಿಯಲ್ಲಿ ಉಚಿತ ತಂತ್ರಾಂಶವಾಗಿದೆ';
 
   @override
   String get appLegalese =>
-      'ಹಕ್ಕುಸ್ವಾಮ್ಯ © 2025–2026 SkyStream ಕೊಡುಗೆದಾರರು.\nSkyStream ಉಚಿತ ತಂತ್ರಾಂಶ: GNU ಜನರಲ್ ಪಬ್ಲಿಕ್ ಲೈಸೆನ್ಸ್, ಆವೃತ್ತಿ 3 ರ ನಿಯಮಗಳ ಅಡಿಯಲ್ಲಿ ನೀವು ಇದನ್ನು ಮರುಹಂಚಿಕೆ ಮಾಡಬಹುದು ಮತ್ತು ಮಾರ್ಪಡಿಸಬಹುದು. ಇದು ಯಾವುದೇ ಖಾತರಿ ಇಲ್ಲದೆ ಬರುತ್ತದೆ. ಇದರ ಮೂಲ ಕೋಡ್ github.com/akashdh11/skystream ನಲ್ಲಿದೆ.';
+      'ಹಕ್ಕುಸ್ವಾಮ್ಯ © 2025–2026 SkyStream ಕೊಡುಗೆದಾರರು.\nAeroFlix ಉಚಿತ ತಂತ್ರಾಂಶ: GNU ಜನರಲ್ ಪಬ್ಲಿಕ್ ಲೈಸೆನ್ಸ್, ಆವೃತ್ತಿ 3 ರ ನಿಯಮಗಳ ಅಡಿಯಲ್ಲಿ ನೀವು ಇದನ್ನು ಮರುಹಂಚಿಕೆ ಮಾಡಬಹುದು ಮತ್ತು ಮಾರ್ಪಡಿಸಬಹುದು. ಇದು ಯಾವುದೇ ಖಾತರಿ ಇಲ್ಲದೆ ಬರುತ್ತದೆ. ಇದರ ಮೂಲ ಕೋಡ್ github.com/Skywave22/Aero-Flix ನಲ್ಲಿದೆ.';
 
   @override
   String get enabled => 'ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ';
@@ -2310,7 +2310,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get checkStateIneffective =>
-      'ಪರಿಶೀಲನೆ ಪೂರ್ಣವಾಯಿತು, ಆದರೆ ಈ ಸೈಟ್ ಇನ್ನೂ SkyStream ಅನ್ನು ನಿರಾಕರಿಸುತ್ತಿದೆ. ಕೆಲವು ನಿಮಿಷಗಳಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲಾಗುತ್ತದೆ.';
+      'ಪರಿಶೀಲನೆ ಪೂರ್ಣವಾಯಿತು, ಆದರೆ ಈ ಸೈಟ್ ಇನ್ನೂ AeroFlix ಅನ್ನು ನಿರಾಕರಿಸುತ್ತಿದೆ. ಕೆಲವು ನಿಮಿಷಗಳಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲಾಗುತ್ತದೆ.';
 
   @override
   String get checkStateKeepsAsking =>
@@ -2345,7 +2345,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get extensionSheetCantShow =>
-      'ಈ ಭಾಗವನ್ನು ಇನ್ನೂ SkyStream ನಲ್ಲಿ ತೋರಿಸಲಾಗುವುದಿಲ್ಲ.';
+      'ಈ ಭಾಗವನ್ನು ಇನ್ನೂ AeroFlix ನಲ್ಲಿ ತೋರಿಸಲಾಗುವುದಿಲ್ಲ.';
 
   @override
   String get extensionSheetClose => 'ಮುಚ್ಚಿ';
@@ -2819,8 +2819,8 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'ಬೇರೆ ರೀತಿಯ $count ಎಕ್ಸ್‌ಟೆನ್ಶನ್‌ಗಳನ್ನು (ಮಂಗಾ, ಪ್ಲಗಿನ್) ಮರೆಮಾಡಲಾಗಿದೆ: ಅವು SkyStream ನಲ್ಲಿ ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ',
-      one: 'ಬೇರೆ ರೀತಿಯ 1 ಎಕ್ಸ್‌ಟೆನ್ಶನ್ (ಮಂಗಾ, ಪ್ಲಗಿನ್) ಮರೆಮಾಡಲಾಗಿದೆ: ಇದು SkyStream ನಲ್ಲಿ ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ',
+          'ಬೇರೆ ರೀತಿಯ $count ಎಕ್ಸ್‌ಟೆನ್ಶನ್‌ಗಳನ್ನು (ಮಂಗಾ, ಪ್ಲಗಿನ್) ಮರೆಮಾಡಲಾಗಿದೆ: ಅವು AeroFlix ನಲ್ಲಿ ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ',
+      one: 'ಬೇರೆ ರೀತಿಯ 1 ಎಕ್ಸ್‌ಟೆನ್ಶನ್ (ಮಂಗಾ, ಪ್ಲಗಿನ್) ಮರೆಮಾಡಲಾಗಿದೆ: ಇದು AeroFlix ನಲ್ಲಿ ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ',
     );
     return '$_temp0';
   }

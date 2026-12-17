@@ -19,9 +19,9 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:skystream/core/cloudstream/cloudstream_engine.dart';
-import 'package:skystream/core/cloudstream/cloudstream_repository.dart';
-import 'package:skystream/core/cloudstream/extension_ui/ui_tree.dart';
+import 'package:aeroflix/core/cloudstream/cloudstream_engine.dart';
+import 'package:aeroflix/core/cloudstream/cloudstream_repository.dart';
+import 'package:aeroflix/core/cloudstream/extension_ui/ui_tree.dart';
 
 import 'support.dart';
 import 'test_extension.dart' show findNode;

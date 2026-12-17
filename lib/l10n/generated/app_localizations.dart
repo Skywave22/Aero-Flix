@@ -180,7 +180,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'SkyStream'**
+  /// **'AeroFlix'**
   String get appTitle;
 
   /// No description provided for @languageName.
@@ -480,13 +480,13 @@ abstract class AppLocalizations {
   /// No description provided for @openSourceLicencesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'SkyStream is free software under the GNU GPL v3'**
+  /// **'AeroFlix is free software under the GNU GPL v3'**
   String get openSourceLicencesSubtitle;
 
   /// The GPL notice on the licence page: copyright, the licence, no warranty, where the source is.
   ///
   /// In en, this message translates to:
-  /// **'Copyright © 2025–2026 SkyStream contributors.\nSkyStream is free software: you can redistribute it and modify it under the terms of the GNU General Public License, version 3. It comes with ABSOLUTELY NO WARRANTY. Its source code is at github.com/akashdh11/skystream.'**
+  /// **'Copyright © 2025–2026 SkyStream contributors.\nCopyright © 2026 AeroFlix contributors.\nAeroFlix is a modified version of SkyStream (github.com/akashdh11/skystream). It is free software: you can redistribute it and modify it under the terms of the GNU General Public License, version 3. It comes with ABSOLUTELY NO WARRANTY. Its source code is at github.com/Skywave22/Aero-Flix.'**
   String get appLegalese;
 
   /// No description provided for @enabled.
@@ -3672,7 +3672,7 @@ abstract class AppLocalizations {
   /// **'Search source'**
   String get searchSource;
 
-  /// Search: tag on a section of SkyStream extensions' results; the app's name, never translated.
+  /// Search: tag on a section of SkyStream extensions' results; SkyStream is the name of that plugin ecosystem (the upstream app AeroFlix is built from), never translated.
   ///
   /// In en, this message translates to:
   /// **'SkyStream'**
@@ -4047,7 +4047,7 @@ abstract class AppLocalizations {
   /// A site's row: its check passed, but the site still refuses requests; SkyStream waits before trying again.
   ///
   /// In en, this message translates to:
-  /// **'The check passed, but this site still refuses SkyStream. Trying again in a few minutes.'**
+  /// **'The check passed, but this site still refuses AeroFlix. Trying again in a few minutes.'**
   String get checkStateIneffective;
 
   /// A site's row: its check came back after every clearance, even after a fresh start.
@@ -4101,7 +4101,7 @@ abstract class AppLocalizations {
   /// In an extension's settings sheet, in place of a part SkyStream can't draw yet (a web page).
   ///
   /// In en, this message translates to:
-  /// **'This part can\'t be shown in SkyStream yet.'**
+  /// **'This part can\'t be shown in AeroFlix yet.'**
   String get extensionSheetCantShow;
 
   /// Closes the top window of an extension's settings sheet.
@@ -4785,7 +4785,7 @@ abstract class AppLocalizations {
   /// Under a source: how many of its extensions are of kinds the app cannot run. Keep SkyStream as written.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 extension of another kind (manga, plugins) is hidden: it does not run in SkyStream} other{{count} extensions of other kinds (manga, plugins) are hidden: they do not run in SkyStream}}'**
+  /// **'{count, plural, =1{1 extension of another kind (manga, plugins) is hidden: it does not run in AeroFlix} other{{count} extensions of other kinds (manga, plugins) are hidden: they do not run in AeroFlix}}'**
   String seanimeHidden(int count);
 
   /// Tooltip of the button that opens an extension’s settings.

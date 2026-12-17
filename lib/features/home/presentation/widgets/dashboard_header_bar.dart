@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:skystream/core/utils/layout_constants.dart';
-import 'package:skystream/core/extensions/extension_manager.dart';
-import 'package:skystream/l10n/generated/app_localizations.dart';
-import 'package:skystream/shared/widgets/cards_wrapper.dart';
-import 'package:skystream/features/home/presentation/delegates/home_search_delegate.dart';
-import 'package:skystream/features/home/presentation/home_provider.dart';
-import 'package:skystream/shared/widgets/aero_controls.dart';
+import 'package:aeroflix/core/utils/layout_constants.dart';
+import 'package:aeroflix/core/extensions/extension_manager.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/shared/widgets/cards_wrapper.dart';
+import 'package:aeroflix/features/home/presentation/delegates/home_search_delegate.dart';
+import 'package:aeroflix/features/home/presentation/home_provider.dart';
+import 'package:aeroflix/shared/widgets/aero_controls.dart';
 
 import 'dart:async';
 

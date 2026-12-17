@@ -6,10 +6,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/cloudstream/cloudstream_models.dart';
-import 'package:skystream/core/cloudstream/cloudstream_repository.dart';
-import 'package:skystream/features/cloudstream/presentation/cloudstream_screen.dart';
-import 'package:skystream/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/core/cloudstream/cloudstream_models.dart';
+import 'package:aeroflix/core/cloudstream/cloudstream_repository.dart';
+import 'package:aeroflix/features/cloudstream/presentation/cloudstream_screen.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
 const _repoUrl = 'https://repo.test/repo.json';
 

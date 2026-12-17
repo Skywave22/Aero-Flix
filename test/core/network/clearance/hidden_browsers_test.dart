@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/network/clearance/hidden_browsers.dart';
+import 'package:aeroflix/core/network/clearance/hidden_browsers.dart';
 
 import 'fakes.dart';
 

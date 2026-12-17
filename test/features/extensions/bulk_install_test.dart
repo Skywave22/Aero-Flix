@@ -6,8 +6,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/features/extensions/widgets/bulk_install.dart';
-import 'package:skystream/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/features/extensions/widgets/bulk_install.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
 void main() {
   test('installs the missing, updates its own, leaves the rest', () {

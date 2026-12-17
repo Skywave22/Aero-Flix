@@ -21,7 +21,7 @@ import '../../../../shared/widgets/aero_controls.dart';
 import '../../../../shared/widgets/custom_widgets.dart';
 import '../../../library/presentation/library_provider.dart';
 import '../../../library/presentation/library_state.dart';
-import 'package:skystream/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
 /// Lightweight controller for the hero carousel.
 /// API-compatible with the old CarouselSliderController (nextPage/previousPage).

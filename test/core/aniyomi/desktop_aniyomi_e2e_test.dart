@@ -9,7 +9,7 @@ library;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/aniyomi/aniyomi_engine_host_desktop.dart';
+import 'package:aeroflix/core/aniyomi/aniyomi_engine_host_desktop.dart';
 
 void main() {
   final apk = Platform.environment['ANIYOMI_E2E_APK'];

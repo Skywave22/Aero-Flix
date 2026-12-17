@@ -44,7 +44,7 @@ import 'core/services/notification_service.dart';
 import 'features/player/domain/qoe_log.dart';
 
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:skystream/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
 import 'core/providers/locale_provider.dart';
 import 'core/network/clearance/clearance.dart';
@@ -526,7 +526,7 @@ class _MyAppState extends ConsumerState<MyApp> {
       scaffoldMessengerKey: ref
           .read(notificationServiceProvider)
           .messengerKey,
-      title: 'SkyStream',
+      title: 'AeroFlix',
       debugShowCheckedModeBanner: false,
       themeMode: themeMode,
       theme: AppTheme.createLightTheme(),
@@ -606,7 +606,7 @@ class _MyAppState extends ConsumerState<MyApp> {
       rootWidget = PlatformMenuBar(
         menus: <PlatformMenuItem>[
           PlatformMenu(
-            label: 'SkyStream',
+            label: 'AeroFlix',
             menus: <PlatformMenuItem>[
               if (PlatformProvidedMenuItem.hasMenu(
                 PlatformProvidedMenuItemType.about,

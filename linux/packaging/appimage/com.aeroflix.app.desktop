@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=SkyStream
+Name=AeroFlix
 GenericName=Media Player
 Comment=A modern, media streaming client.
-Icon=dev.akash.skystream
-Exec=skystream
+Icon=com.aeroflix.app
+Exec=aeroflix
 Terminal=false
 Categories=AudioVideo;Video;Player;
-StartupWMClass=dev.akash.skystream
+StartupWMClass=com.aeroflix.app

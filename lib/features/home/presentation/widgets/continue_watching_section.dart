@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:skystream/core/utils/responsive_breakpoints.dart';
-import 'package:skystream/core/utils/layout_constants.dart';
+import 'package:aeroflix/core/utils/responsive_breakpoints.dart';
+import 'package:aeroflix/core/utils/layout_constants.dart';
 
-import 'package:skystream/features/home/presentation/widgets/continue_watching_card.dart';
-import 'package:skystream/features/library/presentation/history_provider.dart';
-import 'package:skystream/shared/widgets/desktop_scroll_wrapper.dart';
-import 'package:skystream/l10n/generated/app_localizations.dart';
-import 'package:skystream/core/services/notification_service.dart';
+import 'package:aeroflix/features/home/presentation/widgets/continue_watching_card.dart';
+import 'package:aeroflix/features/library/presentation/history_provider.dart';
+import 'package:aeroflix/shared/widgets/desktop_scroll_wrapper.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/core/services/notification_service.dart';
 
 class ContinueWatchingSection extends ConsumerStatefulWidget {
   final String title;

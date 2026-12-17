@@ -3,9 +3,9 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/domain/entity/multimedia_item.dart';
-import 'package:skystream/core/seanime/seanime_extension.dart';
-import 'package:skystream/core/seanime/seanime_provider.dart';
+import 'package:aeroflix/core/domain/entity/multimedia_item.dart';
+import 'package:aeroflix/core/seanime/seanime_extension.dart';
+import 'package:aeroflix/core/seanime/seanime_provider.dart';
 
 void main() {
   group('a manifest', () {

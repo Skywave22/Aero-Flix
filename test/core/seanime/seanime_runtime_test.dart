@@ -8,8 +8,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/nuvio/data/nuvio_isolate_pool.dart';
-import 'package:skystream/core/seanime/seanime_runtime.dart';
+import 'package:aeroflix/core/nuvio/data/nuvio_isolate_pool.dart';
+import 'package:aeroflix/core/seanime/seanime_runtime.dart';
 
 void main() {
   group('a result', () {

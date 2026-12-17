@@ -7,7 +7,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/seanime/seanime_anilist.dart';
+import 'package:aeroflix/core/seanime/seanime_anilist.dart';
 
 class _AniListFake implements HttpClientAdapter {
   final List<Map<String, dynamic>> asked = [];

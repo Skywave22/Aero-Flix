@@ -8,7 +8,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/features/player/domain/mpv_options.dart';
+import 'package:aeroflix/features/player/domain/mpv_options.dart';
 
 void main() {
   MpvSetup setup({

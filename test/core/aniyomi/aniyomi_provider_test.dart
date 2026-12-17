@@ -4,10 +4,10 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/aniyomi/aniyomi_engine_host.dart';
-import 'package:skystream/core/aniyomi/aniyomi_models.dart';
-import 'package:skystream/core/aniyomi/aniyomi_repository.dart';
-import 'package:skystream/core/extensions/base_provider.dart';
+import 'package:aeroflix/core/aniyomi/aniyomi_engine_host.dart';
+import 'package:aeroflix/core/aniyomi/aniyomi_models.dart';
+import 'package:aeroflix/core/aniyomi/aniyomi_repository.dart';
+import 'package:aeroflix/core/extensions/base_provider.dart';
 
 AnPluginInfo _info() => const AnPluginInfo(
   internalName: 'ext.test',

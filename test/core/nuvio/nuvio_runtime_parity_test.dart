@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/nuvio/data/nuvio_dom.dart';
-import 'package:skystream/core/nuvio/data/nuvio_engine.dart';
+import 'package:aeroflix/core/nuvio/data/nuvio_dom.dart';
+import 'package:aeroflix/core/nuvio/data/nuvio_engine.dart';
 
 /// The Nuvio app's plugin runtime is the environment its scrapers are written
 /// and tested against. Where SkyStream's runtime answered differently, a

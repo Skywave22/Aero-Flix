@@ -22,13 +22,13 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:skystream/core/addons/data/addon_client.dart';
-import 'package:skystream/core/addons/data/addon_repository.dart';
-import 'package:skystream/core/addons/models/addon_manifest.dart';
-import 'package:skystream/core/network/clearance/clearance.dart';
-import 'package:skystream/core/network/clearance/site_checks.dart';
-import 'package:skystream/core/nuvio/data/nuvio_repository.dart';
-import 'package:skystream/core/nuvio/data/nuvio_stream_service.dart';
+import 'package:aeroflix/core/addons/data/addon_client.dart';
+import 'package:aeroflix/core/addons/data/addon_repository.dart';
+import 'package:aeroflix/core/addons/models/addon_manifest.dart';
+import 'package:aeroflix/core/network/clearance/clearance.dart';
+import 'package:aeroflix/core/network/clearance/site_checks.dart';
+import 'package:aeroflix/core/nuvio/data/nuvio_repository.dart';
+import 'package:aeroflix/core/nuvio/data/nuvio_stream_service.dart';
 
 import '../cloudstream/support.dart' show pumpUntil, withApp;
 import 'fake_cloudflare.dart';

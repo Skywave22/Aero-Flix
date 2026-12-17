@@ -12,7 +12,7 @@ import 'full_screen_mode_provider.dart';
 import 'general_settings_provider.dart';
 import 'app_version_provider.dart';
 
-import 'package:skystream/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/router/app_router.dart';
@@ -303,14 +303,14 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ),
         // GPL-3.0 asks an interactive program to show its legal notices. The
-        // page lists SkyStream's licence beside every dependency's.
+        // page lists AeroFlix's licence beside every dependency's.
         SettingsTile(
           icon: Icons.gavel_rounded,
           title: l10n.openSourceLicences,
           subtitle: l10n.openSourceLicencesSubtitle,
           onTap: () => showLicensePage(
             context: context,
-            applicationName: 'SkyStream',
+            applicationName: 'AeroFlix',
             applicationVersion: versionAsync.value,
             applicationLegalese: l10n.appLegalese,
           ),

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/utils/source_text.dart';
+import 'package:aeroflix/core/utils/source_text.dart';
 
 /// The sources sheet mixes SkyStream plugin links with Nuvio scraper links.
 /// Each system labels a link in its own style, which made one list read like

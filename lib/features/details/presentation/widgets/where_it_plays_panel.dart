@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:skystream/core/domain/entity/multimedia_item.dart';
-import 'package:skystream/l10n/generated/app_localizations.dart';
+import 'package:aeroflix/core/domain/entity/multimedia_item.dart';
+import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
 import '../../../../shared/widgets/cards_wrapper.dart';
 import '../../../../shared/widgets/loading_indicator.dart';
@@ -102,15 +102,15 @@ class WhereItPlaysPanel extends ConsumerWidget {
   /// Lines shown; the count in the heading still says how many found it.
   final int maxLines;
 
-  /// The lettered discs, in turn: mint, violet, sky.
+  /// The lettered discs, in turn: lime, violet, sky.
   static const List<List<Color>> discGradients = [
-    [Color(0xFF6EE7B7), Color(0xFF14B8A6)],
+    [Color(0xFFE4FF8A), Color(0xFFA3E635)],
     [Color(0xFFC4B5FD), Color(0xFF8B5CF6)],
     [Color(0xFF7DD3FC), Color(0xFF0EA5E9)],
   ];
 
   /// Dark ink for text on the bright discs and the BEST badge.
-  static const Color ink = Color(0xFF02130C);
+  static const Color ink = Color(0xFF0B0C10);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

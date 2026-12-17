@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:skystream/core/storage/app_temp_directory.dart';
-import 'package:skystream/core/storage/storage_service.dart';
+import 'package:aeroflix/core/storage/app_temp_directory.dart';
+import 'package:aeroflix/core/storage/storage_service.dart';
 
 /// The temporary directory of Linux (/tmp), macOS ($TMPDIR: the app isn't
 /// sandboxed) and Windows (%TEMP%) is shared with every program the user runs.

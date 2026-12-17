@@ -18,11 +18,11 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:skystream/core/cloudstream/cloudstream_engine.dart';
-import 'package:skystream/core/cloudstream/extension_ui/extension_pages.dart';
-import 'package:skystream/core/cloudstream/extension_ui/ui_tree.dart';
-import 'package:skystream/features/cloudstream/presentation/extension_ui/extension_page_view.dart';
-import 'package:skystream/features/cloudstream/presentation/extension_ui/extension_sheet.dart';
+import 'package:aeroflix/core/cloudstream/cloudstream_engine.dart';
+import 'package:aeroflix/core/cloudstream/extension_ui/extension_pages.dart';
+import 'package:aeroflix/core/cloudstream/extension_ui/ui_tree.dart';
+import 'package:aeroflix/features/cloudstream/presentation/extension_ui/extension_page_view.dart';
+import 'package:aeroflix/features/cloudstream/presentation/extension_ui/extension_sheet.dart';
 
 import 'support.dart';
 

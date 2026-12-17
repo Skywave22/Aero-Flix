@@ -5,10 +5,10 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/domain/entity/multimedia_item.dart';
-import 'package:skystream/core/vega/vega_provider.dart';
-import 'package:skystream/core/vega/vega_runtime.dart';
-import 'package:skystream/core/vega/vega_source.dart';
+import 'package:aeroflix/core/domain/entity/multimedia_item.dart';
+import 'package:aeroflix/core/vega/vega_provider.dart';
+import 'package:aeroflix/core/vega/vega_runtime.dart';
+import 'package:aeroflix/core/vega/vega_source.dart';
 
 void main() {
   const source = VegaSource(key: 'Zenda-Cross', url: 'https://example/repo');

@@ -7,12 +7,12 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/extensions/base_provider.dart';
-import 'package:skystream/core/vega/vega_provider.dart';
-import 'package:skystream/core/vega/vega_repository.dart';
-import 'package:skystream/core/vega/vega_runtime.dart';
-import 'package:skystream/core/vega/vega_settings.dart';
-import 'package:skystream/core/vega/vega_source.dart';
+import 'package:aeroflix/core/extensions/base_provider.dart';
+import 'package:aeroflix/core/vega/vega_provider.dart';
+import 'package:aeroflix/core/vega/vega_repository.dart';
+import 'package:aeroflix/core/vega/vega_runtime.dart';
+import 'package:aeroflix/core/vega/vega_settings.dart';
+import 'package:aeroflix/core/vega/vega_source.dart';
 
 /// Answers each provider's settings schema from [schemas], by provider id.
 class _SchemaRuntime implements VegaRuntime {

@@ -1,5 +1,5 @@
-display_name: SkyStream
-package_name: skystream
+display_name: AeroFlix
+package_name: aeroflix
 maintainer:
   name: Akash
   email: akashdh11@gmail.com
@@ -19,8 +19,8 @@ dependencies:
 installed_size: 0
 icon: ios/Runner/Assets.xcassets/AppIcon.appiconset/AppIcon~ios-marketing.png
 # The window's app ID (APPLICATION_ID in linux/CMakeLists.txt), so the desktop
-# shows a running SkyStream with this entry's name and icon.
-startup_wm_class: dev.akash.skystream
+# shows a running AeroFlix with this entry's name and icon.
+startup_wm_class: com.aeroflix.app
 categories:
   - Video
   - AudioVideo

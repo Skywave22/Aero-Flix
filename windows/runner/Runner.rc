@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "dev.akash.skystream" "\0"
-            VALUE "FileDescription", "SkyStream" "\0"
+            VALUE "CompanyName", "com.aeroflix.app" "\0"
+            VALUE "FileDescription", "AeroFlix" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "skystream" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2025-2026 SkyStream contributors. Licensed under GPL-3.0." "\0"
-            VALUE "OriginalFilename", "skystream.exe" "\0"
-            VALUE "ProductName", "SkyStream" "\0"
+            VALUE "InternalName", "aeroflix" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2025-2026 SkyStream contributors; (C) 2026 AeroFlix contributors. Licensed under GPL-3.0." "\0"
+            VALUE "OriginalFilename", "aeroflix.exe" "\0"
+            VALUE "ProductName", "AeroFlix" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

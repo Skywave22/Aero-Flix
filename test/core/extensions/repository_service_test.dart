@@ -4,8 +4,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:skystream/core/extensions/models/extension_repository.dart';
-import 'package:skystream/core/extensions/services/repository_service.dart';
+import 'package:aeroflix/core/extensions/models/extension_repository.dart';
+import 'package:aeroflix/core/extensions/services/repository_service.dart';
 
 /// The web as Dio sees it: [routes] by address, anything else a 404. Records
 /// every request.

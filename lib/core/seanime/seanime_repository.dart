@@ -417,7 +417,7 @@ class SeanimeRepository extends ChangeNotifier implements SeanimeHost {
     await _loaded;
     if (!listed.isSupported) {
       throw SeanimeSourceException(
-        '${listed.name}: this kind of Seanime extension does not run in SkyStream',
+        '${listed.name}: this kind of Seanime extension does not run in AeroFlix',
       );
     }
     final id = SeanimeProvider.idFor(listed.id);
@@ -458,7 +458,7 @@ class SeanimeRepository extends ChangeNotifier implements SeanimeHost {
       }
       if (!manifest.isSupported) {
         throw SeanimeSourceException(
-          '${manifest.name}: this kind of Seanime extension does not run in SkyStream',
+          '${manifest.name}: this kind of Seanime extension does not run in AeroFlix',
         );
       }
       if (!declaresProvider(payload)) {
