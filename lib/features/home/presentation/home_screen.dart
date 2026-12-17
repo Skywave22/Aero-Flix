@@ -38,7 +38,7 @@ import 'package:skystream/core/router/app_router.dart';
 import 'package:skystream/core/utils/error_classification.dart';
 
 import 'delegates/home_search_delegate.dart';
-import '../../../shared/widgets/cards_wrapper.dart';
+import '../../../shared/widgets/aero_controls.dart';
 import '../../../shared/widgets/custom_widgets.dart';
 import '../../../shared/widgets/shimmer_placeholder.dart';
 import '../../../../core/utils/layout_constants.dart';
@@ -193,92 +193,51 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 .withValues(alpha: opacity),
           ),
         ),
-        title: Text(l10n.appTitle),
-        actions: [
-          // 1. Search Action Button
-          Padding(
-            padding: const EdgeInsets.only(right: LayoutConstants.spacingSm),
-            child: CardsWrapper(
-              focusNode: _firstActionFocusNode,
-              onTap: () => unawaited(showHomeSearch(context)),
-              borderRadius: BorderRadius.circular(50),
-              child: CircleAvatar(
-                backgroundColor: Theme.of(context).colorScheme.onSurface
-                    .withValues(alpha: 0.1),
-                radius: 18,
-                child: Icon(
-                  Icons.search,
-                  color: Theme.of(context).colorScheme.onSurface,
-                  size: 18,
-                ),
+        // The source being browsed leads, as the page's title; search sits
+        // opposite it.
+        titleSpacing: LayoutConstants.spacingMd,
+        title: Consumer(
+          builder: (context, ref, _) {
+            final activeProvider = ref.watch(activeProviderProvider);
+            final isDebug = activeProvider?.isDebug ?? false;
+            return Align(
+              alignment: Alignment.centerLeft,
+              child: SourcePill(
+                name: activeProvider?.name ?? l10n.none,
+                onTap: () => _showProviderSelector(context, ref),
+                badge: isDebug
+                    ? Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.red,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          l10n.debug,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      )
+                    : null,
               ),
+            );
+          },
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: LayoutConstants.spacingMd),
+            child: SurfaceCircleButton(
+              icon: Icons.search_rounded,
+              focusNode: _firstActionFocusNode,
+              tooltip: l10n.search,
+              onTap: () => unawaited(showHomeSearch(context)),
             ),
-          ),
-
-          // 2. Provider / Extension Pill Selector (after Search button, using matching search button design)
-          Consumer(
-            builder: (context, ref, _) {
-              final activeProvider = ref.watch(activeProviderProvider);
-              final isDebug = activeProvider?.isDebug ?? false;
-              return Padding(
-                padding: const EdgeInsets.only(
-                  right: LayoutConstants.spacingMd,
-                ),
-                child: CardsWrapper(
-                  onTap: () => _showProviderSelector(context, ref),
-                  borderRadius: BorderRadius.circular(50),
-                  child: Container(
-                    height: 36,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.onSurface
-                          .withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(50),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.extension,
-                          color: Theme.of(context).colorScheme.onSurface,
-                          size: 16,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          activeProvider?.name ?? l10n.none,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        if (isDebug) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.red,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              l10n.debug,
-                              style: const TextStyle(
-                                fontSize: 10,
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            },
           ),
         ],
       ),
@@ -359,6 +318,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     onNavigateUp: () => _firstActionFocusNode.requestFocus(),
                     onControllerReady: (c) =>
                         setState(() => _carouselController = c),
+                    showListButton: true,
                     onTap: (item) {
                       DetailsRoute($extra: DetailsRouteExtra(item: item))
                           .push<void>(context);
@@ -373,6 +333,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     onNavigateUp: () => _firstActionFocusNode.requestFocus(),
                     onControllerReady: (c) =>
                         setState(() => _carouselController = c),
+                    showListButton: true,
                     onTap: (item) {
                       DetailsRoute($extra: DetailsRouteExtra(item: item))
                           .push<void>(context);

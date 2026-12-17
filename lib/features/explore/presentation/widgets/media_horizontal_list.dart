@@ -168,32 +168,17 @@ class _MediaHorizontalListState extends State<MediaHorizontalList> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Title with Blue Underline Accent
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      widget.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: isDesktop ? 24 : 20,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Container(
-                      width: isDesktop ? 30 : 20, // Accent width
-                      height: 3,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.primary,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  widget.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: isDesktop ? 24 : 19,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.2,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
                 ),
               ),
 
@@ -232,33 +217,28 @@ class _MediaHorizontalListState extends State<MediaHorizontalList> {
                     ).push<void>(context);
                   },
                   borderRadius: BorderRadius.circular(20),
-                  child: Container(
+                  // A quiet link rather than a chip: the row's title is the
+                  // thing to read, this is where to go next.
+                  child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: LayoutConstants.spacingSm,
+                      horizontal: LayoutConstants.spacingXs,
                       vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.onSurface
-                          .withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
                       children: [
                         Text(
                           l10n.viewAll,
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface
-                                .withValues(alpha: 0.7),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 2),
                         Icon(
-                          Icons.arrow_forward_ios,
-                          size: 10,
-                          color: Theme.of(context).colorScheme.onSurface
-                              .withValues(alpha: 0.7),
+                          Icons.chevron_right_rounded,
+                          size: 18,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ],
                     ),
@@ -341,18 +321,17 @@ class _HeaderArrowButton extends StatelessWidget {
     return CardsWrapper(
       scaleFactor: 1.01,
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
-        width: 28,
-        height: 28,
+        width: 32,
+        height: 32,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest.withValues(
-            alpha: 0.4,
-          ),
-          borderRadius: BorderRadius.circular(8),
+          color: theme.colorScheme.surfaceContainerHigh,
+          shape: BoxShape.circle,
+          border: Border.all(color: theme.colorScheme.outlineVariant),
         ),
-        child: Icon(icon, size: 12, color: theme.colorScheme.onSurface),
+        child: Icon(icon, size: 13, color: theme.colorScheme.onSurface),
       ),
     );
   }

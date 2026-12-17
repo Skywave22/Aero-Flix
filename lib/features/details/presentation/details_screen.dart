@@ -15,7 +15,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:skystream/core/utils/layout_constants.dart';
 import 'package:skystream/core/utils/responsive_breakpoints.dart';
 
-import 'package:skystream/shared/widgets/custom_widgets.dart';
+import 'package:skystream/shared/widgets/aero_controls.dart';
 
 import '../../library/presentation/library_provider.dart';
 import '../../library/presentation/library_state.dart';
@@ -246,42 +246,37 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
             // Users navigate back via hardware Back key on TV remotes.
             leading: Focus(
               descendantsAreTraversable: false,
-              child: CustomButton(
-                shape: const CircleBorder(),
-                backgroundColor: Colors.black45,
-                onPressed: () => context.pop(),
-                child: const Icon(
-                  Icons.arrow_back_rounded,
-                  color: Colors.white,
+              child: Center(
+                child: GlassCircleButton(
+                  icon: Icons.arrow_back_rounded,
+                  size: 40,
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  onTap: () => context.pop(),
                 ),
               ),
             ),
             actions: [
               Focus(
                 descendantsAreTraversable: false,
-                child: IconButton(
-                  icon: Icon(
-                    isBookmarked
-                        ? Icons.bookmark_rounded
-                        : Icons.bookmark_border_rounded,
-                    color: isBookmarked
-                        ? Theme.of(context).colorScheme.primary
-                        : Colors.white,
-                  ),
-                  onPressed: () {
+                child: GlassCircleButton(
+                  icon: isBookmarked
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_border_rounded,
+                  size: 40,
+                  iconColor: isBookmarked
+                      ? Theme.of(context).colorScheme.primary
+                      : null,
+                  tooltip: l10n.bookmarks,
+                  onTap: () {
                     if (isBookmarked) {
                       libraryNotifier.removeItem(item.url);
                     } else {
                       libraryNotifier.addItem(item);
                     }
                   },
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.black45,
-                    foregroundColor: Colors.white,
-                  ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 12),
             ],
           ),
           ..._buildMobileSlivers(
@@ -455,9 +450,6 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
     AppLocalizations l10n,
     int selectedEpisodeCount,
   ) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = Theme.of(context).colorScheme.onSurface;
-
     return Scaffold(
       bottomNavigationBar: selectedEpisodeCount == 0
           ? null
@@ -467,38 +459,33 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         // Back button — D-pad reachable (Up from Play)
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => context.pop(),
-          style: IconButton.styleFrom(
-            backgroundColor: isDark ? Colors.black45 : Colors.white54,
-            foregroundColor: textColor,
+        leadingWidth: 72,
+        leading: Center(
+          child: GlassCircleButton(
+            icon: Icons.arrow_back_rounded,
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            onTap: () => context.pop(),
           ),
         ),
         actions: [
           // Bookmark — D-pad reachable
-          IconButton(
-            icon: Icon(
-              isBookmarked
-                  ? Icons.bookmark_rounded
-                  : Icons.bookmark_border_rounded,
-              color: isBookmarked
-                  ? Theme.of(context).colorScheme.primary
-                  : textColor,
-            ),
-            onPressed: () {
+          GlassCircleButton(
+            icon: isBookmarked
+                ? Icons.bookmark_rounded
+                : Icons.bookmark_border_rounded,
+            iconColor: isBookmarked
+                ? Theme.of(context).colorScheme.primary
+                : null,
+            tooltip: l10n.bookmarks,
+            onTap: () {
               if (isBookmarked) {
                 libraryNotifier.removeItem(item.url);
               } else {
                 libraryNotifier.addItem(item);
               }
             },
-            style: IconButton.styleFrom(
-              backgroundColor: isDark ? Colors.black45 : Colors.white54,
-              foregroundColor: textColor,
-            ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 16),
         ],
       ),
       body: DetailsDesktopHero(
@@ -611,7 +598,7 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
                   Hero(
                     tag: 'poster_${item.url}',
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
                       child: CachedNetworkImage(
                         imageUrl:
                             AppImageFallbacks.poster(
@@ -658,7 +645,11 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
                                   style: Theme.of(context)
                                       .textTheme
                                       .headlineMedium
-                                      ?.copyWith(fontWeight: FontWeight.bold),
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: -0.5,
+                                        height: 1.1,
+                                      ),
                                 ),
                         ),
                         const SizedBox(height: 8),

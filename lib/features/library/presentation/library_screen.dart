@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/layout_constants.dart';
 import '../../../core/utils/responsive_breakpoints.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -61,142 +62,146 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     // television is 960 dp wide and clears the tablet breakpoint like any
     // other big window; it needs no device clause of its own.
     final isWidescreen = context.isTabletOrLarger;
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
 
-    if (isWidescreen) {
-      return Scaffold(
-        backgroundColor: Colors.transparent,
-        body: Column(
-          children: [
-            // Inline header matching other widescreen screens
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Container(
-                height: LayoutConstants.dashboardHeaderHeight,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: LayoutConstants.dashboardContentPadding,
-                ),
-                child: Row(
-                  children: [
-                    Text(
-                      AppLocalizations.of(context)!.library,
-                      style: Theme.of(context).textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                    const Spacer(),
-                    // Tab chips
-                    _buildTabChips(context),
-                  ],
-                ),
-              ),
-            ),
-            Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                onPageChanged: (index) {
-                  _tabController.animateTo(index);
-                },
-                physics: const BouncingScrollPhysics(),
-                itemCount: 2,
-                itemBuilder: (_, i) =>
-                    i == 0 ? const DownloadsTab() : const BookmarksTab(),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
+    final pages = PageView(
+      controller: _pageController,
+      onPageChanged: (index) {
+        _tabController.animateTo(index);
+      },
+      physics: const BouncingScrollPhysics(),
+      children: const [DownloadsTab(), BookmarksTab()],
+    );
 
-    // Mobile layout: existing AppBar with TabBar
+    final title = Text(
+      l10n.library,
+      style: (isWidescreen
+              ? theme.textTheme.headlineSmall
+              : theme.textTheme.headlineMedium)
+          ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5),
+    );
+
+    final padding = isWidescreen
+        ? LayoutConstants.dashboardContentPadding
+        : LayoutConstants.spacingMd;
+
+    // One header for every size: the page's name, then the switch between
+    // what is saved and what is downloaded. On a wide window they share a
+    // row; on a phone the switch spans the width below the title.
     return Scaffold(
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.library),
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: [
-            Tab(
-              text: AppLocalizations.of(context)!.downloads,
-              icon: const Icon(Icons.download_for_offline_rounded),
+      backgroundColor: isWidescreen ? Colors.transparent : null,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                padding,
+                isWidescreen ? 8 + 12 : 12,
+                padding,
+                isWidescreen ? 12 : 14,
+              ),
+              child: isWidescreen
+                  ? SizedBox(
+                      height: LayoutConstants.dashboardHeaderHeight - 24,
+                      child: Row(
+                        children: [
+                          title,
+                          const Spacer(),
+                          _buildSegment(context),
+                        ],
+                      ),
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        title,
+                        const SizedBox(height: 14),
+                        _buildSegment(context, expand: true),
+                      ],
+                    ),
             ),
-            Tab(
-              text: AppLocalizations.of(context)!.bookmarks,
-              icon: const Icon(Icons.bookmark_rounded),
-            ),
+            Expanded(child: pages),
           ],
         ),
-      ),
-      body: PageView(
-        controller: _pageController,
-        onPageChanged: (index) {
-          _tabController.animateTo(index);
-        },
-        physics: const BouncingScrollPhysics(),
-        children: const [DownloadsTab(), BookmarksTab()],
       ),
     );
   }
 
-  Widget _buildTabChips(BuildContext context) {
+  Widget _buildSegment(BuildContext context, {bool expand = false}) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
 
     return AnimatedBuilder(
       animation: _tabController,
       builder: (context, _) {
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _TabChip(
-              label: l10n.downloads,
-              icon: Icons.download_for_offline_rounded,
-              selected: _tabController.index == 0,
-              onTap: () => _tabController.animateTo(0),
-              theme: theme,
-            ),
-            const SizedBox(width: 8),
-            _TabChip(
-              label: l10n.bookmarks,
-              icon: Icons.bookmark_rounded,
-              selected: _tabController.index == 1,
-              onTap: () => _tabController.animateTo(1),
-              theme: theme,
-            ),
-          ],
+        Widget cell(int index, String label, IconData icon) {
+          final chip = _SegmentCell(
+            label: label,
+            icon: icon,
+            selected: _tabController.index == index,
+            onTap: () => _tabController.animateTo(index),
+          );
+          return expand ? Expanded(child: chip) : chip;
+        }
+
+        final colorScheme = Theme.of(context).colorScheme;
+        return Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: colorScheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(LayoutConstants.radiusPill),
+            border: Border.all(color: colorScheme.outlineVariant),
+          ),
+          child: Row(
+            mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+            children: [
+              cell(0, l10n.downloads, Icons.download_for_offline_rounded),
+              const SizedBox(width: 4),
+              cell(1, l10n.bookmarks, Icons.bookmark_rounded),
+            ],
+          ),
         );
       },
     );
   }
 }
 
-class _TabChip extends StatefulWidget {
+/// One half of the Library switch. The selected half is filled with the
+/// accent; the other is bare text on the track.
+class _SegmentCell extends StatefulWidget {
   final String label;
   final IconData icon;
   final bool selected;
   final VoidCallback onTap;
-  final ThemeData theme;
 
-  const _TabChip({
+  const _SegmentCell({
     required this.label,
     required this.icon,
     required this.selected,
     required this.onTap,
-    required this.theme,
   });
 
   @override
-  State<_TabChip> createState() => _TabChipState();
+  State<_SegmentCell> createState() => _SegmentCellState();
 }
 
-class _TabChipState extends State<_TabChip> {
+class _SegmentCellState extends State<_SegmentCell> {
   bool _isFocused = false;
 
   @override
   Widget build(BuildContext context) {
-    final theme = widget.theme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     // Read through [FocusVisibility] rather than [FocusManager] directly: the
     // highlight mode alone does not rebuild this widget when it changes, and
     // it calls a mouse click keyboard navigation.
     final showHighlight = showFocusIndicator(context, _isFocused);
-    final scale = showHighlight ? 1.04 : 1.0;
+    final foreground = widget.selected
+        ? colorScheme.onPrimary
+        : colorScheme.onSurfaceVariant;
 
     return Focus(
       onFocusChange: (f) {
@@ -212,53 +217,50 @@ class _TabChipState extends State<_TabChip> {
         }
         return KeyEventResult.ignored;
       },
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedScale(
-          scale: scale,
-          duration: const Duration(milliseconds: 150),
-          curve: Curves.easeOut,
+      child: Semantics(
+        button: true,
+        selected: widget.selected,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            curve: Curves.easeOut,
+            height: 38,
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: widget.selected
-                  ? theme.colorScheme.primary.withValues(alpha: 0.15)
-                  : theme.colorScheme.surfaceContainerHighest.withValues(
-                      alpha: 0.3,
-                    ),
+              color: widget.selected && !isDark ? colorScheme.primary : null,
+              gradient: widget.selected && isDark
+                  ? AppTheme.accentGradient
+                  : null,
+              borderRadius: BorderRadius.circular(LayoutConstants.radiusPill),
+            ),
+            // The ring is painted over the cell, not as its border, so focus
+            // never changes the cell's size.
+            foregroundDecoration: BoxDecoration(
               borderRadius: BorderRadius.circular(LayoutConstants.radiusPill),
               border: showHighlight
                   ? AppFocus.border(context, focused: true)
-                  : (widget.selected
-                        ? Border.all(
-                            color: theme.colorScheme.primary.withValues(
-                              alpha: 0.3,
-                            ),
-                          )
-                        : Border.all(color: Colors.transparent, width: 1)),
+                  : null,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  widget.icon,
-                  size: 16,
-                  color: widget.selected
-                      ? theme.colorScheme.primary
-                      : theme.colorScheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  widget.label,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: widget.selected
-                        ? FontWeight.w600
-                        : FontWeight.normal,
-                    color: widget.selected
-                        ? theme.colorScheme.primary
-                        : theme.colorScheme.onSurfaceVariant,
+                Icon(widget.icon, size: 17, color: foreground),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    widget.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: widget.selected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                      color: foreground,
+                    ),
                   ),
                 ),
               ],

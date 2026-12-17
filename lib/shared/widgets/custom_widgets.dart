@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/layout_constants.dart';
 import '../focus/app_focus.dart';
 import '../focus/text_field_keys.dart';
@@ -373,6 +374,12 @@ class _CustomButtonState extends State<CustomButton> {
     final side = AppFocus.side(context, focused: show);
 
     if (widget.isPrimary) {
+      // The accent as a gradient on the dark theme, where it is the one
+      // bright thing on the page; a caller's own colour, a disabled button
+      // and the light theme keep the flat fill.
+      final gradient =
+          widget.backgroundColor == null &&
+          Theme.of(context).brightness == Brightness.dark;
       return FilledButton(
         focusNode: _focusNode,
         autofocus: widget.autofocus,
@@ -393,6 +400,17 @@ class _CustomButtonState extends State<CustomButton> {
           shadowColor: Colors.transparent,
           shape: widget.shape,
           overlayColor: Colors.transparent,
+          backgroundBuilder: gradient
+              ? (context, states, child) => states.contains(WidgetState.disabled)
+                    ? child!
+                    : DecoratedBox(
+                        decoration: ShapeDecoration(
+                          shape: widget.shape ?? const StadiumBorder(),
+                          gradient: AppTheme.accentGradient,
+                        ),
+                        child: child,
+                      )
+              : null,
         ),
         child: widget.child,
       );

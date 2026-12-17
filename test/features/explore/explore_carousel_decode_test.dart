@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:skystream/core/domain/entity/multimedia_item.dart';
 import 'package:skystream/features/explore/presentation/widgets/explore_carousel.dart';
+import 'package:skystream/l10n/generated/app_localizations.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 /// A 1080p television: 960x540 logical at a raster scale of 2. TMDB hands this
@@ -62,6 +63,9 @@ Future<void> _pumpCarousel(
   await tester.pumpWidget(
     ProviderScope(
       child: MaterialApp(
+        // The hero's Play label is localized.
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         builder: clampDensity
             ? (context, child) => _TvDensityClamp(child: child!)
             : null,
@@ -112,8 +116,9 @@ void main() {
       );
 
       final box = _backdropBox(tester);
-      // The wide layout pads the carousel, so this is not the window width.
-      expect(box.width, lessThan(_tvPhysicalSize.width / _tvDevicePixelRatio));
+      // The hero is full-bleed at every size: the slide box is the window's
+      // width, read in logical pixels under the clamp.
+      expect(box.width, _tvPhysicalSize.width / _tvDevicePixelRatio);
 
       expect(
         _backdrop(tester).memCacheWidth,

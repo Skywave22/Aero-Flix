@@ -16,6 +16,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/widgets/thumbnail_error_placeholder.dart';
 import '../../../../core/domain/entity/multimedia_item.dart';
 import '../../../../shared/widgets/artwork_headers.dart';
+import '../../../../shared/focus/app_focus.dart';
+import '../../../../shared/widgets/aero_controls.dart';
+import '../../../../shared/widgets/custom_widgets.dart';
+import '../../../library/presentation/library_provider.dart';
+import '../../../library/presentation/library_state.dart';
+import 'package:skystream/l10n/generated/app_localizations.dart';
 
 /// Lightweight controller for the hero carousel.
 /// API-compatible with the old CarouselSliderController (nextPage/previousPage).
@@ -34,6 +40,11 @@ class ExploreCarousel extends ConsumerStatefulWidget {
   final void Function(MultimediaItem)? onTap;
   final VoidCallback? onNavigateUp;
 
+  /// Whether the slide offers a My list toggle beside its Play button. Only
+  /// for items a provider served: the library opens what it holds on the
+  /// provider details page, which a TMDB or AniList id is not an address for.
+  final bool showListButton;
+
   /// Called once after initState with the internal [HeroCarouselController]
   /// so the parent can drive prev/next from an external UI (e.g. header arrows).
   final void Function(HeroCarouselController controller)? onControllerReady;
@@ -45,6 +56,7 @@ class ExploreCarousel extends ConsumerStatefulWidget {
     this.onTap,
     this.onNavigateUp,
     this.onControllerReady,
+    this.showListButton = false,
   });
 
   @override
@@ -224,12 +236,12 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
     if (widget.movies.isEmpty) return const SizedBox.shrink();
 
     final size = MediaQuery.sizeOf(context);
-    final heroHeight = size.height * 0.60;
     // The wide hero layout is a size decision. A television reports 960 dp,
     // which is already past this 900 dp breakpoint, so the device clause that
     // used to be OR-ed in here could never change the answer for one.
     final isDesktop =
         size.width > LayoutConstants.exploreCarouselDesktopBreakpoint;
+    final heroHeight = size.height * (isDesktop ? 0.66 : 0.62);
 
     return VisibilityDetector(
       key: const Key('explore-carousel-visibility'),
@@ -310,60 +322,24 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
               _goToPreviousSlide();
             }
           },
-          child: isDesktop
-              ? RepaintBoundary(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      LayoutConstants.dashboardContentPadding,
-                      LayoutConstants.spacingSm,
-                      LayoutConstants.dashboardContentPadding,
-                      0,
-                    ),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        border: _isFocusHighlighted
-                            ? Border.all(
-                                color: Theme.of(context).colorScheme.primary,
-                                width: 2.5,
-                              )
-                            : null,
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(20),
-                        child: SizedBox(
-                          height: heroHeight,
-                          child: _buildCarouselStack(
-                            heroHeight,
-                            isDesktop: isDesktop,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                )
-              : Padding(
-                  padding: EdgeInsets.zero,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    decoration: BoxDecoration(
-                      border: _isFocusHighlighted
-                          ? Border.all(
-                              color: Theme.of(context).colorScheme.primary,
-                              width: 2.5,
-                            )
-                          : null,
-                    ),
-                    child: SizedBox(
-                      height: heroHeight,
-                      child: _buildCarouselStack(
-                        heroHeight,
-                        isDesktop: isDesktop,
-                      ),
-                    ),
-                  ),
+          // Edge to edge at every size: the artwork is the page's opening,
+          // not a card on it. Focus is the app's neutral ring, drawn inside
+          // because there is no edge outside a full-bleed hero to draw on.
+          child: RepaintBoundary(
+            child: AnimatedContainer(
+              duration: AppFocus.duration,
+              foregroundDecoration: BoxDecoration(
+                border: AppFocus.border(
+                  context,
+                  focused: _isFocusHighlighted,
                 ),
+              ),
+              child: SizedBox(
+                height: heroHeight,
+                child: _buildCarouselStack(heroHeight, isDesktop: isDesktop),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -409,12 +385,11 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
               )
             : current,
 
-        // Progress bar indicators
+        // Story-style progress, under the slide's buttons.
         if (widget.movies.length > 1)
           Positioned(
-            bottom: 20,
-            left: 0,
-            right: 0,
+            bottom: 22,
+            left: _contentInset(isDesktop),
             child: RepaintBoundary(child: _buildProgressIndicators()),
           ),
       ],
@@ -426,7 +401,7 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
       valueListenable: _currentIndexNotifier,
       builder: (context, currentIndex, _) {
         return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
             for (final entry in widget.movies.asMap().entries)
               _ProgressDot(
@@ -628,6 +603,27 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
             ),
           ),
 
+          // 2.25. The side the text sits on, darkened, on the wide layout.
+          if (isDesktop)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [
+                        scaffoldColor.withValues(alpha: 0.85),
+                        scaffoldColor.withValues(alpha: 0.35),
+                        scaffoldColor.withValues(alpha: 0.0),
+                      ],
+                      stops: const [0.0, 0.4, 0.7],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
           // 2.5. Fixed Bottom Feather (eased page transition scrim)
           Positioned(
             bottom: -1,
@@ -656,9 +652,9 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
 
           // 3. Content
           Positioned(
-            left: 24,
-            right: 24,
-            bottom: 48,
+            left: _contentInset(isDesktop),
+            right: _contentInset(isDesktop),
+            bottom: 44,
             child: Transform.translate(
               offset: Offset(0, contentOffset),
               child: opacity >= 0.999
@@ -684,17 +680,22 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
     );
   }
 
+  /// The left edge the slide's text, buttons and progress share.
+  double _contentInset(bool isDesktop) =>
+      isDesktop ? LayoutConstants.dashboardContentPadding : 20;
+
   Widget _buildCarouselContent({
     required bool isDesktop,
     required MultimediaItem movie,
     required ThemeData theme,
     required BuildContext context,
   }) {
+    final l10n = AppLocalizations.of(context)!;
     final logoUrl = movie.logoUrl;
     final title = movie.title;
-    final year = movie.year?.toString() ?? '';
-    final genres = movie.tags?.join(' • ') ?? '';
     final provider = movie.provider;
+    final genres = movie.tags ?? const <String>[];
+    final description = movie.description?.trim() ?? '';
 
     String? type;
     final mType = movie.mediaType.toLowerCase();
@@ -712,77 +713,138 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
           : null;
     }
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: isDesktop
-          ? CrossAxisAlignment.start
-          : CrossAxisAlignment.center,
-      children: [
-        if (logoUrl != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: LayoutConstants.spacingLg),
-            child: _buildLogo(logoUrl, title, isDesktop: isDesktop),
-          )
-        else
-          _buildTitleFallback(title, isDesktop: isDesktop),
-        Wrap(
-          alignment: isDesktop ? WrapAlignment.start : WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 8.0,
-          runSpacing: 4.0,
+    final score = movie.score;
+    final meta = <String>[
+      if (movie.year != null) '${movie.year}',
+      ?type,
+    ];
+    final metaStyle = TextStyle(
+      color: Colors.white.withValues(alpha: 0.85),
+      fontSize: isDesktop ? 15 : 13.5,
+      fontWeight: FontWeight.w600,
+    );
+
+    return Align(
+      alignment: Alignment.bottomLeft,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 620),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (provider != null && provider.isNotEmpty) ...[
-              _buildMiniBadge(
-                context,
-                provider.toUpperCase(),
-                isProvider: true,
-              ),
-            ],
-            if (type != null) ...[_buildMiniBadge(context, type.toUpperCase())],
-            if (genres.isNotEmpty) ...[
-              Text(
-                genres,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: Colors.white.withValues(alpha: 0.7),
-                ),
-              ),
-            ],
-            if (year.isNotEmpty) ...[
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                if (provider != null && provider.isNotEmpty)
+                  GlassTag(provider, dot: theme.colorScheme.primary),
+                for (final genre in genres.take(isDesktop ? 3 : 2))
+                  GlassTag(genre),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (logoUrl != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _buildLogo(logoUrl, title, isDesktop: isDesktop),
+              )
+            else
+              _buildTitleFallback(title, isDesktop: isDesktop),
+            if (score != null || meta.isNotEmpty)
               Row(
-                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.calendar_today_rounded,
-                    size: 10,
-                    color: Colors.white.withValues(alpha: 0.6),
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    year,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.7),
+                  if (score != null && score > 0) ...[
+                    const Icon(
+                      Icons.star_rounded,
+                      size: 17,
+                      color: Color(0xFFFBBF24),
+                    ),
+                    const SizedBox(width: 3),
+                    Text(score.toStringAsFixed(1), style: metaStyle),
+                    const SizedBox(width: 12),
+                  ],
+                  Flexible(
+                    child: Text(
+                      meta.join('   '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: metaStyle.copyWith(
+                        color: Colors.white.withValues(alpha: 0.7),
+                      ),
                     ),
                   ),
                 ],
               ),
+            if (isDesktop && description.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Text(
+                description,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.78),
+                  fontSize: 15,
+                  height: 1.45,
+                ),
+              ),
             ],
+            const SizedBox(height: 18),
+            // Not focus stops: on a remote the carousel is one target, and
+            // Select on it is this Play. A slide's buttons come and go with
+            // the slide, and focus inside one would fall out of the page
+            // every five seconds.
+            ExcludeFocus(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CustomButton(
+                    isPrimary: true,
+                    onPressed: _activateCurrent,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isDesktop ? 18 : 22,
+                        vertical: isDesktop ? 12 : 10,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.play_arrow_rounded, size: 24),
+                          const SizedBox(width: 6),
+                          Text(
+                            l10n.play,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (widget.showListButton) ...[
+                    const SizedBox(width: 10),
+                    _ListButton(item: movie),
+                  ],
+                ],
+              ),
+            ),
           ],
         ),
-      ],
+      ),
     );
   }
 
   Widget _buildLogo(String logoUrl, String title, {bool isDesktop = false}) {
+    final height = isDesktop ? 120.0 : 92.0;
+    final width = isDesktop ? 360.0 : 260.0;
     if (logoUrl.toLowerCase().endsWith('.svg')) {
       return SvgPicture.network(
         logoUrl,
-        height: 140,
-        width: 300,
+        height: height,
+        width: width,
         fit: BoxFit.contain,
-        placeholderBuilder: (context) =>
-            const SizedBox(height: 140, width: 300),
+        alignment: Alignment.bottomLeft,
+        placeholderBuilder: (context) => SizedBox(height: height, width: width),
         errorBuilder: (context, error, stackTrace) =>
             _buildTitleFallback(title, isDesktop: isDesktop),
       );
@@ -790,11 +852,11 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
     return CachedNetworkImage(
       imageUrl: logoUrl,
       httpHeaders: artworkHeadersFor(logoUrl),
-      height: 140,
-      width: 300,
+      height: height,
+      width: width,
       fit: BoxFit.contain,
-      alignment: Alignment.bottomCenter,
-      placeholder: (context, url) => const SizedBox(height: 140, width: 300),
+      alignment: Alignment.bottomLeft,
+      placeholder: (context, url) => SizedBox(height: height, width: width),
       errorWidget: (context, url, error) =>
           _buildTitleFallback(title, isDesktop: isDesktop),
     );
@@ -802,50 +864,51 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
 
   Widget _buildTitleFallback(String title, {bool isDesktop = false}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: LayoutConstants.spacingXs),
+      padding: const EdgeInsets.only(bottom: 8),
       child: Text(
-        title.toUpperCase(),
-        textAlign: isDesktop ? TextAlign.left : TextAlign.center,
-        maxLines: isDesktop ? 2 : 3,
+        title,
+        maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
+        style: TextStyle(
           color: Colors.white,
-          fontSize: 40,
-          fontFamily: 'RobotoCondensed',
-          fontWeight: FontWeight.w900,
-          letterSpacing: 1.0,
-          shadows: [Shadow(color: Colors.black, blurRadius: 10)],
+          fontSize: isDesktop ? 52 : 38,
+          fontWeight: FontWeight.w800,
+          height: 1.02,
+          letterSpacing: isDesktop ? -1.5 : -1,
+          shadows: const [Shadow(color: Colors.black54, blurRadius: 16)],
         ),
       ),
     );
   }
+}
 
-  Widget _buildMiniBadge(
-    BuildContext context,
-    String label, {
-    bool isProvider = false,
-  }) {
-    final theme = Theme.of(context);
-    final color = isProvider
-        ? theme.colorScheme.primary
-        : theme.colorScheme.secondary;
+/// The hero's My list toggle: the same library the details page bookmarks
+/// into, keyed by the item's address.
+class _ListButton extends ConsumerWidget {
+  const _ListButton({required this.item});
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: color.withValues(alpha: 0.5), width: 0.5),
+  final MultimediaItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final inList = ref.watch(
+      libraryProvider.select(
+        (state) =>
+            state is LibrarySuccess && state.items.any((i) => i.url == item.url),
       ),
-      child: Text(
-        label,
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: color,
-          fontSize: 8,
-          fontWeight: FontWeight.w900,
-          letterSpacing: 0.5,
-        ),
-      ),
+    );
+    return GlassCircleButton(
+      icon: inList ? Icons.check_rounded : Icons.add_rounded,
+      iconColor: inList ? Theme.of(context).colorScheme.primary : null,
+      tooltip: AppLocalizations.of(context)!.library,
+      onTap: () {
+        final library = ref.read(libraryProvider.notifier);
+        if (inList) {
+          library.removeItem(item.url);
+        } else {
+          library.addItem(item);
+        }
+      },
     );
   }
 }
@@ -876,9 +939,9 @@ class _ProgressDot extends StatefulWidget {
 
 class _ProgressDotState extends State<_ProgressDot>
     with SingleTickerProviderStateMixin {
-  static const double _activeWidth = 35.0;
-  static const double _inactiveWidth = 11.0;
-  static const double _height = 4.0;
+  static const double _activeWidth = 40.0;
+  static const double _inactiveWidth = 16.0;
+  static const double _height = 3.0;
 
   late final AnimationController _controller;
 
@@ -925,10 +988,10 @@ class _ProgressDotState extends State<_ProgressDot>
         return Container(
           width: width,
           height: _height,
-          margin: const EdgeInsets.symmetric(horizontal: 3.0),
+          margin: const EdgeInsets.only(right: 6.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(2),
-            color: Colors.white.withValues(alpha: widget.isActive ? 0.3 : 0.2),
+            color: Colors.white.withValues(alpha: widget.isActive ? 0.3 : 0.25),
           ),
           child: widget.isActive
               ? ClipRRect(
@@ -941,7 +1004,7 @@ class _ProgressDotState extends State<_ProgressDot>
                         child: Container(
                           width: _activeWidth * widget.fillController.value,
                           height: _height,
-                          color: Colors.white.withValues(alpha: 0.9),
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       );
                     },

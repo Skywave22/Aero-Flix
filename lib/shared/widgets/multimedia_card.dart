@@ -17,6 +17,9 @@ class MultimediaCard extends ConsumerWidget {
   final bool isPortrait;
   final FocusNode? focusNode;
 
+  /// The corner of every poster and backdrop card.
+  static const double _radius = 16;
+
   const MultimediaCard({
     super.key,
     required this.imageUrl,
@@ -60,7 +63,7 @@ class MultimediaCard extends ConsumerWidget {
         return Hero(
           tag: heroTag,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(_radius),
             child: CachedNetworkImage(
               imageUrl: imageUrl ?? '',
               httpHeaders: artworkHeadersFor(imageUrl),
@@ -79,7 +82,7 @@ class MultimediaCard extends ConsumerWidget {
                     : ImageUtils.backdropAspectRatio,
               ),
               placeholder: (context, url) =>
-                  ShimmerPlaceholder(borderRadius: 12),
+                  ShimmerPlaceholder(borderRadius: _radius),
               errorWidget: (_, _, _) => ThumbnailErrorPlaceholder(label: title),
             ),
           ),
@@ -90,9 +93,9 @@ class MultimediaCard extends ConsumerWidget {
     final titleTextStyle = TextStyle(
       color: isInside
           ? Colors.white
-          : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8),
+          : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.92),
       fontSize: isDesktop ? 22 : 14,
-      fontWeight: FontWeight.w500,
+      fontWeight: FontWeight.w600,
       shadows: isInside
           ? [
               const Shadow(
@@ -109,6 +112,7 @@ class MultimediaCard extends ConsumerWidget {
         onTap: onTap,
         focusNode: focusNode,
         scaleFactor: 1.05,
+        borderRadius: BorderRadius.circular(_radius),
         child: SizedBox(
           width: cardWidth,
           child: isInside
@@ -146,8 +150,8 @@ class MultimediaCard extends ConsumerWidget {
           child: Container(
             decoration: const BoxDecoration(
               borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(12),
-                bottomRight: Radius.circular(12),
+                bottomLeft: Radius.circular(_radius),
+                bottomRight: Radius.circular(_radius),
               ),
               gradient: LinearGradient(
                 begin: Alignment.topCenter,

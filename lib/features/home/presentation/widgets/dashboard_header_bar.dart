@@ -6,7 +6,7 @@ import 'package:skystream/l10n/generated/app_localizations.dart';
 import 'package:skystream/shared/widgets/cards_wrapper.dart';
 import 'package:skystream/features/home/presentation/delegates/home_search_delegate.dart';
 import 'package:skystream/features/home/presentation/home_provider.dart';
-import 'package:skystream/features/explore/presentation/widgets/hover_border_gradient.dart';
+import 'package:skystream/shared/widgets/aero_controls.dart';
 
 import 'dart:async';
 
@@ -47,81 +47,63 @@ class DashboardHeaderBar extends ConsumerWidget {
       child: Row(
         children: [
           // Carousel prev / next arrows
-          CardsWrapper(
-            scaleFactor: 1.01,
+          SurfaceCircleButton(
+            icon: Icons.chevron_left_rounded,
+            size: 36,
+            enabled: hasCarousel,
             onTap: () => onPrevious?.call(),
-            borderRadius: BorderRadius.circular(8),
-            child: Container(
-              width: 32,
-              height: 32,
-              alignment: Alignment.center,
-              child: Icon(
-                Icons.arrow_back_ios_new,
-                size: 14,
-                color: hasCarousel
-                    ? theme.colorScheme.onSurface
-                    : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
-              ),
-            ),
           ),
-          const SizedBox(width: 4),
-          CardsWrapper(
-            scaleFactor: 1.01,
+          const SizedBox(width: 6),
+          SurfaceCircleButton(
+            icon: Icons.chevron_right_rounded,
+            size: 36,
+            enabled: hasCarousel,
             onTap: () => onNext?.call(),
-            borderRadius: BorderRadius.circular(8),
-            child: Container(
-              width: 32,
-              height: 32,
-              alignment: Alignment.center,
-              child: Icon(
-                Icons.arrow_forward_ios,
-                size: 14,
-                color: hasCarousel
-                    ? theme.colorScheme.onSurface
-                    : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
-              ),
-            ),
           ),
 
           const SizedBox(width: 16),
 
           // Capsule search bar
           Expanded(
-            child: CardsWrapper(
-              scaleFactor: 1.01,
-              focusNode: searchFocusNode,
-              onTap: () => unawaited(showHomeSearch(context)),
-              borderRadius: BorderRadius.circular(LayoutConstants.radiusPill),
-              child: Container(
-                height: 38,
-                constraints: const BoxConstraints(maxWidth: 500),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest.withValues(
-                    alpha: 0.5,
-                  ),
-                  borderRadius: BorderRadius.circular(
-                    LayoutConstants.radiusPill,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.search,
-                      size: 18,
-                      color: theme.colorScheme.onSurfaceVariant,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: CardsWrapper(
+                scaleFactor: 1.01,
+                focusNode: searchFocusNode,
+                onTap: () => unawaited(showHomeSearch(context)),
+                borderRadius: BorderRadius.circular(LayoutConstants.radiusPill),
+                child: Container(
+                  height: 40,
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerHigh.withValues(
+                      alpha: 0.85,
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '${l10n.search}...',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: theme.colorScheme.onSurfaceVariant,
+                    border: Border.all(color: theme.colorScheme.outlineVariant),
+                    borderRadius: BorderRadius.circular(
+                      LayoutConstants.radiusPill,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.search_rounded,
+                        size: 19,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          '${l10n.search}...',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -129,56 +111,16 @@ class DashboardHeaderBar extends ConsumerWidget {
 
           const SizedBox(width: 16),
 
-          // Refresh button
-          CardsWrapper(
-            scaleFactor: 1.01,
+          SurfaceCircleButton(
+            icon: Icons.refresh_rounded,
             onTap: () => ref.read(homeDataProvider.notifier).fetch(),
-            borderRadius: BorderRadius.circular(50),
-            child: Container(
-              width: 36,
-              height: 36,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: theme.colorScheme.surfaceContainerHighest.withValues(
-                  alpha: 0.3,
-                ),
-              ),
-              child: Icon(
-                Icons.refresh,
-                color: theme.colorScheme.onSurfaceVariant,
-                size: 18,
-              ),
-            ),
           ),
 
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
 
-          HoverBorderGradient(
+          SourcePill(
+            name: activeProvider?.name ?? l10n.none,
             onTap: onShowProviderSelector,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.extension,
-                  color: Theme.of(context).brightness == Brightness.dark
-                      ? Colors.white
-                      : Colors.black,
-                  size: 16,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  activeProvider?.name ?? l10n.none,
-                  style: TextStyle(
-                    color: Theme.of(context).brightness == Brightness.dark
-                        ? Colors.white
-                        : Colors.black,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
           ),
         ],
       ),

@@ -196,12 +196,12 @@ class DetailsActionButtons extends HookConsumerWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: isLaunching
               ? [
-                  const SizedBox(
+                  SizedBox(
                     width: 20,
                     height: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.onPrimary,
                     ),
                   ),
                   const SizedBox(width: LayoutConstants.spacingXs),

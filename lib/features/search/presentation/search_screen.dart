@@ -559,21 +559,29 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       ),
                       borderSide: BorderSide.none,
                     ),
+                    // A hairline at rest and the accent while typing: the
+                    // field is a capsule on the page, like the header's.
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(
                         LayoutConstants.radiusPill,
                       ),
-                      borderSide: BorderSide.none,
+                      borderSide: BorderSide(
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: 0.7,
+                        ),
+                      ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(
                         LayoutConstants.radiusPill,
                       ),
-                      borderSide: BorderSide.none,
+                      borderSide: BorderSide(
+                        color: theme.colorScheme.outlineVariant,
+                      ),
                     ),
                     filled: true,
-                    fillColor: theme.colorScheme.surfaceContainerHighest
-                        .withValues(alpha: 0.5),
+                    fillColor: theme.colorScheme.surfaceContainerHigh
+                        .withValues(alpha: 0.85),
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 20),
                     hintStyle: TextStyle(
