@@ -3204,4 +3204,22 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get settingsExtensionsIntro =>
       'AeroFlix ಪ್ಲೇ ಮಾಡುವ ಎಲ್ಲ ಬಗೆಯ ಮೂಲಗಳು ಇಲ್ಲಿವೆ. ಪ್ರತಿಯೊಂದನ್ನೂ ಇಲ್ಲೇ ಸ್ಥಾಪಿಸಿ ಮತ್ತು ನಿರ್ವಹಿಸಿ.';
+
+  @override
+  String get homeForYou => 'ನಿಮಗಾಗಿ';
+
+  @override
+  String get liveTv => 'ಲೈವ್ ಟಿವಿ';
+
+  @override
+  String get topTenToday => 'ಇಂದಿನ ಟಾಪ್ 10';
+
+  @override
+  String get upNextInSpotlight => 'ಸ್ಪಾಟ್‌ಲೈಟ್‌ನಲ್ಲಿ ಮುಂದೆ';
+
+  @override
+  String get availableOn => 'ಇಲ್ಲಿ ಲಭ್ಯವಿದೆ';
+
+  @override
+  String get moreInfo => 'ಹೆಚ್ಚಿನ ಮಾಹಿತಿ';
 }

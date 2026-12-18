@@ -3191,4 +3191,22 @@ class AppLocalizationsAz extends AppLocalizations {
   @override
   String get settingsExtensionsIntro =>
       'Every kind of source AeroFlix plays from. Install and manage each one here.';
+
+  @override
+  String get homeForYou => 'For you';
+
+  @override
+  String get liveTv => 'Live TV';
+
+  @override
+  String get topTenToday => 'Top 10 today';
+
+  @override
+  String get upNextInSpotlight => 'Up next in spotlight';
+
+  @override
+  String get availableOn => 'Available on';
+
+  @override
+  String get moreInfo => 'More info';
 }

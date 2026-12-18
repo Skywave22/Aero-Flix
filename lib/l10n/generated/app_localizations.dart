@@ -5357,6 +5357,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every kind of source AeroFlix plays from. Install and manage each one here.'**
   String get settingsExtensionsIntro;
+
+  /// Home filter chip that shows every kind of title
+  ///
+  /// In en, this message translates to:
+  /// **'For you'**
+  String get homeForYou;
+
+  /// Live TV, as a Home filter chip
+  ///
+  /// In en, this message translates to:
+  /// **'Live TV'**
+  String get liveTv;
+
+  /// Home row of the ten most trending titles
+  ///
+  /// In en, this message translates to:
+  /// **'Top 10 today'**
+  String get topTenToday;
+
+  /// Heading of the desktop Home list of upcoming spotlight titles
+  ///
+  /// In en, this message translates to:
+  /// **'Up next in spotlight'**
+  String get upNextInSpotlight;
+
+  /// Label before the extensions a spotlight title plays from
+  ///
+  /// In en, this message translates to:
+  /// **'Available on'**
+  String get availableOn;
+
+  /// Button that opens a title's details page
+  ///
+  /// In en, this message translates to:
+  /// **'More info'**
+  String get moreInfo;
 }
 
 class _AppLocalizationsDelegate

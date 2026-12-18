@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
@@ -20,6 +22,7 @@ import '../../../../shared/widgets/aero_controls.dart';
 import '../../../../shared/widgets/custom_widgets.dart';
 import '../../../library/presentation/library_provider.dart';
 import '../../../library/presentation/library_state.dart';
+
 import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
 /// Lightweight controller for the hero carousel.
@@ -48,6 +51,25 @@ class ExploreCarousel extends ConsumerStatefulWidget {
   /// so the parent can drive prev/next from an external UI (e.g. header arrows).
   final void Function(HeroCarouselController controller)? onControllerReady;
 
+  /// Home's spotlight: on a phone an inset, rounded card with its pills
+  /// under it; on the wide layout the full-bleed slide gains chips, a More
+  /// info button, the source it plays from and an "Up next" column.
+  final bool spotlight;
+
+  /// Room the page keeps over the hero for its own top bar. The phone card
+  /// starts under it; the wide layout's Up next column too.
+  final double topInset;
+
+  /// How far the content below laps over the hero's foot. The slide's text
+  /// and buttons are raised by as much, so nothing sits under it.
+  final double bottomOverlap;
+
+  /// What Play does. Unset, Play opens the item as a tap on the slide does.
+  final void Function(MultimediaItem)? onPlay;
+
+  /// The source's name for "Available on" in the wide spotlight.
+  final String? sourceName;
+
   const ExploreCarousel({
     super.key,
     required this.movies,
@@ -56,7 +78,17 @@ class ExploreCarousel extends ConsumerStatefulWidget {
     this.onNavigateUp,
     this.onControllerReady,
     this.showListButton = false,
+    this.spotlight = false,
+    this.topInset = 0,
+    this.bottomOverlap = 0,
+    this.onPlay,
+    this.sourceName,
   });
+
+  /// The height of the full-bleed spotlight in a window of [size]: the page
+  /// lays its tonal sheet over the foot of it.
+  static double spotlightWideHeight(Size size) =>
+      (size.height * 0.74).clamp(480.0, 900.0);
 
   @override
   ConsumerState<ExploreCarousel> createState() => _ExploreCarouselState();
@@ -92,6 +124,10 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
   // off-screen frame work and the resulting battery / raster drain.
   bool _isVisibleOnScreen = true;
 
+  /// Whether the wide spotlight has room for its Up next column. Settled at
+  /// layout, before the slide stack under it is built.
+  bool _upNextVisible = false;
+
   // Crossfade + scale transition
   late final AnimationController _transitionController;
   late final Animation<double> _transitionAnimation;
@@ -116,7 +152,10 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
       parent: _transitionController,
       curve: Curves.fastOutSlowIn,
     );
-    _exitScale = Tween<double>(begin: 1, end: 1.2).animate(_transitionAnimation);
+    _exitScale = Tween<double>(
+      begin: 1,
+      end: 1.2,
+    ).animate(_transitionAnimation);
     _enterScale = Tween<double>(
       begin: 0.8,
       end: 1,
@@ -210,6 +249,12 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
     }
   }
 
+  void _playCurrent() {
+    final onPlay = widget.onPlay;
+    if (onPlay == null) return _activateCurrent();
+    onPlay(widget.movies[_currentSlide]);
+  }
+
   void _activateCurrent() {
     final movie = widget.movies[_currentSlide];
     if (widget.onTap != null) {
@@ -240,7 +285,15 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
     // used to be OR-ed in here could never change the answer for one.
     final isDesktop =
         size.width > LayoutConstants.exploreCarouselDesktopBreakpoint;
-    final heroHeight = size.height * (isDesktop ? 0.66 : 0.62);
+    final spotlightCard = widget.spotlight && !isDesktop;
+    final double heroHeight;
+    if (spotlightCard) {
+      heroHeight = ((size.width - 32) * 0.8).clamp(260.0, 460.0);
+    } else if (widget.spotlight) {
+      heroHeight = ExploreCarousel.spotlightWideHeight(size);
+    } else {
+      heroHeight = size.height * (isDesktop ? 0.66 : 0.62);
+    }
 
     return VisibilityDetector(
       key: const Key('explore-carousel-visibility'),
@@ -324,22 +377,115 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
           // Edge to edge at every size: the artwork is the page's opening,
           // not a card on it. Focus is the app's neutral ring, drawn inside
           // because there is no edge outside a full-bleed hero to draw on.
-          child: RepaintBoundary(
+          child: spotlightCard
+              ? _buildSpotlightCard(heroHeight)
+              : RepaintBoundary(
+                  child: AnimatedContainer(
+                    duration: AppFocus.duration,
+                    foregroundDecoration: BoxDecoration(
+                      border: AppFocus.border(
+                        context,
+                        focused: _isFocusHighlighted,
+                      ),
+                    ),
+                    child: SizedBox(
+                      height: heroHeight,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          _upNextVisible =
+                              widget.spotlight &&
+                              isDesktop &&
+                              widget.movies.length > 1 &&
+                              constraints.maxWidth >= _upNextMinWidth;
+                          return _buildCarouselStack(
+                            heroHeight,
+                            isDesktop: isDesktop,
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+
+  /// The phone spotlight: the slides in an inset, rounded card under the
+  /// page's top bar, and the pills centred under the card.
+  Widget _buildSpotlightCard(double cardHeight) {
+    const radius = BorderRadius.all(Radius.circular(28));
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, widget.topInset + 8, 16, 0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RepaintBoundary(
             child: AnimatedContainer(
               duration: AppFocus.duration,
               foregroundDecoration: BoxDecoration(
-                border: AppFocus.border(
-                  context,
-                  focused: _isFocusHighlighted,
-                ),
+                border: AppFocus.border(context, focused: _isFocusHighlighted),
+                borderRadius: radius,
               ),
-              child: SizedBox(
-                height: heroHeight,
-                child: _buildCarouselStack(heroHeight, isDesktop: isDesktop),
+              child: ClipRRect(
+                borderRadius: radius,
+                child: SizedBox(
+                  height: cardHeight,
+                  child: _buildCarouselStack(cardHeight, isDesktop: false),
+                ),
               ),
             ),
           ),
-        ),
+          if (widget.movies.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: RepaintBoundary(child: _buildProgressIndicators()),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// The narrowest hero that holds the slide's text beside the Up next
+  /// column.
+  static const double _upNextMinWidth = 1000;
+  static const double _upNextWidth = 340;
+
+  /// The wide spotlight's Up next column: the slide on screen and the three
+  /// after it. The one on screen is ringed and fills as it dwells; a click
+  /// on another brings it up. Not focus stops, as the slide's buttons are
+  /// not: a remote pages the carousel with Left and Right.
+  Widget _buildUpNext() {
+    final l10n = AppLocalizations.of(context)!;
+    final n = widget.movies.length;
+    final count = math.min(4, n);
+    return ExcludeFocus(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            l10n.upNextInSpotlight,
+            style: const TextStyle(
+              color: _heroInk,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              shadows: [Shadow(color: Colors.black54, blurRadius: 12)],
+            ),
+          ),
+          const SizedBox(height: 12),
+          for (var k = 0; k < count; k++)
+            Padding(
+              key: ValueKey('upnext_${(_currentSlide + k) % n}'),
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _UpNextTile(
+                movie: widget.movies[(_currentSlide + k) % n],
+                active: k == 0,
+                fill: _fillController,
+                onTap: () => _startTransitionTo((_currentSlide + k) % n),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -389,9 +535,10 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
         // dots start where the real ones end in any language, while staying
         // out of the slide - which fades and scales on every change - and so
         // holding still while the slides cross.
-        if (widget.movies.length > 1)
+        if (widget.movies.length > 1 && !widget.spotlight ||
+            widget.spotlight && isDesktop && !_upNextVisible)
           Positioned(
-            bottom: _contentBottom,
+            bottom: _contentBottomFor(isDesktop),
             left: _contentInset(isDesktop),
             right: _contentInset(isDesktop),
             child: Row(
@@ -416,6 +563,14 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
                 ),
               ],
             ),
+          ),
+
+        if (_upNextVisible)
+          Positioned(
+            top: widget.topInset + 8,
+            right: LayoutConstants.dashboardContentPadding,
+            width: _upNextWidth,
+            child: RepaintBoundary(child: _buildUpNext()),
           ),
       ],
     );
@@ -650,37 +805,41 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
               ),
             ),
 
-          // 2.5. Fixed Bottom Feather (eased page transition scrim)
-          Positioned(
-            bottom: -1,
-            left: 0,
-            right: 0,
-            height: 120,
-            child: IgnorePointer(
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      scaffoldColor.withValues(alpha: 0.0),
-                      scaffoldColor.withValues(alpha: 0.15),
-                      scaffoldColor.withValues(alpha: 0.45),
-                      scaffoldColor.withValues(alpha: 0.8),
-                      scaffoldColor,
-                    ],
-                    stops: const [0.0, 0.5, 0.75, 0.9, 1.0],
+          // 2.5. Fixed Bottom Feather (eased page transition scrim). Not in
+          // the phone spotlight: a card has an edge of its own to end on.
+          if (!widget.spotlight || isDesktop)
+            Positioned(
+              bottom: -1,
+              left: 0,
+              right: 0,
+              height: 120,
+              child: IgnorePointer(
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        scaffoldColor.withValues(alpha: 0.0),
+                        scaffoldColor.withValues(alpha: 0.15),
+                        scaffoldColor.withValues(alpha: 0.45),
+                        scaffoldColor.withValues(alpha: 0.8),
+                        scaffoldColor,
+                      ],
+                      stops: const [0.0, 0.5, 0.75, 0.9, 1.0],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
 
           // 3. Content
           Positioned(
             left: _contentInset(isDesktop),
-            right: _contentInset(isDesktop),
-            bottom: _contentBottom,
+            right: _upNextVisible
+                ? _upNextWidth + LayoutConstants.dashboardContentPadding + 40
+                : _contentInset(isDesktop),
+            bottom: _contentBottomFor(isDesktop),
             child: Transform.translate(
               offset: Offset(0, contentOffset),
               child: opacity >= 0.999
@@ -707,12 +866,18 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
   }
 
   /// The left edge the slide's text, buttons and progress share.
-  double _contentInset(bool isDesktop) =>
-      isDesktop ? LayoutConstants.dashboardContentPadding : 20;
+  double _contentInset(bool isDesktop) => !isDesktop
+      ? 20
+      : widget.spotlight
+      ? 40
+      : LayoutConstants.dashboardContentPadding;
 
   /// Where the slide's buttons, and the progress beside them, sit above the
   /// hero's bottom edge.
-  static const double _contentBottom = 36;
+  double _contentBottomFor(bool isDesktop) {
+    if (widget.spotlight && !isDesktop) return 20;
+    return 36 + widget.bottomOverlap;
+  }
 
   /// The cream the hero's title is set in: the page's text colour, fixed,
   /// because the hero is always dark artwork under a scrim - on the light
@@ -761,6 +926,16 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
       fontWeight: FontWeight.w600,
     );
 
+    if (widget.spotlight && isDesktop) {
+      return _buildSpotlightContent(
+        movie: movie,
+        type: type,
+        genres: genres,
+        description: description,
+      );
+    }
+    final phoneSpotlight = widget.spotlight;
+
     return Align(
       alignment: Alignment.bottomLeft,
       child: ConstrainedBox(
@@ -769,8 +944,12 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildTitle(title, isDesktop: isDesktop),
-            const SizedBox(height: 12),
+            _buildTitle(
+              title,
+              isDesktop: isDesktop,
+              fontSize: phoneSpotlight ? 30 : null,
+            ),
+            SizedBox(height: phoneSpotlight ? 10 : 12),
             if (isDesktop) ...[
               if (score != null && score > 0 || meta.isNotEmpty)
                 Row(
@@ -814,14 +993,28 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
                 spacing: 6,
                 runSpacing: 6,
                 children: [
-                  if (provider != null && provider.isNotEmpty)
-                    GlassTag(provider, dot: theme.colorScheme.primary),
+                  if ((widget.sourceName ?? provider) case final source?
+                      when source.isNotEmpty)
+                    GlassTag(source, dot: theme.colorScheme.primary),
                   if (movie.year != null) GlassTag('${movie.year}'),
                   if (type != null) GlassTag(type),
                   if (genres.isNotEmpty) GlassTag(genres.first),
                 ],
               ),
-            SizedBox(height: isDesktop ? 22 : 18),
+            if (phoneSpotlight && description.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Text(
+                description,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: _heroInk.withValues(alpha: 0.82),
+                  fontSize: 13.5,
+                  height: 1.4,
+                ),
+              ),
+            ],
+            SizedBox(height: isDesktop ? 22 : (phoneSpotlight ? 16 : 18)),
             _buildActions(movie, isDesktop: isDesktop),
           ],
         ),
@@ -841,7 +1034,7 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
         children: [
           CustomButton(
             isPrimary: true,
-            onPressed: _activateCurrent,
+            onPressed: _playCurrent,
             child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: isDesktop ? 22 : 24,
@@ -863,24 +1056,120 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
               ),
             ),
           ),
+          if (widget.spotlight && isDesktop) ...[
+            const SizedBox(width: 12),
+            _HeroPillButton(
+              icon: Icons.info_outline_rounded,
+              label: l10n.moreInfo,
+              onTap: _activateCurrent,
+            ),
+          ],
           if (widget.showListButton) ...[
             const SizedBox(width: 12),
-            _ListButton(item: movie, size: isDesktop ? 52 : 48),
+            _ListButton(
+              item: movie,
+              size: isDesktop ? 52 : 48,
+              labelled: widget.spotlight && isDesktop,
+            ),
           ],
         ],
       ),
     );
   }
 
+  /// The wide spotlight's text: the title, a row of chips, the synopsis,
+  /// Play, More info and My list, and the source the title plays from.
+  Widget _buildSpotlightContent({
+    required MultimediaItem movie,
+    required String? type,
+    required List<String> genres,
+    required String description,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    final accent = Theme.of(context).colorScheme.primary;
+    final score = movie.score;
+    final rating = movie.contentRating?.trim() ?? '';
+    final source = (widget.sourceName ?? movie.provider)?.trim() ?? '';
+    return Align(
+      alignment: Alignment.bottomLeft,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 680),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildTitle(movie.title, isDesktop: true),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (score != null && score > 0)
+                  _HeroChip(
+                    score.toStringAsFixed(1),
+                    icon: Icons.star_rounded,
+                    iconColor: const Color(0xFFFEBD00),
+                  ),
+                if (movie.year != null) _HeroChip('${movie.year}'),
+                if (type != null) _HeroChip(type),
+                if (genres.isNotEmpty) _HeroChip(genres.first),
+                if (rating.isNotEmpty) _HeroChip(rating),
+              ],
+            ),
+            if (description.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 580),
+                child: Text(
+                  description,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: _heroInk.withValues(alpha: 0.85),
+                    fontSize: 16,
+                    height: 1.5,
+                    shadows: const [
+                      Shadow(color: Colors.black54, blurRadius: 10),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 22),
+            _buildActions(movie, isDesktop: true),
+            if (source.isNotEmpty) ...[
+              const SizedBox(height: 18),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '${l10n.availableOn}:',
+                    style: TextStyle(
+                      color: _heroInk.withValues(alpha: 0.7),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Flexible(child: GlassTag(source, dot: accent)),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   /// The title as the hero's headline: heavy, tight and in cream.
-  Widget _buildTitle(String title, {bool isDesktop = false}) {
+  Widget _buildTitle(String title, {bool isDesktop = false, double? fontSize}) {
     return Text(
       title,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
         color: _heroInk,
-        fontSize: isDesktop ? 60 : 38,
+        fontSize: fontSize ?? (isDesktop ? 60 : 38),
         fontWeight: FontWeight.w800,
         height: 1.04,
         letterSpacing: isDesktop ? -1.8 : -1.1,
@@ -893,32 +1182,272 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
 /// The hero's My list toggle: the same library the details page bookmarks
 /// into, keyed by the item's address.
 class _ListButton extends ConsumerWidget {
-  const _ListButton({required this.item, this.size = 48});
+  const _ListButton({
+    required this.item,
+    this.size = 48,
+    this.labelled = false,
+  });
 
   final MultimediaItem item;
   final double size;
+
+  /// A pill with "My list" written on it instead of a round icon button.
+  final bool labelled;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final inList = ref.watch(
       libraryProvider.select(
         (state) =>
-            state is LibrarySuccess && state.items.any((i) => i.url == item.url),
+            state is LibrarySuccess &&
+            state.items.any((i) => i.url == item.url),
       ),
     );
+    void toggle() {
+      final library = ref.read(libraryProvider.notifier);
+      if (inList) {
+        library.removeItem(item.url);
+      } else {
+        library.addItem(item);
+      }
+    }
+
+    final accent = Theme.of(context).colorScheme.primary;
+    final l10n = AppLocalizations.of(context)!;
+    if (labelled) {
+      return _HeroPillButton(
+        icon: inList ? Icons.check_rounded : Icons.add_rounded,
+        iconColor: inList ? accent : null,
+        label: inList ? l10n.inMyList : l10n.myList,
+        onTap: toggle,
+      );
+    }
     return GlassCircleButton(
       size: size,
       icon: inList ? Icons.check_rounded : Icons.add_rounded,
-      iconColor: inList ? Theme.of(context).colorScheme.primary : null,
-      tooltip: AppLocalizations.of(context)!.library,
-      onTap: () {
-        final library = ref.read(libraryProvider.notifier);
-        if (inList) {
-          library.removeItem(item.url);
-        } else {
-          library.addItem(item);
-        }
-      },
+      iconColor: inList ? accent : null,
+      tooltip: l10n.library,
+      onTap: toggle,
+    );
+  }
+}
+
+/// A secondary hero action: an outlined, translucent pill over the artwork.
+class _HeroPillButton extends StatelessWidget {
+  const _HeroPillButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.iconColor,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final Color? iconColor;
+
+  @override
+  Widget build(BuildContext context) {
+    const ink = _ExploreCarouselState._heroInk;
+    return Material(
+      color: Colors.black.withValues(alpha: 0.32),
+      shape: StadiumBorder(
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.28)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 22, color: iconColor ?? ink),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: ink,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A fact about the spotlight title (year, kind, rating) as an outlined chip.
+class _HeroChip extends StatelessWidget {
+  const _HeroChip(this.label, {this.icon, this.iconColor});
+
+  final String label;
+  final IconData? icon;
+  final Color? iconColor;
+
+  @override
+  Widget build(BuildContext context) {
+    const ink = _ExploreCarouselState._heroInk;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.34),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 16, color: iconColor ?? ink),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            label,
+            style: const TextStyle(
+              color: ink,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              height: 1.2,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A row of the wide spotlight's Up next column.
+class _UpNextTile extends StatelessWidget {
+  const _UpNextTile({
+    required this.movie,
+    required this.active,
+    required this.fill,
+    required this.onTap,
+  });
+
+  final MultimediaItem movie;
+  final bool active;
+
+  /// The dwell clock; the active row's bar fills with it.
+  final Animation<double> fill;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    const ink = _ExploreCarouselState._heroInk;
+    final accent = Theme.of(context).colorScheme.primary;
+    final url = movie.backdropImageUrl;
+    final meta = movie.year?.toString() ?? '';
+    const thumbWidth = 106.0;
+    final track = Colors.white.withValues(alpha: 0.22);
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+          height: 76,
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: active ? 0.58 : 0.40),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: active ? accent : Colors.white.withValues(alpha: 0.10),
+              width: active ? 2 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  width: thumbWidth,
+                  height: double.infinity,
+                  child: CachedNetworkImage(
+                    imageUrl: url,
+                    httpHeaders: artworkHeadersFor(url),
+                    fit: BoxFit.cover,
+                    memCacheWidth: ImageUtils.thumbDecodeWidth(
+                      context,
+                      thumbWidth,
+                    ),
+                    placeholder: (_, _) =>
+                        const ColoredBox(color: Colors.black26),
+                    errorWidget: (_, _, _) =>
+                        const ColoredBox(color: Colors.black26),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      movie.title.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: ink,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 9),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(2),
+                            child: SizedBox(
+                              height: 4,
+                              child: active
+                                  ? AnimatedBuilder(
+                                      animation: fill,
+                                      builder: (context, _) =>
+                                          LinearProgressIndicator(
+                                            value: fill.value,
+                                            backgroundColor: track,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                                  accent,
+                                                ),
+                                          ),
+                                    )
+                                  : ColoredBox(color: track),
+                            ),
+                          ),
+                        ),
+                        if (meta.isNotEmpty) ...[
+                          const SizedBox(width: 10),
+                          Text(
+                            meta,
+                            style: TextStyle(
+                              color: ink.withValues(alpha: 0.7),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1027,8 +1556,8 @@ class _ProgressDotState extends State<_ProgressDot>
                             return Align(
                               alignment: Alignment.centerLeft,
                               child: Container(
-                                width: _activeWidth *
-                                    widget.fillController.value,
+                                width:
+                                    _activeWidth * widget.fillController.value,
                                 height: _height,
                                 color: accent,
                               ),

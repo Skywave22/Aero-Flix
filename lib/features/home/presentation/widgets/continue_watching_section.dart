@@ -9,6 +9,10 @@ import 'package:aeroflix/features/library/presentation/history_provider.dart';
 import 'package:aeroflix/shared/widgets/desktop_scroll_wrapper.dart';
 import 'package:aeroflix/l10n/generated/app_localizations.dart';
 import 'package:aeroflix/core/services/notification_service.dart';
+import 'package:aeroflix/core/extensions/extension_manager.dart';
+import 'package:aeroflix/core/extensions/base_provider.dart';
+import 'package:aeroflix/core/addons/models/addon_meta.dart'
+    show kAddonItemSource;
 
 class ContinueWatchingSection extends ConsumerStatefulWidget {
   final String title;
@@ -40,6 +44,7 @@ class _ContinueWatchingSectionState
     if (widget.items.isEmpty) return const SizedBox.shrink();
 
     final isLarge = context.isTabletOrLarger;
+    final providers = ref.watch(extensionManagerProvider);
 
     final double width = isLarge ? 360.0 : 280.0;
     final double listHeight = isLarge ? 200.0 : 150.0;
@@ -91,7 +96,8 @@ class _ContinueWatchingSectionState
                 color: Colors.transparent,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(LayoutConstants.radiusMd),
-                  hoverColor: Colors.red.withValues(alpha: 0.15),
+                  hoverColor: Theme.of(context).colorScheme.error
+                      .withValues(alpha: 0.12),
                   onTap: () {
                     final l10n = AppLocalizations.of(context)!;
                     showDialog<void>(
@@ -137,16 +143,18 @@ class _ContinueWatchingSectionState
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.delete_outline,
                           size: 16,
-                          color: Colors.red,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                         const SizedBox(width: 8),
                         Text(
                           AppLocalizations.of(context)!.clearAll,
-                          style: const TextStyle(
-                            color: Colors.red,
+                          style: TextStyle(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
                           ),
@@ -194,6 +202,7 @@ class _ContinueWatchingSectionState
                         historyItem: historyItem,
                         width: width,
                         isLarge: isLarge,
+                        sourceLabel: _sourceLabel(historyItem, providers),
                       ),
                     );
                   },
@@ -204,5 +213,23 @@ class _ContinueWatchingSectionState
         ),
       ],
     );
+  }
+
+  /// The name of the extension a history entry plays from: Stremio for an
+  /// add-on title, otherwise the installed provider it was saved under.
+  /// Null when that provider is gone, so no chip names a source that is not
+  /// there any more.
+  static String? _sourceLabel(
+    HistoryItem history,
+    List<SkyStreamProvider> providers,
+  ) {
+    final item = history.item;
+    if (item.source == kAddonItemSource) return 'Stremio';
+    final id = item.provider;
+    if (id == null || id.isEmpty) return null;
+    for (final p in providers) {
+      if (p.packageName == id || p.name == id) return p.name;
+    }
+    return null;
   }
 }

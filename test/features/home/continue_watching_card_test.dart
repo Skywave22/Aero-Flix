@@ -42,6 +42,7 @@ Future<void> _pumpCard(
   required Size card,
   required Size screen,
   HistoryItem? history,
+  String? sourceLabel,
 }) async {
   tester.view.devicePixelRatio = 2;
   tester.view.physicalSize = screen * 2;
@@ -64,6 +65,7 @@ Future<void> _pumpCard(
                 historyItem: history ?? _episodeHistory(),
                 width: card.width,
                 isLarge: card == _tvCard,
+                sourceLabel: sourceLabel,
               ),
             ),
           ),
@@ -215,6 +217,15 @@ void main() {
       expect(bar.value, closeTo(0.25, 0.001));
 
       final Color track = bar.backgroundColor!;
+      // The fill is the app's accent, the colour every progress in it uses.
+      final Color fill =
+          (bar.valueColor! as AlwaysStoppedAnimation<Color>).value;
+      expect(
+        fill,
+        Theme.of(tester.element(find.byType(ContinueWatchingCard)))
+            .colorScheme
+            .primary,
+      );
       expect(
         track.a,
         greaterThan(0),
@@ -223,7 +234,7 @@ void main() {
       expect(
         track.a,
         lessThan(1.0),
-        reason: 'the track must stay clearly darker than the white fill',
+        reason: 'the track must stay clearly apart from the fill',
       );
 
       // What is actually on the canvas: a full-width track rect first, then
@@ -241,7 +252,7 @@ void main() {
         find.byType(LinearProgressIndicator),
         paints
           ..rect(rect: const Rect.fromLTRB(0, 0, 360, 4), color: track)
-          ..rect(rect: const Rect.fromLTRB(0, 0, 90, 4), color: Colors.white),
+          ..rect(rect: const Rect.fromLTRB(0, 0, 90, 4), color: fill),
       );
     });
 
@@ -309,5 +320,27 @@ void main() {
         );
       });
     }
+  });
+
+  group('Continue Watching card — where it plays from', () {
+    testWidgets('names its source in the top-left corner', (tester) async {
+      await _pumpCard(
+        tester,
+        card: _tvCard,
+        screen: _tvScreen,
+        sourceLabel: 'Netflix Mirror',
+      );
+      final Rect chip = tester.getRect(find.text('Netflix Mirror'));
+      final Rect cardRect = tester.getRect(find.byType(ContinueWatchingCard));
+      expect(chip.top - cardRect.top, lessThan(20));
+      expect(chip.left - cardRect.left, lessThan(40));
+      // And where the viewer is, under what they watch.
+      expect(find.text('15:00 / 1h'), findsOneWidget);
+    });
+
+    testWidgets('without one the corner stays bare', (tester) async {
+      await _pumpCard(tester, card: _tvCard, screen: _tvScreen);
+      expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
+    });
   });
 }

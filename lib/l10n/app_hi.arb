@@ -844,5 +844,11 @@
   "settingsAccountsSubtitle": "ट्रैकर, सबटाइटल, नेटवर्क और डाउनलोड",
   "settingsExtensionsSubtitle": "SkyStream, CloudStream, Stremio, Nuvio, Aniyomi, Vega और Seanime",
   "settingsPlayerSubtitle": "डिफ़ॉल्ट प्लेयर, जेस्चर, डिकोडिंग और क्वालिटी",
-  "settingsExtensionsIntro": "AeroFlix जिन-जिन तरह के स्रोतों से चलाता है, वे सब यहाँ हैं। हर एक को यहीं इंस्टॉल और मैनेज करें।"
+  "settingsExtensionsIntro": "AeroFlix जिन-जिन तरह के स्रोतों से चलाता है, वे सब यहाँ हैं। हर एक को यहीं इंस्टॉल और मैनेज करें।",
+  "homeForYou": "आपके लिए",
+  "liveTv": "लाइव टीवी",
+  "topTenToday": "आज के टॉप 10",
+  "upNextInSpotlight": "स्पॉटलाइट में आगे",
+  "availableOn": "यहाँ उपलब्ध",
+  "moreInfo": "अधिक जानकारी"
 }

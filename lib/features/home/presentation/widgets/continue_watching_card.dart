@@ -23,6 +23,7 @@ import 'package:aeroflix/l10n/generated/app_localizations.dart';
 import 'package:aeroflix/core/services/notification_service.dart';
 
 import '../../../../shared/focus/app_focus.dart';
+
 import 'package:aeroflix/core/utils/image_utils.dart';
 
 /// A Stremio title's page, through the add-on it came from and the type it
@@ -41,11 +42,16 @@ class ContinueWatchingCard extends ConsumerStatefulWidget {
   final double width;
   final bool isLarge;
 
+  /// The extension the title was watched on, shown as a chip in the card's
+  /// top-left corner. Null leaves the corner bare.
+  final String? sourceLabel;
+
   const ContinueWatchingCard({
     super.key,
     required this.historyItem,
     this.width = 280,
     this.isLarge = false,
+    this.sourceLabel,
   });
 
   @override
@@ -359,8 +365,10 @@ class _ContinueWatchingCardState extends ConsumerState<ContinueWatchingCard> {
                     child: bannerUrl != null
                         ? CachedNetworkImage(
                             imageUrl: bannerUrl,
-                            memCacheWidth:
-                                ImageUtils.thumbDecodeWidth(context, widget.width),
+                            memCacheWidth: ImageUtils.thumbDecodeWidth(
+                              context,
+                              widget.width,
+                            ),
                             fit: BoxFit.cover,
                             placeholder: (_, _) => const SizedBox.shrink(),
                             errorWidget: (_, _, _) => const SizedBox.shrink(),
@@ -457,7 +465,7 @@ class _ContinueWatchingCardState extends ConsumerState<ContinueWatchingCard> {
                                 ),
                               ),
                             )
-                          else
+                          else ...[
                             Text(
                               episodeLabel ?? item.title,
                               maxLines: 2,
@@ -468,42 +476,37 @@ class _ContinueWatchingCardState extends ConsumerState<ContinueWatchingCard> {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
+                            const SizedBox(height: 2),
+                            // Where the viewer is, under what they watch:
+                            // the corner badge this replaced competed with
+                            // the source chip for the top of the card.
+                            Text(
+                              '${_formatDuration(widget.historyItem.position)} / ${_formatDuration(widget.historyItem.duration)}',
+                              maxLines: 1,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
                   ),
                 ),
 
-                // Duration badge (top-right).
-                //
-                // Up here rather than in the bottom-right corner it used to
-                // share with the title: the two were competing for the same
-                // strip of scrim, and the title had to hold a 28 dp foot to
-                // stay clear of it. Its own 70% black pill is what carries it,
-                // so it needs no scrim of its own on bare artwork.
-                if (!isLivestream)
+                // The source chip (top-left): which extension the title
+                // plays from, the way the rest of the app tags a source. Its
+                // own translucent pill carries it on bare artwork.
+                if (widget.sourceLabel case final label? when label.isNotEmpty)
                   Positioned(
                     top: 8,
+                    left: 8,
                     right: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.70),
-                        borderRadius: BorderRadius.circular(
-                          LayoutConstants.radiusMd,
-                        ),
-                      ),
-                      child: Text(
-                        '${_formatDuration(widget.historyItem.position)} / ${_formatDuration(widget.historyItem.duration)}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: IgnorePointer(child: _SourceChip(label)),
                     ),
                   ),
 
@@ -522,8 +525,8 @@ class _ContinueWatchingCardState extends ConsumerState<ContinueWatchingCard> {
                         backgroundColor: Colors.white.withValues(
                           alpha: _progressTrackOpacity,
                         ),
-                        valueColor: const AlwaysStoppedAnimation<Color>(
-                          Colors.white,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          Theme.of(context).colorScheme.primary,
                         ),
                       ),
                     ),
@@ -533,6 +536,47 @@ class _ContinueWatchingCardState extends ConsumerState<ContinueWatchingCard> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The extension a Continue watching card plays from, as a small pill.
+class _SourceChip extends StatelessWidget {
+  const _SourceChip(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 160),
+      padding: const EdgeInsets.fromLTRB(6, 3, 9, 3),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.62),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.play_arrow_rounded, size: 13, color: accent),
+          const SizedBox(width: 3),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w600,
+                height: 1.2,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

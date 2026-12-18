@@ -3087,5 +3087,29 @@
   "settingsExtensionsIntro": "Every kind of source AeroFlix plays from. Install and manage each one here.",
   "@settingsExtensionsIntro": {
     "description": "Line under the Extensions page title"
+  },
+  "homeForYou": "For you",
+  "@homeForYou": {
+    "description": "Home filter chip that shows every kind of title"
+  },
+  "liveTv": "Live TV",
+  "@liveTv": {
+    "description": "Live TV, as a Home filter chip"
+  },
+  "topTenToday": "Top 10 today",
+  "@topTenToday": {
+    "description": "Home row of the ten most trending titles"
+  },
+  "upNextInSpotlight": "Up next in spotlight",
+  "@upNextInSpotlight": {
+    "description": "Heading of the desktop Home list of upcoming spotlight titles"
+  },
+  "availableOn": "Available on",
+  "@availableOn": {
+    "description": "Label before the extensions a spotlight title plays from"
+  },
+  "moreInfo": "More info",
+  "@moreInfo": {
+    "description": "Button that opens a title's details page"
   }
 }

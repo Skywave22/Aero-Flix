@@ -3184,4 +3184,22 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get settingsExtensionsIntro =>
       'AeroFlix जिन-जिन तरह के स्रोतों से चलाता है, वे सब यहाँ हैं। हर एक को यहीं इंस्टॉल और मैनेज करें।';
+
+  @override
+  String get homeForYou => 'आपके लिए';
+
+  @override
+  String get liveTv => 'लाइव टीवी';
+
+  @override
+  String get topTenToday => 'आज के टॉप 10';
+
+  @override
+  String get upNextInSpotlight => 'स्पॉटलाइट में आगे';
+
+  @override
+  String get availableOn => 'यहाँ उपलब्ध';
+
+  @override
+  String get moreInfo => 'अधिक जानकारी';
 }

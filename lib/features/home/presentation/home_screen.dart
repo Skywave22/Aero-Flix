@@ -48,6 +48,10 @@ import '../../../../core/providers/device_info_provider.dart';
 import 'dart:async';
 
 import 'widgets/dashboard_header_bar.dart';
+import 'widgets/home_type_filter.dart';
+import 'widgets/top_ten_row.dart';
+import '../../../core/domain/entity/multimedia_item.dart';
+import '../../../shared/widgets/app_brand_mark.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -62,6 +66,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   final ValueNotifier<double> _appBarOpacityNotifier = ValueNotifier<double>(0);
   final ValueNotifier<bool> _showBottomFade = ValueNotifier(false);
   final FocusNode _firstActionFocusNode = FocusNode();
+
+  /// The kind Home is narrowed to by its chips; null shows everything.
+  MultimediaContentType? _typeFilter;
 
   @override
   bool get wantKeepAlive => true;
@@ -187,9 +194,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 .withValues(alpha: opacity),
           ),
         ),
-        // The source being browsed leads, as the page's title; search sits
-        // opposite it.
-        titleSpacing: LayoutConstants.spacingMd,
+        // The brand leads, then the source being browsed as the page's
+        // title; search sits opposite them.
+        leadingWidth: LayoutConstants.spacingMd + 34,
+        leading: const Padding(
+          padding: EdgeInsets.only(left: LayoutConstants.spacingMd),
+          child: Center(child: AppBrandMark(size: 30)),
+        ),
+        titleSpacing: 10,
         title: Consumer(
           builder: (context, ref, _) {
             final activeProvider = ref.watch(activeProviderProvider);
@@ -313,98 +325,212 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           onRefresh: () async => ref.read(homeDataProvider.notifier).fetch(),
           child: CustomScrollView(
             controller: _scrollController,
-            slivers: [
-              if (data.containsKey('Trending'))
-                SliverToBoxAdapter(
-                  child: ExploreCarousel(
-                    movies: data['Trending']!.take(7).toList(),
-                    scrollController: _scrollController,
-                    onNavigateUp: () => _firstActionFocusNode.requestFocus(),
-                    showListButton: true,
-                    onTap: (item) {
-                      DetailsRoute($extra: DetailsRouteExtra(item: item))
-                          .push<void>(context);
-                    },
-                  ),
-                )
-              else if (data.isNotEmpty)
-                SliverToBoxAdapter(
-                  child: ExploreCarousel(
-                    movies: data.values.first.take(7).toList(),
-                    scrollController: _scrollController,
-                    onNavigateUp: () => _firstActionFocusNode.requestFocus(),
-                    showListButton: true,
-                    onTap: (item) {
-                      DetailsRoute($extra: DetailsRouteExtra(item: item))
-                          .push<void>(context);
-                    },
-                  ),
-                )
-              else
-                // No carousel - add top padding so content below doesn't
-                // sit under the header floating over the page.
-                SliverPadding(
-                  padding: EdgeInsets.only(
-                    top: isWidescreen
-                        ? DashboardHeaderBar.extent
-                        : MediaQuery.of(context).padding.top + kToolbarHeight,
-                  ),
-                ),
-
-              if (watchHistoryEnabled)
-                const SliverToBoxAdapter(child: _ContinueWatchingRow()),
-
-              if (syncedProgressAsync.asData?.value.isNotEmpty == true)
-                SliverToBoxAdapter(
-                  child: SyncedProgressSection(
-                    title: 'Synced from Trakt',
-                    items: syncedProgressAsync.asData!.value,
-                    onItemTap: (item) {
-                      // Pre-fill search query and navigate to Search tab
-                      ref.read(searchQueryProvider.notifier).set(item.title);
-                      const SearchRoute().go(context);
-                    },
-                  ),
-                ),
-
-              SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final filteredEntries = data.entries
-                        .where((e) => e.key != 'Trending')
-                        .toList();
-                    if (index >= filteredEntries.length) return null;
-                    final entry = filteredEntries[index];
-                    return MediaHorizontalList(
-                      title: entry.key,
-                      mediaList: entry.value,
-                      category: ViewAllCategory.providerContent,
-                      showViewAll: true,
-                      loadPage: (page) =>
-                          provider.getHomeSection(entry.key, page),
-                      onTap: (item) {
-                        DetailsRoute($extra: DetailsRouteExtra(item: item))
-                            .push<void>(context);
-                      },
-                      heroTagPrefix: 'home',
-                    );
-                  },
-                  childCount: data.entries
-                      .where((e) => e.key != 'Trending')
-                      .length,
-                ),
-              ),
-
-              SliverPadding(
-                padding: EdgeInsets.only(
-                  bottom: LayoutConstants.shellBottomContentPadding(context),
-                ),
-              ),
-            ],
+            slivers: _buildSuccessSlivers(
+              context,
+              data,
+              provider,
+              watchHistoryEnabled,
+              syncedProgressAsync,
+              isWidescreen: isWidescreen,
+            ),
           ),
         ),
       ),
     };
+  }
+
+  /// How far the wide layout's tonal sheet laps over the spotlight's foot.
+  static const double _sheetOverlap = 44;
+
+  /// Home's content once it has loaded: the spotlight, then the type chips,
+  /// Continue watching, Trakt progress and the Top 10, then the source's
+  /// rows. On the wide layout everything under the spotlight sits on one
+  /// tonal sheet that rises over the spotlight's foot.
+  List<Widget> _buildSuccessSlivers(
+    BuildContext context,
+    Map<String, List<MultimediaItem>> data,
+    SkyStreamProvider provider,
+    bool watchHistoryEnabled,
+    AsyncValue<List<SyncProgressItem>> syncedProgressAsync, {
+    required bool isWidescreen,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    final size = MediaQuery.sizeOf(context);
+    final spotlightItems =
+        data['Trending'] ??
+        (data.isNotEmpty ? data.values.first : const <MultimediaItem>[]);
+
+    final types = homeFilterTypesIn(data.values);
+    final filter = types.contains(_typeFilter) ? _typeFilter : null;
+    bool keep(MultimediaItem item) =>
+        filter == null || item.contentType == filter;
+
+    void open(MultimediaItem item) =>
+        DetailsRoute($extra: DetailsRouteExtra(item: item)).push<void>(context);
+    void play(MultimediaItem item) =>
+        DetailsRoute($extra: DetailsRouteExtra(item: item, autoPlay: true))
+            .push<void>(context);
+
+    // The spotlight is full-bleed only past the carousel's own breakpoint;
+    // a tablet gets the phone's inset card, and nothing laps over a card.
+    final wideHero =
+        isWidescreen &&
+        size.width > LayoutConstants.exploreCarouselDesktopBreakpoint;
+    final overlap = wideHero ? _sheetOverlap : 0.0;
+    final topBar = isWidescreen
+        ? DashboardHeaderBar.extent
+        : MediaQuery.paddingOf(context).top + kToolbarHeight;
+
+    final Widget? spotlight = spotlightItems.isEmpty
+        ? null
+        : ExploreCarousel(
+            movies: spotlightItems.take(7).toList(),
+            scrollController: _scrollController,
+            onNavigateUp: () => _firstActionFocusNode.requestFocus(),
+            showListButton: true,
+            spotlight: true,
+            topInset: topBar,
+            bottomOverlap: overlap,
+            sourceName: provider.name,
+            onTap: open,
+            onPlay: play,
+          );
+
+    final topTen = spotlightItems.where(keep).take(10).toList();
+    final head = <Widget>[
+      if (types.length >= 2)
+        Padding(
+          padding: EdgeInsets.only(top: isWidescreen ? 22 : 10),
+          child: HomeTypeFilter(
+            types: types,
+            selected: filter,
+            onSelected: (type) => setState(() => _typeFilter = type),
+          ),
+        ),
+      if (watchHistoryEnabled) const _ContinueWatchingRow(),
+      if (syncedProgressAsync.asData?.value.isNotEmpty == true)
+        SyncedProgressSection(
+          title: 'Synced from Trakt',
+          items: syncedProgressAsync.asData!.value,
+          onItemTap: (item) {
+            // Pre-fill search query and navigate to Search tab
+            ref.read(searchQueryProvider.notifier).set(item.title);
+            const SearchRoute().go(context);
+          },
+        ),
+      if (topTen.length >= TopTenRow.minimumItems)
+        TopTenRow(title: l10n.topTenToday, items: topTen, onTap: open),
+    ];
+
+    final rows = <(String, List<MultimediaItem>)>[
+      for (final entry in data.entries)
+        if (entry.key != 'Trending')
+          (
+            entry.key,
+            filter == null ? entry.value : entry.value.where(keep).toList(),
+          ),
+    ].where((row) => row.$2.isNotEmpty).toList();
+
+    final rowList = SliverList(
+      delegate: SliverChildBuilderDelegate((context, index) {
+        final (title, items) = rows[index];
+        return MediaHorizontalList(
+          // A filtered row is a different list, not more of the same one.
+          key: ValueKey('home_row_${title}_${filter?.name}'),
+          title: title,
+          mediaList: items,
+          category: ViewAllCategory.providerContent,
+          showViewAll: true,
+          // Further pages come unfiltered, so a narrowed row stays as it is.
+          loadPage: filter == null
+              ? (page) => provider.getHomeSection(title, page)
+              : null,
+          onTap: open,
+          heroTagPrefix: 'home',
+        );
+      }, childCount: rows.length),
+    );
+    final bottomPadding = SliverPadding(
+      padding: EdgeInsets.only(
+        bottom: LayoutConstants.shellBottomContentPadding(context),
+      ),
+    );
+
+    if (!isWidescreen) {
+      return [
+        if (spotlight != null)
+          SliverToBoxAdapter(child: spotlight)
+        else
+          SliverPadding(padding: EdgeInsets.only(top: topBar)),
+        SliverList(delegate: SliverChildListDelegate(head)),
+        rowList,
+        bottomPadding,
+      ];
+    }
+
+    final sheetColor = Theme.of(context).colorScheme.surfaceContainerLow;
+    const sheetMargin = 12.0;
+    const sheetRadius = Radius.circular(28);
+    final sheetHead = Container(
+      margin: EdgeInsets.only(
+        left: sheetMargin,
+        right: sheetMargin,
+        top: wideHero ? 0 : LayoutConstants.spacingMd,
+      ),
+      padding: const EdgeInsets.only(bottom: LayoutConstants.spacingSm),
+      decoration: BoxDecoration(
+        borderRadius: const BorderRadius.vertical(top: sheetRadius),
+        // Translucent where it laps over the artwork, solid by the time
+        // the rows begin, so it meets the sheet under it without a seam.
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [sheetColor.withValues(alpha: 0.86), sheetColor],
+          stops: const [0.0, 0.18],
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: head,
+      ),
+    );
+
+    final Widget top;
+    if (spotlight == null) {
+      top = Padding(
+        padding: EdgeInsets.only(top: topBar),
+        child: sheetHead,
+      );
+    } else if (wideHero) {
+      final heroHeight = ExploreCarousel.spotlightWideHeight(size);
+      // Painted after the spotlight, so the sheet lies over its foot.
+      top = Stack(
+        fit: StackFit.passthrough,
+        children: [
+          spotlight,
+          Padding(
+            padding: EdgeInsets.only(top: heroHeight - overlap),
+            child: sheetHead,
+          ),
+        ],
+      );
+    } else {
+      top = Column(children: [spotlight, sheetHead]);
+    }
+
+    return [
+      SliverToBoxAdapter(child: top),
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: sheetMargin),
+        sliver: DecoratedSliver(
+          decoration: BoxDecoration(
+            color: sheetColor,
+            borderRadius: const BorderRadius.vertical(bottom: sheetRadius),
+          ),
+          sliver: SliverMainAxisGroup(slivers: [rowList, bottomPadding]),
+        ),
+      ),
+    ];
   }
 
   Widget _withGradientEdgeHint(Widget scrollView) {
