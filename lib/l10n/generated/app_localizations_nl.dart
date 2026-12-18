@@ -3136,4 +3136,29 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trailer => 'Trailer';
+
+  @override
+  String get newCollection => 'New collection';
+
+  @override
+  String get collectionName => 'Collection name';
+
+  @override
+  String get addToCollection => 'Add to collection';
+
+  @override
+  String get renameCollection => 'Rename collection';
+
+  @override
+  String get deleteCollection => 'Delete collection';
+
+  @override
+  String get collectionEmptyHint =>
+      'Long-press a title in My list to add it here.';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get removeFromMyList => 'Remove from My list';
 }

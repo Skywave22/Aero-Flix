@@ -829,5 +829,13 @@
   "addonSettings": "ऐडऑन सेटिंग्स",
   "myList": "मेरी सूची",
   "inMyList": "मेरी सूची में",
-  "trailer": "ट्रेलर"
+  "trailer": "ट्रेलर",
+  "newCollection": "नया कलेक्शन",
+  "collectionName": "कलेक्शन का नाम",
+  "addToCollection": "कलेक्शन में जोड़ें",
+  "renameCollection": "कलेक्शन का नाम बदलें",
+  "deleteCollection": "कलेक्शन हटाएँ",
+  "collectionEmptyHint": "किसी टाइटल को यहाँ जोड़ने के लिए My list में उसे देर तक दबाएँ।",
+  "create": "बनाएँ",
+  "removeFromMyList": "My list से हटाएँ"
 }

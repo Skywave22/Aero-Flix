@@ -3154,4 +3154,29 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get trailer => 'ಟ್ರೇಲರ್';
+
+  @override
+  String get newCollection => 'ಹೊಸ ಸಂಗ್ರಹ';
+
+  @override
+  String get collectionName => 'ಸಂಗ್ರಹದ ಹೆಸರು';
+
+  @override
+  String get addToCollection => 'ಸಂಗ್ರಹಕ್ಕೆ ಸೇರಿಸಿ';
+
+  @override
+  String get renameCollection => 'ಸಂಗ್ರಹದ ಹೆಸರು ಬದಲಿಸಿ';
+
+  @override
+  String get deleteCollection => 'ಸಂಗ್ರಹ ಅಳಿಸಿ';
+
+  @override
+  String get collectionEmptyHint =>
+      'ಇಲ್ಲಿ ಸೇರಿಸಲು My list ನಲ್ಲಿ ಶೀರ್ಷಿಕೆಯನ್ನು ದೀರ್ಘವಾಗಿ ಒತ್ತಿರಿ.';
+
+  @override
+  String get create => 'ರಚಿಸಿ';
+
+  @override
+  String get removeFromMyList => 'My list ನಿಂದ ತೆಗೆದುಹಾಕಿ';
 }

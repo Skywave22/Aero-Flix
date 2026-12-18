@@ -5267,6 +5267,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Trailer'**
   String get trailer;
+
+  /// Chip and dialog title for making a new My list collection
+  ///
+  /// In en, this message translates to:
+  /// **'New collection'**
+  String get newCollection;
+
+  /// Hint in the text field when naming a collection
+  ///
+  /// In en, this message translates to:
+  /// **'Collection name'**
+  String get collectionName;
+
+  /// Sheet heading for putting a title into collections
+  ///
+  /// In en, this message translates to:
+  /// **'Add to collection'**
+  String get addToCollection;
+
+  /// Action that renames a collection
+  ///
+  /// In en, this message translates to:
+  /// **'Rename collection'**
+  String get renameCollection;
+
+  /// Action that deletes a collection; titles stay in My list
+  ///
+  /// In en, this message translates to:
+  /// **'Delete collection'**
+  String get deleteCollection;
+
+  /// Shown in an empty collection
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press a title in My list to add it here.'**
+  String get collectionEmptyHint;
+
+  /// Confirms making something new
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// Removes a title from My list
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from My list'**
+  String get removeFromMyList;
 }
 
 class _AppLocalizationsDelegate

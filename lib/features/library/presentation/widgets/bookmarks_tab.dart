@@ -10,6 +10,7 @@ import '../../../../core/utils/layout_constants.dart';
 import '../../../../core/utils/responsive_breakpoints.dart';
 import '../../../../shared/widgets/aero_controls.dart';
 import '../../../../shared/widgets/multimedia_card.dart';
+import '../library_collections_provider.dart';
 import '../library_provider.dart';
 
 import '../library_state.dart';
@@ -120,8 +121,9 @@ class _BookmarksTabState extends ConsumerState<BookmarksTab>
     debugLabel: 'bookmarks grid focus return',
   );
 
-  /// The collection chip that is on; null is All.
-  MultimediaContentType? _collection;
+  /// The chip that is on: null is All, a [MultimediaContentType] is a kind,
+  /// and a [String] is the id of one of the viewer's collections.
+  Object? _selection;
 
   @override
   void dispose() {
@@ -181,66 +183,126 @@ class _BookmarksTabState extends ConsumerState<BookmarksTab>
     };
   }
 
-  /// The chips for the kinds of title this library holds, and the grid
-  /// narrowed to the one that is on. A library of one
-  /// kind gets no chips: a row whose only choice is already made is noise.
+  /// The chips - All, the kinds of title the library holds, the viewer's own
+  /// collections and "New collection" - over the grid narrowed to the one
+  /// that is on. Kind chips only appear when there is more than one kind: a
+  /// choice that is already made is noise. The row itself always shows,
+  /// because making a collection is always possible.
   Widget _buildCollection(
     BuildContext context,
     List<MultimediaItem> all,
     double totalHeight,
   ) {
     final l10n = AppLocalizations.of(context)!;
+    final collections = ref.watch(libraryCollectionsProvider);
     final present = {for (final item in all) item.contentType};
-    final kinds = <(MultimediaContentType, String)>[
-      (MultimediaContentType.movie, l10n.movies),
-      (MultimediaContentType.series, l10n.series),
-      (MultimediaContentType.anime, l10n.anime),
-      (MultimediaContentType.livestream, l10n.liveStreams),
+    final kinds = <(MultimediaContentType, String, IconData)>[
+      (MultimediaContentType.movie, l10n.movies, Icons.movie_outlined),
+      (MultimediaContentType.series, l10n.series, Icons.live_tv_outlined),
+      (MultimediaContentType.anime, l10n.anime, Icons.animation_rounded),
+      (
+        MultimediaContentType.livestream,
+        l10n.liveStreams,
+        Icons.sensors_rounded,
+      ),
     ].where((k) => present.contains(k.$1)).toList();
-    final showChips = kinds.length > 1 ||
-        (kinds.length == 1 && present.length > 1);
-    // A chip whose last title was removed while it was on falls back to All
-    // rather than leaving an empty grid behind a choice that is gone.
-    final collection = showChips && present.contains(_collection)
-        ? _collection
-        : null;
-    final items = collection == null
-        ? all
-        : all.where((i) => i.contentType == collection).toList();
+    final showKinds =
+        kinds.length > 1 || (kinds.length == 1 && present.length > 1);
 
-    final grid = GridView.builder(
-      padding: EdgeInsets.fromLTRB(
-        LayoutConstants.spacingMd,
-        showChips ? LayoutConstants.spacingSm : LayoutConstants.spacingMd,
-        LayoutConstants.spacingMd,
-        0,
-      ).copyWith(
-        bottom: LayoutConstants.shellBottomContentPadding(context),
-      ),
-      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: totalHeight,
-        childAspectRatio: 2 / 3.4,
-        crossAxisSpacing: LayoutConstants.spacingMd,
-        mainAxisSpacing: LayoutConstants.spacingMd,
-      ),
-      itemCount: items.length,
-      itemBuilder: (context, index) {
-        final item = items[index];
-        return MultimediaCard(
-          key: ValueKey(item.url),
-          // Keyed by URL, not by index: the index is what moves when a
-          // bookmark is added or removed while the viewer is away.
-          focusNode: _focusReturn.nodeFor(item.url),
-          imageUrl:
-              AppImageFallbacks.poster(item.posterUrl, label: item.title) ??
-              '',
-          title: item.title,
-          heroTag: 'lib_bookmark_${item.url}_$index',
-          onTap: () => _openDetails(item),
-        );
-      },
-    );
-    if (!showChips) return grid;
+    // A chip whose kind or collection went away while it was on falls back
+    // to All rather than leaving a choice behind that is gone.
+    var selection = _selection;
+    final MultimediaContentType? kind =
+        selection is MultimediaContentType &&
+            showKinds &&
+            present.contains(selection)
+        ? selection
+        : null;
+    final LibraryCollection? collection = selection is String
+        ? collections.where((c) => c.id == selection).firstOrNull
+        : null;
+    if (kind == null && collection == null) selection = null;
+
+    final items = kind != null
+        ? all.where((i) => i.contentType == kind).toList()
+        : collection != null
+        ? all.where((i) => collection.contains(i.url)).toList()
+        : all;
+
+    final isDesktop = context.isDesktop;
+    final double side = context.isTabletOrLarger
+        ? LayoutConstants.dashboardContentPadding
+        : LayoutConstants.spacingMd;
+
+    final Widget body = items.isEmpty
+        ? Center(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: side),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.collections_bookmark_outlined,
+                    size: 56,
+                    color: Theme.of(context).dividerColor,
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    l10n.collectionEmptyHint,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                ],
+              ),
+            ),
+          )
+        : LayoutBuilder(
+            builder: (context, constraints) => GridView.builder(
+              padding: EdgeInsets.fromLTRB(
+                side,
+                LayoutConstants.spacingSm,
+                side,
+                LayoutConstants.shellBottomContentPadding(context),
+              ),
+              // Big 2:3 posters with the title under them: four across on a
+              // desktop window (more only on a very wide one), three on a phone.
+              gridDelegate: isDesktop
+                  ? SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: ((constraints.maxWidth - 2 * side) / 330)
+                          .floor()
+                          .clamp(4, 6),
+                      childAspectRatio: 2 / 3.3,
+                      crossAxisSpacing: 40,
+                      mainAxisSpacing: 28,
+                    )
+                  : SliverGridDelegateWithMaxCrossAxisExtent(
+                      maxCrossAxisExtent: totalHeight,
+                      childAspectRatio: 2 / 3.4,
+                      crossAxisSpacing: LayoutConstants.spacingMd,
+                      mainAxisSpacing: LayoutConstants.spacingMd,
+                    ),
+              itemCount: items.length,
+              itemBuilder: (context, index) {
+                final item = items[index];
+                return MultimediaCard(
+                  key: ValueKey(item.url),
+                  // Keyed by URL, not by index: the index is what moves when a
+                  // bookmark is added or removed while the viewer is away.
+                  focusNode: _focusReturn.nodeFor(item.url),
+                  imageUrl:
+                      AppImageFallbacks.poster(
+                        item.posterUrl,
+                        label: item.title,
+                      ) ??
+                      '',
+                  title: item.title,
+                  heroTag: 'lib_bookmark_${item.url}_$index',
+                  onTap: () => _openDetails(item),
+                  onLongPress: () => _showTitleSheet(item),
+                );
+              },
+            ),
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -248,35 +310,224 @@ class _BookmarksTabState extends ConsumerState<BookmarksTab>
         SizedBox(
           // Room below the chips for the focus ring, which paints outside
           // the chip and would be clipped by the list's viewport.
-          height: 36 + LayoutConstants.spacingMd + 4,
+          height: 38 + LayoutConstants.spacingSm + 6,
           child: ListView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(
-              LayoutConstants.spacingMd,
-              LayoutConstants.spacingMd,
-              LayoutConstants.spacingMd,
-              4,
+            padding: EdgeInsets.fromLTRB(
+              side,
+              LayoutConstants.spacingSm,
+              side,
+              6,
             ),
             children: [
               AeroChip(
                 label: l10n.all,
-                selected: collection == null,
-                onTap: () => setState(() => _collection = null),
+                height: 38,
+                selected: selection == null,
+                onTap: () => setState(() => _selection = null),
               ),
-              for (final (kind, label) in kinds) ...[
+              if (showKinds)
+                for (final (k, label, icon) in kinds) ...[
+                  const SizedBox(width: LayoutConstants.spacingXs),
+                  AeroChip(
+                    label: label,
+                    icon: icon,
+                    height: 38,
+                    selected: kind == k,
+                    onTap: () => setState(() => _selection = k),
+                  ),
+                ],
+              for (final c in collections) ...[
                 const SizedBox(width: LayoutConstants.spacingXs),
                 AeroChip(
-                  label: label,
-                  selected: collection == kind,
-                  onTap: () => setState(() => _collection = kind),
+                  label: c.name,
+                  height: 38,
+                  selected: collection?.id == c.id,
+                  onTap: () => setState(() => _selection = c.id),
+                  onLongPress: () => _showCollectionSheet(c),
                 ),
               ],
+              const SizedBox(width: LayoutConstants.spacingXs),
+              AeroChip(
+                label: l10n.newCollection,
+                icon: Icons.add_rounded,
+                height: 38,
+                selected: false,
+                onTap: _newCollection,
+              ),
             ],
           ),
         ),
-        Expanded(child: grid),
+        Expanded(child: body),
       ],
     );
+  }
+
+  /// Asks for a name and makes the collection, then turns its chip on.
+  Future<void> _newCollection({String? firstUrl}) async {
+    final l10n = AppLocalizations.of(context)!;
+    final name = await _askName(
+      title: l10n.newCollection,
+      confirm: l10n.create,
+    );
+    if (name == null || !mounted) return;
+    final id = await ref
+        .read(libraryCollectionsProvider.notifier)
+        .create(name, firstUrl: firstUrl);
+    if (id != null && mounted && firstUrl == null) {
+      setState(() => _selection = id);
+    }
+  }
+
+  Future<String?> _askName({
+    required String title,
+    required String confirm,
+    String initial = '',
+  }) {
+    return showDialog<String>(
+      context: context,
+      builder: (_) => _CollectionNameDialog(
+        title: title,
+        confirm: confirm,
+        initial: initial,
+      ),
+    );
+  }
+
+  /// What a held press on a title offers: which collections it is in, a new
+  /// one to start with it, and taking it off My list.
+  Future<void> _showTitleSheet(MultimediaItem item) async {
+    final l10n = AppLocalizations.of(context)!;
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => Consumer(
+        builder: (context, ref, _) {
+          final collections = ref.watch(libraryCollectionsProvider);
+          final theme = Theme.of(context);
+          return SafeArea(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+              ),
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.only(bottom: 12),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 4),
+                    child: Text(
+                      item.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                    child: Text(
+                      l10n.addToCollection,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  for (final c in collections)
+                    CheckboxListTile(
+                      value: c.contains(item.url),
+                      title: Text(c.name),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                      ),
+                      onChanged: (_) => ref
+                          .read(libraryCollectionsProvider.notifier)
+                          .toggle(c.id, item.url),
+                    ),
+                  ListTile(
+                    leading: const Icon(Icons.add_rounded),
+                    title: Text(l10n.newCollection),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                    onTap: () => Navigator.of(sheetContext).pop('new'),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.bookmark_remove_outlined),
+                    title: Text(l10n.removeFromMyList),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                    onTap: () => Navigator.of(sheetContext).pop('remove'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    if (!mounted) return;
+    switch (action) {
+      case 'new':
+        await _newCollection(firstUrl: item.url);
+      case 'remove':
+        await ref.read(libraryProvider.notifier).removeItem(item.url);
+    }
+  }
+
+  /// What a held press on a collection chip offers.
+  Future<void> _showCollectionSheet(LibraryCollection collection) async {
+    final l10n = AppLocalizations.of(context)!;
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Text(
+                collection.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(sheetContext).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.edit_outlined),
+              title: Text(l10n.renameCollection),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+              onTap: () => Navigator.of(sheetContext).pop('rename'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline_rounded),
+              title: Text(l10n.deleteCollection),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+              onTap: () => Navigator.of(sheetContext).pop('delete'),
+            ),
+            const SizedBox(height: 12),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    final notifier = ref.read(libraryCollectionsProvider.notifier);
+    switch (action) {
+      case 'rename':
+        final name = await _askName(
+          title: l10n.renameCollection,
+          confirm: l10n.save,
+          initial: collection.name,
+        );
+        if (name != null) await notifier.rename(collection.id, name);
+      case 'delete':
+        await notifier.delete(collection.id);
+        if (mounted && _selection == collection.id) {
+          setState(() => _selection = null);
+        }
+    }
   }
 
   Widget _buildEmpty(BuildContext context) {
@@ -296,6 +547,64 @@ class _BookmarksTabState extends ConsumerState<BookmarksTab>
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Names a collection. Owns its text controller, so the controller lives
+/// exactly as long as the dialog does.
+class _CollectionNameDialog extends StatefulWidget {
+  const _CollectionNameDialog({
+    required this.title,
+    required this.confirm,
+    required this.initial,
+  });
+
+  final String title;
+  final String confirm;
+  final String initial;
+
+  @override
+  State<_CollectionNameDialog> createState() => _CollectionNameDialogState();
+}
+
+class _CollectionNameDialogState extends State<_CollectionNameDialog> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initial,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final name = _controller.text.trim();
+    if (name.isEmpty) return;
+    Navigator.of(context).pop(name);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        maxLength: 40,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(hintText: l10n.collectionName),
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(onPressed: _submit, child: Text(widget.confirm)),
+      ],
     );
   }
 }

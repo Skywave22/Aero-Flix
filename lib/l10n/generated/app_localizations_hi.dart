@@ -3135,4 +3135,29 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get trailer => 'ट्रेलर';
+
+  @override
+  String get newCollection => 'नया कलेक्शन';
+
+  @override
+  String get collectionName => 'कलेक्शन का नाम';
+
+  @override
+  String get addToCollection => 'कलेक्शन में जोड़ें';
+
+  @override
+  String get renameCollection => 'कलेक्शन का नाम बदलें';
+
+  @override
+  String get deleteCollection => 'कलेक्शन हटाएँ';
+
+  @override
+  String get collectionEmptyHint =>
+      'किसी टाइटल को यहाँ जोड़ने के लिए My list में उसे देर तक दबाएँ।';
+
+  @override
+  String get create => 'बनाएँ';
+
+  @override
+  String get removeFromMyList => 'My list से हटाएँ';
 }

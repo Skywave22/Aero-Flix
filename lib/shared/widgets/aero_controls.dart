@@ -327,6 +327,7 @@ class AeroChip extends StatelessWidget {
     this.icon,
     this.height = 36,
     this.focusNode,
+    this.onLongPress,
   });
 
   final String label;
@@ -335,6 +336,9 @@ class AeroChip extends StatelessWidget {
   final IconData? icon;
   final double height;
   final FocusNode? focusNode;
+
+  /// A held press, for a chip that has more to offer than selecting it.
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -347,6 +351,7 @@ class AeroChip extends StatelessWidget {
       button: true,
       child: CardsWrapper(
         onTap: onTap,
+        onLongPress: onLongPress,
         focusNode: focusNode,
         scaleFactor: 1.01,
         borderRadius: BorderRadius.circular(height / 2),

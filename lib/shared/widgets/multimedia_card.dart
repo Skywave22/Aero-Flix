@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+
 import '../../core/utils/image_utils.dart';
 import '../../core/utils/responsive_breakpoints.dart';
 import '../../features/settings/presentation/general_settings_provider.dart';
@@ -17,6 +18,9 @@ class MultimediaCard extends ConsumerWidget {
   final bool isPortrait;
   final FocusNode? focusNode;
 
+  /// A press held on the card - or, on a remote, the select key held down.
+  final VoidCallback? onLongPress;
+
   /// The corner of every poster and backdrop card.
   static const double _radius = 16;
 
@@ -28,6 +32,7 @@ class MultimediaCard extends ConsumerWidget {
     required this.heroTag,
     this.isPortrait = true,
     this.focusNode,
+    this.onLongPress,
   });
 
   @override
@@ -110,6 +115,7 @@ class MultimediaCard extends ConsumerWidget {
     return RepaintBoundary(
       child: CardsWrapper(
         onTap: onTap,
+        onLongPress: onLongPress,
         focusNode: focusNode,
         scaleFactor: 1.05,
         borderRadius: BorderRadius.circular(_radius),

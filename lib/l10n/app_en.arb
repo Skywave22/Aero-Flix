@@ -3027,5 +3027,37 @@
   "trailer": "Trailer",
   "@trailer": {
     "description": "Details page button that opens the title's trailer."
+  },
+  "newCollection": "New collection",
+  "@newCollection": {
+    "description": "Chip and dialog title for making a new My list collection"
+  },
+  "collectionName": "Collection name",
+  "@collectionName": {
+    "description": "Hint in the text field when naming a collection"
+  },
+  "addToCollection": "Add to collection",
+  "@addToCollection": {
+    "description": "Sheet heading for putting a title into collections"
+  },
+  "renameCollection": "Rename collection",
+  "@renameCollection": {
+    "description": "Action that renames a collection"
+  },
+  "deleteCollection": "Delete collection",
+  "@deleteCollection": {
+    "description": "Action that deletes a collection; titles stay in My list"
+  },
+  "collectionEmptyHint": "Long-press a title in My list to add it here.",
+  "@collectionEmptyHint": {
+    "description": "Shown in an empty collection"
+  },
+  "create": "Create",
+  "@create": {
+    "description": "Confirms making something new"
+  },
+  "removeFromMyList": "Remove from My list",
+  "@removeFromMyList": {
+    "description": "Removes a title from My list"
   }
 }

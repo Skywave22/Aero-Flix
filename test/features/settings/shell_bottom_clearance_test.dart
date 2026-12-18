@@ -183,8 +183,11 @@ void main() {
   testWidgets('the bookmarks grid clears the shell bottom bar',
       (tester) async {
     await pump(tester, const BookmarksTab());
+    // The grid, not the first list: the collection chips above it are a
+    // horizontal ListView that never reaches the bar.
+    final grid = tester.widget<GridView>(find.byType(GridView));
     expect(
-      bottomPadding(tester),
+      grid.padding!.resolve(TextDirection.ltr).bottom,
       kShellBar,
       reason: 'the bookmarks grid scrolls behind the shell bottom bar',
     );

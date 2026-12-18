@@ -829,5 +829,13 @@
   "addonSettings": "ಆಡ್‌ಆನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
   "myList": "ನನ್ನ ಪಟ್ಟಿ",
   "inMyList": "ನನ್ನ ಪಟ್ಟಿಯಲ್ಲಿ",
-  "trailer": "ಟ್ರೇಲರ್"
+  "trailer": "ಟ್ರೇಲರ್",
+  "newCollection": "ಹೊಸ ಸಂಗ್ರಹ",
+  "collectionName": "ಸಂಗ್ರಹದ ಹೆಸರು",
+  "addToCollection": "ಸಂಗ್ರಹಕ್ಕೆ ಸೇರಿಸಿ",
+  "renameCollection": "ಸಂಗ್ರಹದ ಹೆಸರು ಬದಲಿಸಿ",
+  "deleteCollection": "ಸಂಗ್ರಹ ಅಳಿಸಿ",
+  "collectionEmptyHint": "ಇಲ್ಲಿ ಸೇರಿಸಲು My list ನಲ್ಲಿ ಶೀರ್ಷಿಕೆಯನ್ನು ದೀರ್ಘವಾಗಿ ಒತ್ತಿರಿ.",
+  "create": "ರಚಿಸಿ",
+  "removeFromMyList": "My list ನಿಂದ ತೆಗೆದುಹಾಕಿ"
 }

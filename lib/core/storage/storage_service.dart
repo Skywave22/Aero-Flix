@@ -188,6 +188,25 @@ class StorageService {
     return items;
   }
 
+  // --- Library collections ---
+
+  /// The viewer's own groupings of My list titles, as plain maps: `id`,
+  /// `name` and `urls`. In the settings box rather than the library box,
+  /// whose every entry is read back as a title.
+  static const String _kLibraryCollections = 'library_collections';
+
+  List<Map<String, dynamic>> getLibraryCollections() {
+    final raw = _settingsBox.get(_kLibraryCollections);
+    if (raw is! List) return const [];
+    return [
+      for (final entry in raw)
+        if (entry is Map) Map<String, dynamic>.from(entry),
+    ];
+  }
+
+  Future<void> setLibraryCollections(List<Map<String, dynamic>> collections) =>
+      _settingsBox.put(_kLibraryCollections, collections);
+
   // --- Settings ---
 
   Future<void> saveThemeMode(String mode) async {
