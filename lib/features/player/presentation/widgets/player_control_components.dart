@@ -16,6 +16,10 @@ class PlayerTopBar extends StatelessWidget {
   final bool isTv;
   final FocusNode? backFocusNode;
 
+  /// Round glass shortcuts at the trailing end - Subtitles, Audio, Quality -
+  /// each straight into its tab of the Options panel.
+  final List<Widget> actions;
+
   const PlayerTopBar({
     super.key,
     required this.title,
@@ -23,6 +27,7 @@ class PlayerTopBar extends StatelessWidget {
     this.onBack,
     this.isTv = false,
     this.backFocusNode,
+    this.actions = const [],
   });
 
   /// The bar's padding inside the top safe area, which is also what places its
@@ -88,6 +93,14 @@ class PlayerTopBar extends StatelessWidget {
                   ],
                 ),
               ),
+              if (actions.isNotEmpty) ...[
+                const SizedBox(width: 12),
+                // Each shortcut sits apart in its own disc, like Back.
+                for (final (i, action) in actions.indexed) ...[
+                  if (i > 0) const SizedBox(width: 4),
+                  action,
+                ],
+              ],
             ],
           ),
         ),

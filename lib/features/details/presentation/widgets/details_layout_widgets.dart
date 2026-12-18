@@ -28,6 +28,7 @@ import '../../../../shared/widgets/aero_controls.dart';
 import 'package:aeroflix/core/providers/device_info_provider.dart';
 import 'package:aeroflix/core/utils/responsive_breakpoints.dart';
 import 'package:aeroflix/features/library/presentation/library_provider.dart';
+import 'package:aeroflix/features/library/presentation/widgets/collections_sheet.dart';
 import 'package:aeroflix/features/library/presentation/library_state.dart';
 import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
@@ -422,9 +423,26 @@ class DetailsActionButtons extends HookConsumerWidget {
 
     // A phone: Play across the width, the rest in a row under it, halves of
     // it. Wider: one row of pills, each as wide as its label.
+    // Filing a title into a collection only means something once it is in
+    // My list, which is where collections draw their titles from.
+    // Only asked where the button could show: these buttons otherwise need
+    // nothing but the details they play.
+    final inList =
+        listButton != null &&
+        !isMobile &&
+        ref.watch(
+          libraryProvider.select(
+            (state) =>
+                state is LibrarySuccess &&
+                state.items.any((i) => i.url == item.url),
+          ),
+        );
     final secondary = <Widget>[
       ?listButton,
       ?trailerButton,
+      // A phone's row has no room for a fourth button; there the In My list
+      // pill opens the same sheet instead - see [DetailsListButton].
+      if (inList) DetailsCollectionsButton(item: item),
       if (showDownload) downloadBtn,
     ];
     final Widget actionRow;
@@ -495,10 +513,14 @@ class DetailsListButton extends ConsumerWidget {
       isOutlined: true,
       onPressed: () {
         final library = ref.read(libraryProvider.notifier);
-        if (inList) {
-          library.removeItem(item.url);
-        } else {
+        if (!inList) {
           library.addItem(item);
+        } else if (isMobile) {
+          // No room for a collections button beside this one on a phone, so
+          // In My list opens the sheet: its collections, and Remove.
+          showAddToCollectionSheet(context, ref, item, offerRemove: true);
+        } else {
+          library.removeItem(item.url);
         }
       },
       child: Padding(
@@ -525,6 +547,36 @@ class DetailsListButton extends ConsumerWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Files the title into the viewer's My list collections - see
+/// [showAddToCollectionSheet]. A round icon, built on wide layouts only; a
+/// phone reaches the same sheet from the In My list pill.
+class DetailsCollectionsButton extends ConsumerWidget {
+  const DetailsCollectionsButton({super.key, required this.item});
+
+  final MultimediaItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    void open() => showAddToCollectionSheet(context, ref, item);
+    // Round, so the row of pills still fits on one line beside it.
+    return Tooltip(
+      message: l10n.addToCollection,
+      child: CustomButton(
+        isPrimary: false,
+        isOutlined: true,
+        shape: const CircleBorder(),
+        onPressed: open,
+        child: const SizedBox(
+          width: 24,
+          height: 52,
+          child: Icon(Icons.playlist_add_rounded),
         ),
       ),
     );

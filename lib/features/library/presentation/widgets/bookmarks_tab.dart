@@ -12,6 +12,7 @@ import '../../../../shared/widgets/aero_controls.dart';
 import '../../../../shared/widgets/multimedia_card.dart';
 import '../library_collections_provider.dart';
 import '../library_provider.dart';
+import 'collections_sheet.dart';
 
 import '../library_state.dart';
 import '../../../../shared/widgets/loading_indicator.dart';
@@ -298,7 +299,12 @@ class _BookmarksTabState extends ConsumerState<BookmarksTab>
                   title: item.title,
                   heroTag: 'lib_bookmark_${item.url}_$index',
                   onTap: () => _openDetails(item),
-                  onLongPress: () => _showTitleSheet(item),
+                  onLongPress: () => showAddToCollectionSheet(
+                    context,
+                    ref,
+                    item,
+                    offerRemove: true,
+                  ),
                 );
               },
             ),
@@ -364,114 +370,16 @@ class _BookmarksTabState extends ConsumerState<BookmarksTab>
   }
 
   /// Asks for a name and makes the collection, then turns its chip on.
-  Future<void> _newCollection({String? firstUrl}) async {
+  Future<void> _newCollection() async {
     final l10n = AppLocalizations.of(context)!;
-    final name = await _askName(
+    final name = await askCollectionName(
+      context,
       title: l10n.newCollection,
       confirm: l10n.create,
     );
     if (name == null || !mounted) return;
-    final id = await ref
-        .read(libraryCollectionsProvider.notifier)
-        .create(name, firstUrl: firstUrl);
-    if (id != null && mounted && firstUrl == null) {
-      setState(() => _selection = id);
-    }
-  }
-
-  Future<String?> _askName({
-    required String title,
-    required String confirm,
-    String initial = '',
-  }) {
-    return showDialog<String>(
-      context: context,
-      builder: (_) => _CollectionNameDialog(
-        title: title,
-        confirm: confirm,
-        initial: initial,
-      ),
-    );
-  }
-
-  /// What a held press on a title offers: which collections it is in, a new
-  /// one to start with it, and taking it off My list.
-  Future<void> _showTitleSheet(MultimediaItem item) async {
-    final l10n = AppLocalizations.of(context)!;
-    final action = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (sheetContext) => Consumer(
-        builder: (context, ref, _) {
-          final collections = ref.watch(libraryCollectionsProvider);
-          final theme = Theme.of(context);
-          return SafeArea(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(context).height * 0.7,
-              ),
-              child: ListView(
-                shrinkWrap: true,
-                padding: const EdgeInsets.only(bottom: 12),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 4),
-                    child: Text(
-                      item.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                    child: Text(
-                      l10n.addToCollection,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  for (final c in collections)
-                    CheckboxListTile(
-                      value: c.contains(item.url),
-                      title: Text(c.name),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                      ),
-                      onChanged: (_) => ref
-                          .read(libraryCollectionsProvider.notifier)
-                          .toggle(c.id, item.url),
-                    ),
-                  ListTile(
-                    leading: const Icon(Icons.add_rounded),
-                    title: Text(l10n.newCollection),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-                    onTap: () => Navigator.of(sheetContext).pop('new'),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.bookmark_remove_outlined),
-                    title: Text(l10n.removeFromMyList),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-                    onTap: () => Navigator.of(sheetContext).pop('remove'),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-    if (!mounted) return;
-    switch (action) {
-      case 'new':
-        await _newCollection(firstUrl: item.url);
-      case 'remove':
-        await ref.read(libraryProvider.notifier).removeItem(item.url);
-    }
+    final id = await ref.read(libraryCollectionsProvider.notifier).create(name);
+    if (id != null && mounted) setState(() => _selection = id);
   }
 
   /// What a held press on a collection chip offers.
@@ -516,7 +424,8 @@ class _BookmarksTabState extends ConsumerState<BookmarksTab>
     final notifier = ref.read(libraryCollectionsProvider.notifier);
     switch (action) {
       case 'rename':
-        final name = await _askName(
+        final name = await askCollectionName(
+          context,
           title: l10n.renameCollection,
           confirm: l10n.save,
           initial: collection.name,
@@ -547,64 +456,6 @@ class _BookmarksTabState extends ConsumerState<BookmarksTab>
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Names a collection. Owns its text controller, so the controller lives
-/// exactly as long as the dialog does.
-class _CollectionNameDialog extends StatefulWidget {
-  const _CollectionNameDialog({
-    required this.title,
-    required this.confirm,
-    required this.initial,
-  });
-
-  final String title;
-  final String confirm;
-  final String initial;
-
-  @override
-  State<_CollectionNameDialog> createState() => _CollectionNameDialogState();
-}
-
-class _CollectionNameDialogState extends State<_CollectionNameDialog> {
-  late final TextEditingController _controller = TextEditingController(
-    text: widget.initial,
-  );
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final name = _controller.text.trim();
-    if (name.isEmpty) return;
-    Navigator.of(context).pop(name);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return AlertDialog(
-      title: Text(widget.title),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        maxLength: 40,
-        textCapitalization: TextCapitalization.sentences,
-        decoration: InputDecoration(hintText: l10n.collectionName),
-        onSubmitted: (_) => _submit(),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(onPressed: _submit, child: Text(widget.confirm)),
-      ],
     );
   }
 }

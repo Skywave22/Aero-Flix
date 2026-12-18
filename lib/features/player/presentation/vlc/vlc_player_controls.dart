@@ -1842,6 +1842,44 @@ class _VlcPlayerControlsState extends ConsumerState<VlcPlayerControls> {
     ),
   );
 
+  /// The top bar's shortcuts: one press into the tab a viewer reaches for
+  /// most while watching, without going through Options. Each is absent when
+  /// its tab is, so none is ever a dead press. Options in the bottom bar stays
+  /// the one door to every list.
+  ///
+  /// Not on a television: a remote's Up from the scrubber has to land on
+  /// Back, the top corner is where a set's overscan crops, and Options is one
+  /// press away on the bar the remote is already on.
+  List<Widget> _topActions(AppLocalizations l10n, {required bool isTv}) {
+    if (isTv) return const <Widget>[];
+    Widget shortcut(PlayerPanelTab tab, IconData icon, String label) =>
+        PlayerIconButton(
+          icon: icon,
+          tooltip: label,
+          isTv: isTv,
+          glass: true,
+          // Back's size, so the top bar's discs match.
+          iconSize: 30,
+          onPressed: () => _open(tab),
+        );
+    return <Widget>[
+      if (_hasPanelTab(PlayerPanelTab.subtitles))
+        shortcut(
+          PlayerPanelTab.subtitles,
+          Icons.closed_caption_outlined,
+          l10n.subtitles,
+        ),
+      if (_hasPanelTab(PlayerPanelTab.audio))
+        shortcut(PlayerPanelTab.audio, Icons.audiotrack_outlined, l10n.audio),
+      if (_hasPanelTab(PlayerPanelTab.quality))
+        shortcut(
+          PlayerPanelTab.quality,
+          Icons.high_quality_outlined,
+          l10n.playerQuality,
+        ),
+    ];
+  }
+
   /// The utility group, right-anchored.
   ///
   /// Three bands, in this order: the controls a viewer reaches for while
@@ -2400,6 +2438,7 @@ class _VlcPlayerControlsState extends ConsumerState<VlcPlayerControls> {
                       subtitle: widget.subtitle,
                       onBack: widget.onBack,
                       isTv: isTv,
+                      actions: _topActions(l10n, isTv: isTv),
                     ),
                   ),
                 ),
