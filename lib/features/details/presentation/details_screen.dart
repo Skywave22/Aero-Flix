@@ -562,6 +562,9 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
                   details: details,
                   itemUrl: widget.item.url,
                   listButton: DetailsListButton(item: item),
+                  trailerButton: item.trailers?.isNotEmpty == true
+                      ? DetailsTrailerButton(trailers: item.trailers!)
+                      : null,
                 ),
               if (nextAiringAhead(item)) ...[
                 const SizedBox(height: 16),

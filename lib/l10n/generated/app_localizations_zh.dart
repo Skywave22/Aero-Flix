@@ -3085,6 +3085,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get inMyList => 'In my list';
+
+  @override
+  String get trailer => 'Trailer';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).

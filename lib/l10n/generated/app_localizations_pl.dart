@@ -3134,4 +3134,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get inMyList => 'In my list';
+
+  @override
+  String get trailer => 'Trailer';
 }

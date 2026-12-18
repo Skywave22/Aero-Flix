@@ -3128,6 +3128,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get inMyList => 'In my list';
+
+  @override
+  String get trailer => 'Trailer';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -117,6 +118,10 @@ class DetailsActionButtons extends HookConsumerWidget {
   /// keep needing nothing but the details they play.
   final Widget? listButton;
 
+  /// The trailer, beside My list - see [DetailsTrailerButton]. Left out when
+  /// the title has none.
+  final Widget? trailerButton;
+
   const DetailsActionButtons({
     super.key,
     required this.item,
@@ -124,6 +129,7 @@ class DetailsActionButtons extends HookConsumerWidget {
     required this.itemUrl,
     this.vertical = false,
     this.listButton,
+    this.trailerButton,
   });
 
   @override
@@ -147,11 +153,13 @@ class DetailsActionButtons extends HookConsumerWidget {
     final isTv = ref.watch(deviceProfileProvider).asData?.value.isTv ?? false;
     final isMobile = context.isMobile;
 
+    // A phone's pills share one row with the round trailer button, so they
+    // lean on the button's own side padding rather than adding more.
     final btnPadding = EdgeInsets.symmetric(
       vertical: isMobile
           ? LayoutConstants.spacingSm
           : LayoutConstants.spacingMd,
-      horizontal: LayoutConstants.spacingMd,
+      horizontal: isMobile ? 0 : LayoutConstants.spacingMd,
     );
 
     final pos = targetEpisode != null
@@ -414,7 +422,11 @@ class DetailsActionButtons extends HookConsumerWidget {
 
     // A phone: Play across the width, the rest in a row under it, halves of
     // it. Wider: one row of pills, each as wide as its label.
-    final secondary = <Widget>[?listButton, if (showDownload) downloadBtn];
+    final secondary = <Widget>[
+      ?listButton,
+      ?trailerButton,
+      if (showDownload) downloadBtn,
+    ];
     final Widget actionRow;
     if (isMobile) {
       actionRow = Column(
@@ -429,7 +441,12 @@ class DetailsActionButtons extends HookConsumerWidget {
                 children: [
                   for (final (i, button) in secondary.indexed) ...[
                     if (i > 0) const SizedBox(width: LayoutConstants.spacingSm),
-                    Expanded(child: button),
+                    // The trailer is a round icon on a phone, as wide as it
+                    // is tall; the labelled pills share the rest.
+                    if (button is DetailsTrailerButton)
+                      button
+                    else
+                      Expanded(child: button),
                   ],
                 ],
               ),
@@ -489,7 +506,7 @@ class DetailsListButton extends ConsumerWidget {
           vertical: isMobile
               ? LayoutConstants.spacingSm
               : LayoutConstants.spacingMd,
-          horizontal: LayoutConstants.spacingMd,
+          horizontal: isMobile ? 0 : LayoutConstants.spacingMd,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -507,6 +524,63 @@ class DetailsListButton extends ConsumerWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Opens the title's first trailer, the way the trailers row does: in
+/// whatever app plays that link. A labelled pill on a wide layout; a round
+/// icon button beside the pills on a phone.
+class DetailsTrailerButton extends StatelessWidget {
+  const DetailsTrailerButton({super.key, required this.trailers});
+
+  final List<Trailer> trailers;
+
+  Future<void> _open() async {
+    final uri = Uri.tryParse(trailers.first.url);
+    if (uri != null) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    if (context.isMobile) {
+      return Tooltip(
+        message: l10n.trailer,
+        child: CustomButton(
+          isPrimary: false,
+          isOutlined: true,
+          shape: const CircleBorder(),
+          onPressed: _open,
+          child: const SizedBox(
+            width: 24,
+            height: 40,
+            child: Icon(Icons.movie_creation_outlined, size: 20),
+          ),
+        ),
+      );
+    }
+    return CustomButton(
+      isPrimary: false,
+      isOutlined: true,
+      onPressed: _open,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          vertical: LayoutConstants.spacingMd,
+          horizontal: LayoutConstants.spacingMd,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.movie_creation_outlined),
+            const SizedBox(width: LayoutConstants.spacingXs),
+            Text(l10n.trailer),
           ],
         ),
       ),
@@ -663,7 +737,7 @@ class SliverDetailsDesktopEpisodeGrid extends ConsumerWidget {
   }
 }
 
-class SliverDetailsEpisodeList extends ConsumerWidget {
+class SliverDetailsEpisodeList extends ConsumerStatefulWidget {
   final MultimediaItem parentItem;
   final String itemUrl;
   final bool isMovie;
@@ -676,8 +750,29 @@ class SliverDetailsEpisodeList extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (isMovie) return const SliverToBoxAdapter(child: SizedBox.shrink());
+  ConsumerState<SliverDetailsEpisodeList> createState() =>
+      _SliverDetailsEpisodeListState();
+}
+
+class _SliverDetailsEpisodeListState
+    extends ConsumerState<SliverDetailsEpisodeList> {
+  final TextEditingController _search = TextEditingController();
+  String _query = '';
+
+  MultimediaItem get parentItem => widget.parentItem;
+  String get itemUrl => widget.itemUrl;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.isMovie) {
+      return const SliverToBoxAdapter(child: SizedBox.shrink());
+    }
 
     final detailsState = ref.watch(detailsControllerProvider(itemUrl));
     var episodes = detailsState.seasonMap[detailsState.selectedSeason] ?? [];
@@ -721,11 +816,20 @@ class SliverDetailsEpisodeList extends ConsumerWidget {
           .toList();
     }
 
-    // Apply Batching (FIRST)
+    // Apply Batching (FIRST). A search looks through the whole season, as on
+    // the wide layout: typing "48" finds episode 48 wherever it is.
     const int batchSize = 20;
-    final int start = detailsState.selectedRangeIndex * batchSize;
-    final int end = (start + batchSize).clamp(0, episodes.length);
-    List<Episode> displayedEpisodes = episodes.sublist(start, end);
+    List<Episode> displayedEpisodes;
+    if (_query.trim().isNotEmpty) {
+      displayedEpisodes = DetailsDesktopEpisodeColumn.matching(
+        episodes,
+        _query,
+      );
+    } else {
+      final int start = detailsState.selectedRangeIndex * batchSize;
+      final int end = (start + batchSize).clamp(0, episodes.length);
+      displayedEpisodes = episodes.sublist(start.clamp(0, end), end);
+    }
 
     // Apply Sorting (SECOND - only on the batch)
     if (!detailsState.isAscending) {
@@ -737,21 +841,38 @@ class SliverDetailsEpisodeList extends ConsumerWidget {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.only(bottom: LayoutConstants.spacingMd),
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              runSpacing: 12,
+            // The wide layout's header, stacked: how many there are, the
+            // order spelled out, and a search under them.
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  AppLocalizations.of(context)!.episodes,
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.bold),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 12,
+                  children: [
+                    Text(
+                      AppLocalizations.of(context)!
+                          .episodeCountLabel(episodes.length),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
+                      ),
+                    ),
+                    DetailsEpisodeFilterBar(
+                      itemUrl: itemUrl,
+                      totalEpisodes: episodes.length,
+                      batchSize: batchSize,
+                      labelledSort: true,
+                    ),
+                  ],
                 ),
-                DetailsEpisodeFilterBar(
-                  itemUrl: itemUrl,
-                  totalEpisodes: episodes.length,
-                  batchSize: batchSize,
+                const SizedBox(height: LayoutConstants.spacingSm),
+                _EpisodeSearchField(
+                  controller: _search,
+                  hint: AppLocalizations.of(context)!.searchEpisodes,
+                  onChanged: (value) => setState(() => _query = value),
                 ),
               ],
             ),

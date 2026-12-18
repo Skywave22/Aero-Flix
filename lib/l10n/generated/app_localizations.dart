@@ -5261,6 +5261,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In my list'**
   String get inMyList;
+
+  /// Details page button that opens the title's trailer.
+  ///
+  /// In en, this message translates to:
+  /// **'Trailer'**
+  String get trailer;
 }
 
 class _AppLocalizationsDelegate

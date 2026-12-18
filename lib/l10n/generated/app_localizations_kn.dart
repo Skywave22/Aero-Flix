@@ -3151,4 +3151,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get inMyList => 'ನನ್ನ ಪಟ್ಟಿಯಲ್ಲಿ';
+
+  @override
+  String get trailer => 'ಟ್ರೇಲರ್';
 }

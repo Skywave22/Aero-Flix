@@ -3023,5 +3023,9 @@
   "inMyList": "In my list",
   "@inMyList": {
     "description": "The same button once the title is in the library; tapping removes it."
+  },
+  "trailer": "Trailer",
+  "@trailer": {
+    "description": "Details page button that opens the title's trailer."
   }
 }

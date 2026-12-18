@@ -198,6 +198,12 @@ class DetailsDesktopHero extends ConsumerWidget {
                                   listButton: DetailsListButton(
                                     item: displayItem,
                                   ),
+                                  trailerButton:
+                                      displayItem.trailers?.isNotEmpty == true
+                                      ? DetailsTrailerButton(
+                                          trailers: displayItem.trailers!,
+                                        )
+                                      : null,
                                 ),
 
                           const SizedBox(height: 24),

@@ -3132,4 +3132,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get inMyList => 'मेरी सूची में';
+
+  @override
+  String get trailer => 'ट्रेलर';
 }
