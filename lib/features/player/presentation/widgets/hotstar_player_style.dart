@@ -82,6 +82,26 @@ class HotstarPlayerStyle {
   /// its boost in this orange (its `orange700`).
   static const Color volumeBoost = Color(0xFFF57C00);
 
+  // --- Floating chrome (AeroFlix) ---
+  /// The disc behind a free-standing round control over the video: Back, the
+  /// handset's seek steps. Paint only, never a blur - see the header of
+  /// `vlc_player_controls.dart`.
+  static const Color glassFill = Color(0x73000000);
+  static const Color glassBorder = Color(0x2EFFFFFF);
+
+  /// The floating panel the bottom bar's scrubber and control line sit on,
+  /// held in off the screen's edges like the app's rail and bottom bar.
+  static const Color floatingPanel = Color(0xD90E0F13);
+  static const double floatingPanelRadius = 28;
+
+  /// How far the panel's painted edge sits outside the scrubber's column.
+  /// Taken out of the chrome's side inset rather than added to it, so the
+  /// track, the pills and every overlay keep the line they answer to.
+  static const double floatingPanelGutter = 6;
+
+  /// Space under the panel, between it and the bottom of the screen.
+  static const double floatingPanelLift = 10;
+
   // --- Motion ---
   static const Duration controlFadeDuration = Duration(milliseconds: 220);
   static const Duration fastMotionDuration = Duration(milliseconds: 160);

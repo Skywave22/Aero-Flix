@@ -13,8 +13,9 @@ class PlayerMattePill extends StatelessWidget {
 
   final Widget child;
 
-  /// The glass's tint at the density its blur used to add.
-  static const surface = Color(0x8C181C20);
+  /// A light lift off the floating panel the bar sits on: the panel supplies
+  /// the darkness behind the glyphs, the pill only groups them.
+  static const surface = Color(0x1FFFFFFF);
 
   @override
   Widget build(BuildContext context) {

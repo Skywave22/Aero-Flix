@@ -57,27 +57,34 @@ class PlayerTopBar extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (subtitle != null && subtitle!.isNotEmpty)
-                      Text(
-                        subtitle!,
-                        style: const TextStyle(
-                          color: HotstarPlayerStyle.secondaryText,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                    // The title leads, at headline weight, the way the
+                    // Details hero sets it; the source line sits under it.
                     Text(
                       title,
                       style: TextStyle(
                         color: HotstarPlayerStyle.primaryText,
-                        fontSize: isTv ? 22 : 18,
-                        fontWeight: FontWeight.w700,
+                        fontSize: isTv ? 24 : 20,
+                        fontWeight: FontWeight.w800,
+                        height: 1.15,
+                        letterSpacing: -0.2,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    if (subtitle != null && subtitle!.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          subtitle!,
+                          style: TextStyle(
+                            color: HotstarPlayerStyle.secondaryText,
+                            fontSize: isTv ? 15 : 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -117,6 +124,7 @@ class PlayerBackButton extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       iconSize: isTv ? 34 : 30,
+      glass: true,
     );
   }
 }
@@ -251,14 +259,40 @@ class PlayerBottomBar extends StatelessWidget {
         left: false,
         right: false,
         top: false,
+        // A floating panel rather than a full-bleed strip, like the app's
+        // rail and bottom bar. Its gutter comes out of the side inset, so the
+        // scrubber's column - and every line that answers to it - is where it
+        // always was. Paint only: no blur over the video.
         child: Padding(
-          padding: EdgeInsets.fromLTRB(side, 2, side, 6),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              progressBar,
-              FocusTraversalGroup(child: _controlsRow()),
-            ],
+          padding: EdgeInsets.fromLTRB(
+            side - HotstarPlayerStyle.floatingPanelGutter,
+            0,
+            side - HotstarPlayerStyle.floatingPanelGutter,
+            HotstarPlayerStyle.floatingPanelLift,
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: HotstarPlayerStyle.floatingPanel,
+              borderRadius: BorderRadius.circular(
+                HotstarPlayerStyle.floatingPanelRadius,
+              ),
+              border: Border.all(color: HotstarPlayerStyle.divider),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                HotstarPlayerStyle.floatingPanelGutter,
+                2,
+                HotstarPlayerStyle.floatingPanelGutter,
+                6,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  progressBar,
+                  FocusTraversalGroup(child: _controlsRow()),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -465,6 +499,14 @@ class PlayerIconButton extends StatefulWidget {
   /// top-bar back button so it reads at the same weight as the title.
   final double? iconSize;
 
+  /// Sits on its own over the video, so it paints its own round glass disc:
+  /// the top bar's Back. A button inside a pill leaves this off.
+  final bool glass;
+
+  /// The primary control on its line - play/pause - as a lime disc with dark
+  /// ink, the same disc the Details and Home screens give Play.
+  final bool filled;
+
   const PlayerIconButton({
     super.key,
     required this.icon,
@@ -475,6 +517,8 @@ class PlayerIconButton extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.iconSize,
+    this.glass = false,
+    this.filled = false,
   });
 
   @override
@@ -494,13 +538,21 @@ class _PlayerIconButtonState extends State<PlayerIconButton> {
     // focus is the button's own wash, and on a television its ring, inside
     // the bar's pill as anywhere else.
     Color iconColor;
-    if (_hovered) {
+    if (widget.filled) {
+      iconColor = HotstarPlayerStyle.onAccent;
+    } else if (_hovered) {
       iconColor = HotstarPlayerStyle.accent;
     } else if (widget.highlight) {
       iconColor = HotstarPlayerStyle.accent;
     } else {
       iconColor = Colors.white;
     }
+
+    // A disc of either kind draws the glyph a little smaller, so it sits
+    // inside the circle instead of touching it. The footprint is unchanged.
+    final bool disc = widget.glass || widget.filled;
+    final double ink = disc ? glyph * (widget.filled ? 0.9 : 0.72) : glyph;
+    final Widget face = Icon(widget.icon, color: iconColor, size: ink);
 
     return MergeSemantics(
       child: Semantics(
@@ -550,7 +602,31 @@ class _PlayerIconButtonState extends State<PlayerIconButton> {
                   child: SizedBox(
                     width: box,
                     height: box,
-                    child: Icon(widget.icon, color: iconColor, size: glyph),
+                    child: !disc
+                        ? face
+                        : Padding(
+                            // Inset so the focus wash around the disc still
+                            // shows as a ring outside it.
+                            padding: EdgeInsets.all(widget.filled ? 3 : 2),
+                            child: AnimatedContainer(
+                              duration: HotstarPlayerStyle.fastMotionDuration,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: widget.filled
+                                    ? (_hovered
+                                          ? HotstarPlayerStyle.accentAlt
+                                          : HotstarPlayerStyle.accent)
+                                    : HotstarPlayerStyle.glassFill,
+                                border: widget.filled
+                                    ? null
+                                    : Border.all(
+                                        color: HotstarPlayerStyle.glassBorder,
+                                      ),
+                              ),
+                              alignment: Alignment.center,
+                              child: face,
+                            ),
+                          ),
                   ),
                 ),
               ),
@@ -621,20 +697,18 @@ class PlayerCenterPlayButton extends StatelessWidget {
           child: SizedBox.square(
             dimension: diameter,
             child: DecoratedBox(
-              decoration: BoxDecoration(
+              // The app's lime Play disc with dark ink, as on Home and
+              // Details. A paint, not a layer: no opacity or filter here, so
+              // nothing new is composited over the platform view.
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                // A paint, not a layer: no opacity or filter here, so nothing
-                // new is composited over the platform view.
-                color: Colors.black.withValues(alpha: 0.34),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.16),
-                ),
+                color: HotstarPlayerStyle.accent,
               ),
               // 0.52 keeps the glyph inside the disc; filling it reads as a
               // bare icon with a smudge behind it.
               child: Icon(
                 playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                color: Colors.white,
+                color: HotstarPlayerStyle.onAccent,
                 size: diameter * 0.52,
               ),
             ),
@@ -686,7 +760,14 @@ class PlayerCenterSeekButton extends StatelessWidget {
           // and these two are reached with the same thumb.
           child: SizedBox.square(
             dimension: 48,
-            child: Icon(icon, color: Colors.white, size: 30),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: HotstarPlayerStyle.glassFill,
+                border: Border.all(color: HotstarPlayerStyle.glassBorder),
+              ),
+              child: Icon(icon, color: Colors.white, size: 26),
+            ),
           ),
         ),
       ),

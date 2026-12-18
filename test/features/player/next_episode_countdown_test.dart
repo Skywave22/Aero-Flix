@@ -21,9 +21,8 @@ Widget _host(Widget child, {String locale = 'en', double textScale = 1.0}) {
     supportedLocales: AppLocalizations.supportedLocales,
     home: Builder(
       builder: (context) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
         child: Scaffold(
           backgroundColor: Colors.black,
           body: Stack(fit: StackFit.expand, children: [child]),
@@ -435,9 +434,13 @@ void main() {
       expect(
         card,
         const Rect.fromLTRB(
-          960 - (HotstarPlayerStyle.edgeInset + HotstarPlayerStyle.trackEndInset) - 300,
+          960 -
+              (HotstarPlayerStyle.edgeInset +
+                  HotstarPlayerStyle.trackEndInset) -
+              300,
           92,
-          960 - (HotstarPlayerStyle.edgeInset + HotstarPlayerStyle.trackEndInset),
+          960 -
+              (HotstarPlayerStyle.edgeInset + HotstarPlayerStyle.trackEndInset),
           540 - _kTvClearance,
         ),
         reason:
@@ -1068,10 +1071,10 @@ void main() {
           )
           .where((box) {
             final decoration = box.decoration as BoxDecoration;
-            // The card's radius, so the two 10 dp action slabs - which carry
+            // The card's radius, so the two pill-shaped actions - which carry
             // borders of their own - are not counted.
             return decoration.border != null &&
-                decoration.borderRadius == BorderRadius.circular(14);
+                decoration.borderRadius == BorderRadius.circular(22);
           })
           .toList();
       expect(outline, hasLength(1), reason: 'one outline, and it is the card');
@@ -1086,7 +1089,7 @@ void main() {
       );
 
       // The image is clipped to the radius inside the line rather than to the
-      // card's outer 14, where its corner would sit proud of the border.
+      // card's outer 22, where its corner would sit proud of the border.
       final clip = tester.widget<ClipRRect>(
         find
             .ancestor(
@@ -1097,7 +1100,7 @@ void main() {
       );
       expect(
         clip.borderRadius,
-        const BorderRadius.vertical(top: Radius.circular(13)),
+        const BorderRadius.vertical(top: Radius.circular(21)),
       );
 
       await _teardown(tester);

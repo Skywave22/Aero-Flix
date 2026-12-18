@@ -74,7 +74,12 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      host(width: size.width, isTv: isTv, scrollingActions: scrollingActions, actions: actions),
+      host(
+        width: size.width,
+        isTv: isTv,
+        scrollingActions: scrollingActions,
+        actions: actions,
+      ),
     );
     // The strip reports its scroll metrics in a microtask after layout and
     // shows or hides the edge hint on the frame after that.
@@ -159,11 +164,12 @@ void main() {
         reason: 'and it starts after the 8 dp group gap and 3 dp pill inset, on that line',
       );
 
-      // 8 of scrubber, 54 of controls including the pill and the bar's own 2+6 of padding is 70.
+      // 8 of scrubber, 54 of controls including the pill, the floating
+      // panel's own 2+6 of padding and the 10 it is lifted off the edge is 80.
       // A second run costs another 48.
       expect(
         tester.getSize(find.byType(PlayerBottomBar)).height,
-        70,
+        80,
         reason:
             'the bar is chrome over the video - on Android over the '
             'AndroidView platform view itself - and a second run costs the '
@@ -230,7 +236,7 @@ void main() {
       );
 
       expect(runCount(rowRects(tester)), 1);
-      expect(tester.getSize(find.byType(PlayerBottomBar)).height, 70);
+      expect(tester.getSize(find.byType(PlayerBottomBar)).height, 80);
       expect(
         tester.getRect(find.byType(PlayerActionStrip)).width,
         greaterThan(400),
@@ -259,7 +265,7 @@ void main() {
       );
 
       expect(runCount(rowRects(tester)), 1);
-      expect(tester.getSize(find.byType(PlayerBottomBar)).height, 70);
+      expect(tester.getSize(find.byType(PlayerBottomBar)).height, 80);
     });
   });
 
@@ -276,7 +282,7 @@ void main() {
         await pumpBar(tester, size: size, isTv: isTv, scrollingActions: false);
 
         expect(runCount(rowRects(tester)), 1);
-        expect(tester.getSize(find.byType(PlayerBottomBar)).height, 70);
+        expect(tester.getSize(find.byType(PlayerBottomBar)).height, 80);
         expect(
           find.byType(PlayerActionStrip),
           findsNothing,
@@ -304,7 +310,7 @@ void main() {
         );
         expect(
           tester.getSize(find.byType(PlayerBottomBar)).height,
-          118,
+          128,
           reason: 'the bar grows upwards by exactly one run',
         );
         expect(tester.takeException(), isNull);

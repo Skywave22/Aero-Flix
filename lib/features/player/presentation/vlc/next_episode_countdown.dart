@@ -729,7 +729,7 @@ const String kCancelFocusLabel = 'next_episode_cancel';
 
 /// The card's corner radius, shared by the panel and by the clip on the still
 /// that has to meet it.
-const double _kRadius = 14;
+const double _kRadius = 22;
 
 /// The card's outline. The still is clipped to the *inner* radius, one border
 /// width in from the outer one, so the image corner does not sit proud of the
@@ -779,7 +779,10 @@ class _CountdownRing extends StatelessWidget {
                   value: 1 - clock.value,
                   strokeWidth: 2,
                   backgroundColor: HotstarPlayerStyle.trackInactive,
-                  valueColor: const AlwaysStoppedAnimation(Colors.white),
+                  strokeCap: StrokeCap.round,
+                  valueColor: const AlwaysStoppedAnimation(
+                    HotstarPlayerStyle.accent,
+                  ),
                 ),
                 Text(
                   '$seconds',
@@ -867,11 +870,11 @@ class _CardButtonState extends State<_CardButton> {
         onFocusChange: (value) => setState(() => _focused = value),
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(999),
           child: InkWell(
             onTap: widget.onPressed,
             canRequestFocus: false,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(999),
             child: AnimatedContainer(
               duration: HotstarPlayerStyle.fastMotionDuration,
               constraints: const BoxConstraints(minHeight: _kActionHeight),
@@ -887,7 +890,7 @@ class _CardButtonState extends State<_CardButton> {
                     : (ring
                           ? HotstarPlayerStyle.focusFill
                           : HotstarPlayerStyle.panelElevated),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(999),
                 border: Border.all(
                   color: border,
                   width: ring ? HotstarPlayerStyle.focusRingWidth : 1,

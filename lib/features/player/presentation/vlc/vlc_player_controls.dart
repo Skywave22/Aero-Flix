@@ -1722,6 +1722,7 @@ class _VlcPlayerControlsState extends ConsumerState<VlcPlayerControls> {
                       : Icons.play_arrow_rounded,
                   tooltip: playing ? l10n.pause : l10n.play,
                   isTv: isTv,
+                  filled: true,
                   focusNode: _playPause,
                   // Only on TV: a keyboard user wants arrows seeking from the
                   // start, which they do while the sink holds focus, not a button.

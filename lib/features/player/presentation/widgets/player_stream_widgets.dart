@@ -363,7 +363,11 @@ class _PlayerSpinner extends StatelessWidget {
     return const SizedBox(
       width: 42,
       height: 42,
-      child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3.5),
+      child: CircularProgressIndicator(
+        color: HotstarPlayerStyle.accent,
+        strokeWidth: 3.5,
+        strokeCap: StrokeCap.round,
+      ),
     );
   }
 }
