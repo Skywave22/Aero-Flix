@@ -1,4 +1,4 @@
-/// Settings' Extensions group, in the owner's order: SkyStream, CloudStream,
+/// Settings -> Extensions (the page Manage Extensions opens), in the owner's order: SkyStream, CloudStream,
 /// Aniyomi, Vega, Seanime, Nuvio, Stremio - with CloudStream, Aniyomi, Vega
 /// and Seanime marked BETA, as the skip-time providers are under Accounts.
 library;
@@ -16,6 +16,7 @@ import 'package:aeroflix/features/settings/presentation/app_version_provider.dar
 import 'package:aeroflix/features/settings/presentation/cache_provider.dart';
 import 'package:aeroflix/features/settings/presentation/general_settings_provider.dart';
 import 'package:aeroflix/features/settings/presentation/player_settings_provider.dart';
+import 'package:aeroflix/features/settings/presentation/settings_extensions_hub.dart';
 import 'package:aeroflix/features/settings/presentation/settings_screen.dart';
 import 'package:aeroflix/features/settings/presentation/widgets/settings_widgets.dart';
 import 'package:aeroflix/features/tracking/presentation/tracking_auth_provider.dart';
@@ -92,7 +93,7 @@ void main() {
         child: const MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: SettingsScreen(),
+          home: SettingsScreen(initialCategory: kSettingsExtensionsCategory),
         ),
       ),
     );

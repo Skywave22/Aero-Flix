@@ -3059,5 +3059,33 @@
   "removeFromMyList": "Remove from My list",
   "@removeFromMyList": {
     "description": "Removes a title from My list"
+  },
+  "sourceCaption": "Source",
+  "@sourceCaption": {
+    "description": "Label before the name of the source being browsed, as in 'Source: Netflix Mirror'"
+  },
+  "appearance": "Appearance",
+  "@appearance": {
+    "description": "Settings section for theme, language and layout"
+  },
+  "settingsAccountsTitle": "Accounts & services",
+  "@settingsAccountsTitle": {
+    "description": "Settings row that opens trackers, subtitles, network and downloads"
+  },
+  "settingsAccountsSubtitle": "Trackers, subtitles, network and downloads",
+  "@settingsAccountsSubtitle": {
+    "description": "Subtitle of the Accounts & services row"
+  },
+  "settingsExtensionsSubtitle": "SkyStream, CloudStream, Stremio, Nuvio, Aniyomi, Vega and Seanime",
+  "@settingsExtensionsSubtitle": {
+    "description": "Subtitle of the Extensions row in Settings, naming every kind of extension"
+  },
+  "settingsPlayerSubtitle": "Default player, gestures, decoding and quality",
+  "@settingsPlayerSubtitle": {
+    "description": "Subtitle of the Player row in Settings"
+  },
+  "settingsExtensionsIntro": "Every kind of source AeroFlix plays from. Install and manage each one here.",
+  "@settingsExtensionsIntro": {
+    "description": "Line under the Extensions page title"
   }
 }

@@ -220,6 +220,12 @@ void main() {
       WidgetTester tester, {
       required TargetPlatform platform,
     }) async {
+      // Tall enough for the whole page: the row sits under Appearance, below
+      // the first screenful of a short window, where a lazy list has not
+      // built it yet.
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         ProviderScope(
           overrides: [

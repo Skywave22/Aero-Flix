@@ -837,5 +837,12 @@
   "deleteCollection": "कलेक्शन हटाएँ",
   "collectionEmptyHint": "किसी टाइटल को यहाँ जोड़ने के लिए My list में उसे देर तक दबाएँ।",
   "create": "बनाएँ",
-  "removeFromMyList": "My list से हटाएँ"
+  "removeFromMyList": "My list से हटाएँ",
+  "sourceCaption": "स्रोत",
+  "appearance": "रूप-रंग",
+  "settingsAccountsTitle": "खाते और सेवाएँ",
+  "settingsAccountsSubtitle": "ट्रैकर, सबटाइटल, नेटवर्क और डाउनलोड",
+  "settingsExtensionsSubtitle": "SkyStream, CloudStream, Stremio, Nuvio, Aniyomi, Vega और Seanime",
+  "settingsPlayerSubtitle": "डिफ़ॉल्ट प्लेयर, जेस्चर, डिकोडिंग और क्वालिटी",
+  "settingsExtensionsIntro": "AeroFlix जिन-जिन तरह के स्रोतों से चलाता है, वे सब यहाँ हैं। हर एक को यहीं इंस्टॉल और मैनेज करें।"
 }

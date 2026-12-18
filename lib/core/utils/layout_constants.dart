@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+
 /// Centralized spacing and layout values for consistent UI.
 /// Use from details_screen, explore_carousel, and other layout code.
 class LayoutConstants {
@@ -34,6 +35,13 @@ class LayoutConstants {
   // Dashboard layout (widescreen)
   static const double sidebarWidthExpanded = 230;
   static const double sidebarWidthCompact = 80;
+
+  /// The content inset beside the labelled rail of a wide desktop window:
+  /// its 12 dp margin, the rail and a 12 dp gutter.
+  static const double sidebarWidthLabelled = 12 + 188 + 12;
+
+  /// The window width from which a desktop gets the labelled rail.
+  static const double labelledRailMinWidth = 1100;
   static const double contentCardRadius = 24;
   static const double dashboardHeaderHeight = 56;
   static const double dashboardContentPadding = 24;
@@ -50,5 +58,4 @@ class LayoutConstants {
     final bottom = MediaQuery.paddingOf(context).bottom;
     return bottom > minimum ? bottom : minimum;
   }
-
 }

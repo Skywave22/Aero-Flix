@@ -3179,4 +3179,29 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get removeFromMyList => 'My list ನಿಂದ ತೆಗೆದುಹಾಕಿ';
+
+  @override
+  String get sourceCaption => 'ಮೂಲ';
+
+  @override
+  String get appearance => 'ತೋರಿಕೆ';
+
+  @override
+  String get settingsAccountsTitle => 'ಖಾತೆಗಳು ಮತ್ತು ಸೇವೆಗಳು';
+
+  @override
+  String get settingsAccountsSubtitle =>
+      'ಟ್ರ್ಯಾಕರ್‌ಗಳು, ಉಪಶೀರ್ಷಿಕೆಗಳು, ನೆಟ್‌ವರ್ಕ್ ಮತ್ತು ಡೌನ್‌ಲೋಡ್‌ಗಳು';
+
+  @override
+  String get settingsExtensionsSubtitle =>
+      'SkyStream, CloudStream, Stremio, Nuvio, Aniyomi, Vega ಮತ್ತು Seanime';
+
+  @override
+  String get settingsPlayerSubtitle =>
+      'ಡೀಫಾಲ್ಟ್ ಪ್ಲೇಯರ್, ಸನ್ನೆಗಳು, ಡಿಕೋಡಿಂಗ್ ಮತ್ತು ಗುಣಮಟ್ಟ';
+
+  @override
+  String get settingsExtensionsIntro =>
+      'AeroFlix ಪ್ಲೇ ಮಾಡುವ ಎಲ್ಲ ಬಗೆಯ ಮೂಲಗಳು ಇಲ್ಲಿವೆ. ಪ್ರತಿಯೊಂದನ್ನೂ ಇಲ್ಲೇ ಸ್ಥಾಪಿಸಿ ಮತ್ತು ನಿರ್ವಹಿಸಿ.';
 }

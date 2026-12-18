@@ -107,8 +107,13 @@ class SourcePill extends StatelessWidget {
     this.badge,
     this.focusNode,
     this.leading,
+    this.caption,
     this.height = 40,
   });
+
+  /// A quiet word before the name - "Source" - so the pill reads as the
+  /// switch it is: "Source  Netflix Mirror ▾".
+  final String? caption;
 
   /// 40 in a phone's app bar; the wide headers use 48.
   final double height;
@@ -135,10 +140,10 @@ class SourcePill extends StatelessWidget {
       child: Container(
         height: height,
         padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
+        // Material 3's tonal chip: the raised container, no outline.
         decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerHigh.withValues(alpha: 0.85),
+          color: colorScheme.surfaceContainerHigh.withValues(alpha: 0.92),
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: colorScheme.outlineVariant),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -160,6 +165,18 @@ class SourcePill extends StatelessWidget {
                   ),
             ),
             SizedBox(width: height > 40 ? 10 : 8),
+            if (caption != null) ...[
+              Text(
+                caption!,
+                maxLines: 1,
+                style: TextStyle(
+                  color: colorScheme.onSurfaceVariant,
+                  fontSize: height > 40 ? 14 : 12.5,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(width: 6),
+            ],
             Flexible(
               child: Text(
                 name,

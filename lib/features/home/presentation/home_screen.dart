@@ -197,6 +197,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             return Align(
               alignment: Alignment.centerLeft,
               child: SourcePill(
+                caption: l10n.sourceCaption,
                 name: activeProvider?.name ?? l10n.none,
                 onTap: () => _showProviderSelector(context, ref),
                 badge: isDebug

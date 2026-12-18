@@ -3160,4 +3160,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get removeFromMyList => 'My list से हटाएँ';
+
+  @override
+  String get sourceCaption => 'स्रोत';
+
+  @override
+  String get appearance => 'रूप-रंग';
+
+  @override
+  String get settingsAccountsTitle => 'खाते और सेवाएँ';
+
+  @override
+  String get settingsAccountsSubtitle => 'ट्रैकर, सबटाइटल, नेटवर्क और डाउनलोड';
+
+  @override
+  String get settingsExtensionsSubtitle =>
+      'SkyStream, CloudStream, Stremio, Nuvio, Aniyomi, Vega और Seanime';
+
+  @override
+  String get settingsPlayerSubtitle =>
+      'डिफ़ॉल्ट प्लेयर, जेस्चर, डिकोडिंग और क्वालिटी';
+
+  @override
+  String get settingsExtensionsIntro =>
+      'AeroFlix जिन-जिन तरह के स्रोतों से चलाता है, वे सब यहाँ हैं। हर एक को यहीं इंस्टॉल और मैनेज करें।';
 }

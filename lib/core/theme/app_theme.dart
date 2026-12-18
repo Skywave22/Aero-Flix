@@ -40,26 +40,27 @@ class AppTheme {
     });
   }
 
-  // Lime night: the dark palette. A blue-black, three raised graphite
-  // surfaces and one accent - an electric lime - for the things that act
-  // (Play, the selected tab, a selected chip). Text is a warm off-white.
-  // Everything else is neutral so the artwork stays the loudest thing on
-  // screen.
-  static const Color background = Color(0xFF0B0C10);
-  static const Color backgroundRaised = Color(0xFF0F1014);
-  static const Color surface = Color(0xFF141519);
-  static const Color surfaceHigh = Color(0xFF18191E);
-  static const Color surfaceHighest = Color(0xFF22232A);
+  // Material 3 night: the dark palette, a tonal ramp drawn from the lime
+  // seed. The neutrals carry a trace of olive, as Material You's do, so the
+  // page, the cards and the navigation read as one family with the accent.
+  // One accent - an electric lime - for the things that act (Play, the
+  // selected tab, a selected chip). Text is a warm off-white. Everything else
+  // stays quiet so the artwork is the loudest thing on screen.
+  static const Color background = Color(0xFF0F110C);
+  static const Color backgroundRaised = Color(0xFF151810);
+  static const Color surface = Color(0xFF1A1D15);
+  static const Color surfaceHigh = Color(0xFF21251B);
+  static const Color surfaceHighest = Color(0xFF2B3024);
   static const Color primary = Color(0xFFC7F24A); // lime
   static const Color secondary = Color(0xFFA3E635); // deeper lime
   static const Color tertiary = Color(0xFFE4FF8A); // pale lime
   /// Text and icons laid on the accent: 14.6:1 on [primary].
-  static const Color onAccent = Color(0xFF0B0C10);
+  static const Color onAccent = Color(0xFF10140A);
   static const Color error = Color(0xFFF87171);
-  static const Color onSurface = Color(0xFFF5F1E8);
-  static const Color textSecondary = Color(0xFFA6A8B0);
-  static const Color outline = Color(0xFF3A3C44);
-  static const Color outlineVariant = Color(0xFF26282F);
+  static const Color onSurface = Color(0xFFEFF1E6);
+  static const Color textSecondary = Color(0xFFB3B8A6);
+  static const Color outline = Color(0xFF474D3E);
+  static const Color outlineVariant = Color(0xFF30352A);
 
   /// The accent as a fill: pale lime into lime into a deeper lime. The
   /// primary action and the selected navigation item wear it; a flat
@@ -77,6 +78,7 @@ class AppTheme {
   static const Color lightSurfaceHighlight = Color(0xFFE6E8E0);
   static const Color lightTextPrimary = Color(0xFF121410);
   static const Color lightTextSecondary = Color(0xFF50534A);
+
   /// 4.6:1 on the scaffold, 5.0:1 on white.
   static const Color lightAccent = Color(0xFF4D7C0F);
 
@@ -112,7 +114,9 @@ class AppTheme {
       FilledButtonThemeData(style: ButtonStyle(side: AppFocus.buttonSide(cs)));
 
   static ElevatedButtonThemeData _elevatedButtonTheme(ColorScheme cs) =>
-      ElevatedButtonThemeData(style: ButtonStyle(side: AppFocus.buttonSide(cs)));
+      ElevatedButtonThemeData(
+        style: ButtonStyle(side: AppFocus.buttonSide(cs)),
+      );
 
   static TextButtonThemeData _textButtonTheme(ColorScheme cs) =>
       TextButtonThemeData(style: ButtonStyle(side: AppFocus.buttonSide(cs)));
@@ -226,7 +230,7 @@ class AppTheme {
     brightness: Brightness.dark,
     primary: primary,
     onPrimary: onAccent,
-    primaryContainer: Color(0xFF2E3A10),
+    primaryContainer: Color(0xFF34420F),
     onPrimaryContainer: Color(0xFFE4FF9E),
     secondary: secondary,
     onSecondary: onAccent,
@@ -245,7 +249,7 @@ class AppTheme {
     onSurfaceVariant: textSecondary,
     surfaceDim: background,
     surfaceBright: surfaceHighest,
-    surfaceContainerLowest: Color(0xFF07080B),
+    surfaceContainerLowest: Color(0xFF0A0C08),
     surfaceContainerLow: backgroundRaised,
     surfaceContainer: surface,
     surfaceContainerHigh: surfaceHigh,

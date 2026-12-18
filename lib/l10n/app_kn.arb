@@ -837,5 +837,12 @@
   "deleteCollection": "ಸಂಗ್ರಹ ಅಳಿಸಿ",
   "collectionEmptyHint": "ಇಲ್ಲಿ ಸೇರಿಸಲು My list ನಲ್ಲಿ ಶೀರ್ಷಿಕೆಯನ್ನು ದೀರ್ಘವಾಗಿ ಒತ್ತಿರಿ.",
   "create": "ರಚಿಸಿ",
-  "removeFromMyList": "My list ನಿಂದ ತೆಗೆದುಹಾಕಿ"
+  "removeFromMyList": "My list ನಿಂದ ತೆಗೆದುಹಾಕಿ",
+  "sourceCaption": "ಮೂಲ",
+  "appearance": "ತೋರಿಕೆ",
+  "settingsAccountsTitle": "ಖಾತೆಗಳು ಮತ್ತು ಸೇವೆಗಳು",
+  "settingsAccountsSubtitle": "ಟ್ರ್ಯಾಕರ್‌ಗಳು, ಉಪಶೀರ್ಷಿಕೆಗಳು, ನೆಟ್‌ವರ್ಕ್ ಮತ್ತು ಡೌನ್‌ಲೋಡ್‌ಗಳು",
+  "settingsExtensionsSubtitle": "SkyStream, CloudStream, Stremio, Nuvio, Aniyomi, Vega ಮತ್ತು Seanime",
+  "settingsPlayerSubtitle": "ಡೀಫಾಲ್ಟ್ ಪ್ಲೇಯರ್, ಸನ್ನೆಗಳು, ಡಿಕೋಡಿಂಗ್ ಮತ್ತು ಗುಣಮಟ್ಟ",
+  "settingsExtensionsIntro": "AeroFlix ಪ್ಲೇ ಮಾಡುವ ಎಲ್ಲ ಬಗೆಯ ಮೂಲಗಳು ಇಲ್ಲಿವೆ. ಪ್ರತಿಯೊಂದನ್ನೂ ಇಲ್ಲೇ ಸ್ಥಾಪಿಸಿ ಮತ್ತು ನಿರ್ವಹಿಸಿ."
 }

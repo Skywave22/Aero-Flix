@@ -7,6 +7,7 @@ import '../../../core/utils/layout_constants.dart';
 import '../../../core/theme/theme_provider.dart';
 
 import 'widgets/settings_widgets.dart';
+import 'settings_extensions_hub.dart';
 import 'widgets/settings_dialogs.dart';
 import 'full_screen_mode_provider.dart';
 import 'general_settings_provider.dart';
@@ -26,118 +27,100 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
 
+    if (initialCategory == kSettingsExtensionsCategory) {
+      return const SettingsExtensionsHub();
+    }
+
     final versionAsync = ref.watch(appVersionProvider);
     final themeMode = ref.watch(appThemeModeProvider);
     final generalSettings = ref.watch(generalSettingsProvider);
 
-    final isWide = MediaQuery.sizeOf(context).width >= 700;
-    // No app bar: the page's name is the headline at the top of the list,
-    // at display weight as Library's is, and scrolls away with it.
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 800),
-          child: FocusTraversalGroup(
-            policy: ReadingOrderTraversalPolicy(),
-            child: ListView(
-              // Vertical only. SettingsGroup already insets its title and its
-              // card by spacingMd, so a horizontal inset here would be paid
-              // for twice and the cards would sit further in than on the
-              // Accounts screen, which never added one.
-              padding: const EdgeInsets.symmetric(
-                vertical: LayoutConstants.spacingSm,
-              ).copyWith(bottom: LayoutConstants.shellBottomContentPadding(context)),
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    LayoutConstants.spacingMd,
-                    isWide ? 36 : 16,
-                    LayoutConstants.spacingMd,
-                    isWide ? 28 : 18,
-                  ),
-                  child: Text(
-                    l10n.settings,
-                    style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                      fontSize: isWide ? 56 : 36,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: isWide ? -1.8 : -1.1,
-                      height: 1.05,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                ),
-                _buildGeneralSettingsGroup(
-                  context,
-                  ref,
-                  l10n,
-                  themeMode,
-                  generalSettings,
-                ),
-                const SizedBox(height: LayoutConstants.spacingLg),
-                SettingsGroup(
-                  title: l10n.extensions,
-                  children: [
-                    SettingsTile(
-                      icon: Icons.extension_rounded,
-                      title: 'SkyStream Providers',
-                      subtitle: l10n.installRemoveProviders,
-                      onTap: () => const ExtensionsRoute().go(context),
-                    ),
-                    SettingsTile(
-                      icon: Icons.cloud_rounded,
-                      title: l10n.cloudStreamExtensions,
-                      isBeta: true,
-                      subtitle: l10n.cloudStreamExtensionsSubtitle,
-                      onTap: () => const CloudStreamRoute().go(context),
-                    ),
-                    SettingsTile(
-                      icon: Icons.extension_rounded,
-                      title: l10n.aniyomiExtensions,
-                      isBeta: true,
-                      subtitle: l10n.aniyomiExtensionsSubtitle,
-                      onTap: () => const AniyomiRoute().go(context),
-                    ),
-                    SettingsTile(
-                      icon: Icons.bolt_rounded,
-                      title: l10n.vegaProviders,
-                      isBeta: true,
-                      subtitle: l10n.vegaProvidersSubtitle,
-                      onTap: () => const VegaRoute().go(context),
-                    ),
-                    SettingsTile(
-                      icon: Icons.auto_awesome_rounded,
-                      title: l10n.seanimeExtensions,
-                      isBeta: true,
-                      subtitle: l10n.seanimeExtensionsSubtitle,
-                      onTap: () => const SeanimeRoute().go(context),
-                    ),
-                    SettingsTile(
-                      icon: Icons.hub_rounded,
-                      title: 'Nuvio Plugins',
-                      subtitle: 'Manage and configure Nuvio scrapers',
-                      onTap: () => const NuvioPluginsRoute().go(context),
-                    ),
-                    SettingsTile(
-                      icon: Icons.dashboard_customize_rounded,
-                      title: 'Stremio Add-ons',
-                      subtitle: 'Manage and discover installed add-ons',
-                      isLast: true,
-                      onTap: () => const AddonsRoute().go(context),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: LayoutConstants.spacingLg),
-                _buildAppDataSettingsGroup(context, ref, l10n),
-                const SizedBox(height: LayoutConstants.spacingLg),
-                _buildAboutSettingsGroup(context, l10n, versionAsync),
-              ],
+    // The page in StreamLah's order: who you are and what you play from
+    // first, then how it plays, how the app looks, its data, and about.
+    return SettingsPageScaffold(
+      title: l10n.settings,
+      children: [
+        SettingsGroup(
+          title: l10n.accounts,
+          children: [
+            SettingsTile(
+              icon: Icons.manage_accounts_rounded,
+              iconColor: const Color(0xFF60A5FA),
+              title: l10n.settingsAccountsTitle,
+              subtitle: l10n.settingsAccountsSubtitle,
+              isLast: true,
+              onTap: () => const AccountSettingsRoute().go(context),
             ),
+          ],
+        ),
+        const SizedBox(height: LayoutConstants.spacingLg),
+        SettingsGroup(
+          title: l10n.extensions,
+          children: [
+            SettingsTile(
+              icon: Icons.extension_rounded,
+              iconColor: const Color(0xFF4ADE80),
+              title: l10n.manageExtensions,
+              subtitle: l10n.settingsExtensionsSubtitle,
+              isLast: true,
+              onTap: () =>
+                  const SettingsRoute(category: kSettingsExtensionsCategory)
+                      .push<void>(context),
+            ),
+          ],
+        ),
+        const SizedBox(height: LayoutConstants.spacingLg),
+        _buildWatchingSettingsGroup(context, ref, l10n, generalSettings),
+        const SizedBox(height: LayoutConstants.spacingLg),
+        _buildGeneralSettingsGroup(
+          context,
+          ref,
+          l10n,
+          themeMode,
+          generalSettings,
+        ),
+        const SizedBox(height: LayoutConstants.spacingLg),
+        _buildAppDataSettingsGroup(context, ref, l10n),
+        const SizedBox(height: LayoutConstants.spacingLg),
+        _buildAboutSettingsGroup(context, l10n, versionAsync),
+      ],
+    );
+  }
+
+  Widget _buildWatchingSettingsGroup(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    GeneralSettings generalSettings,
+  ) {
+    return SettingsGroup(
+      title: l10n.watching,
+      children: [
+        SettingsTile(
+          icon: Icons.play_circle_outline_rounded,
+          iconColor: const Color(0xFFF87171),
+          title: l10n.player,
+          subtitle: l10n.settingsPlayerSubtitle,
+          onTap: () => const PlayerSettingsRoute().go(context),
+        ),
+        SettingsTile(
+          icon: Icons.history_rounded,
+          title: l10n.recordWatchHistory,
+          subtitle: generalSettings.watchHistoryEnabled
+              ? l10n.enabled
+              : l10n.disabled,
+          isLast: true,
+          trailing: Switch(
+            value: generalSettings.watchHistoryEnabled,
+            onChanged: (val) => ref
+                .read(generalSettingsProvider.notifier)
+                .setWatchHistoryEnabled(val),
           ),
+          onTap: () => ref
+              .read(generalSettingsProvider.notifier)
+              .setWatchHistoryEnabled(!generalSettings.watchHistoryEnabled),
         ),
-        ),
-      ),
+      ],
     );
   }
 
@@ -150,7 +133,7 @@ class SettingsScreen extends ConsumerWidget {
   ) {
     final fullScreenModeEnabled = ref.watch(fullScreenModeProvider);
     return SettingsGroup(
-      title: l10n.general,
+      title: l10n.appearance,
       children: [
         SettingsTile(
           icon: Icons.dark_mode_rounded,
@@ -178,24 +161,9 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ),
         SettingsTile(
-          icon: Icons.history_rounded,
-          title: l10n.recordWatchHistory,
-          subtitle: generalSettings.watchHistoryEnabled
-              ? l10n.enabled
-              : l10n.disabled,
-          trailing: Switch(
-            value: generalSettings.watchHistoryEnabled,
-            onChanged: (val) => ref
-                .read(generalSettingsProvider.notifier)
-                .setWatchHistoryEnabled(val),
-          ),
-          onTap: () => ref
-              .read(generalSettingsProvider.notifier)
-              .setWatchHistoryEnabled(!generalSettings.watchHistoryEnabled),
-        ),
-        SettingsTile(
           icon: Icons.title_rounded,
           title: l10n.titlePosition,
+          isLast: !_supportsFullScreenMode(context),
           subtitle: getTitlePositionLabel(generalSettings.titlePosition, l10n),
           onTap: () => showTitlePositionDialog(
             context,
@@ -211,6 +179,7 @@ class SettingsScreen extends ConsumerWidget {
             icon: Icons.tv_rounded,
             title: l10n.fullScreenMode,
             subtitle: l10n.fullScreenModeSubtitle,
+            isLast: true,
             trailing: Switch(
               value: fullScreenModeEnabled,
               onChanged: (val) =>
@@ -220,19 +189,6 @@ class SettingsScreen extends ConsumerWidget {
                 .read(fullScreenModeProvider.notifier)
                 .setEnabled(!fullScreenModeEnabled),
           ),
-        SettingsTile(
-          icon: Icons.play_circle_outline_rounded,
-          title: l10n.player,
-          subtitle: 'Default player, gestures, decoding & quality',
-          onTap: () => const PlayerSettingsRoute().go(context),
-        ),
-        SettingsTile(
-          icon: Icons.manage_accounts_rounded,
-          title: '${l10n.accounts}, ${l10n.network} & ${l10n.downloads}',
-          subtitle: 'Subtitles, tracking, network, DNS & downloads',
-          isLast: true,
-          onTap: () => const AccountSettingsRoute().go(context),
-        ),
       ],
     );
   }

@@ -12,6 +12,7 @@ import 'package:aeroflix/shared/widgets/app_sidebar.dart';
 import 'package:aeroflix/shared/widgets/app_brand_mark.dart';
 
 import 'package:aeroflix/l10n/generated/app_localizations.dart';
+
 import '../../features/settings/presentation/general_settings_provider.dart';
 import 'loading_indicator.dart';
 
@@ -258,6 +259,13 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
         );
 
         if (profile.isTv || context.isTabletOrLarger) {
+          // A desktop window with room for it gets the always-open rail with
+          // names; a tablet, a narrow window and a television the compact
+          // one, which opens for a pointer or a remote.
+          final labelledRail =
+              !profile.isTv &&
+              MediaQuery.sizeOf(context).width >=
+                  LayoutConstants.labelledRailMinWidth;
           return PopScope(
             canPop: false,
             onPopInvokedWithResult: (didPop, result) {
@@ -322,8 +330,10 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                           // Content in its own traversal group, positioned first (bottom layer)
                           Positioned.fill(
                             child: Padding(
-                              padding: const EdgeInsets.only(
-                                left: LayoutConstants.sidebarWidthCompact,
+                              padding: EdgeInsets.only(
+                                left: labelledRail
+                                    ? LayoutConstants.sidebarWidthLabelled
+                                    : LayoutConstants.sidebarWidthCompact,
                               ),
                               child: FocusTraversalGroup(
                                 policy: WidgetOrderTraversalPolicy(),
@@ -339,7 +349,8 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                           // The mark heads the rail's column, as a launcher's
                           // icon heads its window - where there is room above
                           // the centred rail for it.
-                          if (MediaQuery.sizeOf(context).height >= 560)
+                          if (!labelledRail &&
+                              MediaQuery.sizeOf(context).height >= 560)
                             const Positioned(
                               left: 8,
                               top: 18,
@@ -362,6 +373,7 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                                 onItemTapped: (int index) =>
                                     _onItemTapped(index, context),
                                 focusNodes: _sidebarNodes,
+                                labelled: labelledRail,
                               ),
                             ),
                           ),

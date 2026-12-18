@@ -47,8 +47,9 @@ class DashboardHeaderBar extends ConsumerWidget {
         children: [
           Flexible(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 280),
+              constraints: const BoxConstraints(maxWidth: 340),
               child: SourcePill(
+                caption: l10n.sourceCaption,
                 name: activeProvider?.name ?? l10n.none,
                 height: controlSize,
                 onTap: onShowProviderSelector,

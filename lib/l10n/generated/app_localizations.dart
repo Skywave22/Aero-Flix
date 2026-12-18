@@ -5315,6 +5315,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove from My list'**
   String get removeFromMyList;
+
+  /// Label before the name of the source being browsed, as in 'Source: Netflix Mirror'
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get sourceCaption;
+
+  /// Settings section for theme, language and layout
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// Settings row that opens trackers, subtitles, network and downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts & services'**
+  String get settingsAccountsTitle;
+
+  /// Subtitle of the Accounts & services row
+  ///
+  /// In en, this message translates to:
+  /// **'Trackers, subtitles, network and downloads'**
+  String get settingsAccountsSubtitle;
+
+  /// Subtitle of the Extensions row in Settings, naming every kind of extension
+  ///
+  /// In en, this message translates to:
+  /// **'SkyStream, CloudStream, Stremio, Nuvio, Aniyomi, Vega and Seanime'**
+  String get settingsExtensionsSubtitle;
+
+  /// Subtitle of the Player row in Settings
+  ///
+  /// In en, this message translates to:
+  /// **'Default player, gestures, decoding and quality'**
+  String get settingsPlayerSubtitle;
+
+  /// Line under the Extensions page title
+  ///
+  /// In en, this message translates to:
+  /// **'Every kind of source AeroFlix plays from. Install and manage each one here.'**
+  String get settingsExtensionsIntro;
 }
 
 class _AppLocalizationsDelegate

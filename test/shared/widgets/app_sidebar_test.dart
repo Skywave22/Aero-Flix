@@ -79,15 +79,14 @@ void main() {
     expect(_labelShows(tester), isFalse);
   });
 
-  testWidgets('a key steering focus opens the rail', (
-    tester,
-  ) async {
+  testWidgets('a key steering focus opens the rail', (tester) async {
     final nodes = await _pump(tester);
     nodes.first.requestFocus();
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
-    expect(nodes[1].hasFocus, isTrue);
+    // Down goes in the viewer's order: Explore (branch 2) follows Home.
+    expect(nodes[2].hasFocus, isTrue);
     expect(_open(tester), isTrue);
     expect(_labelShows(tester), isTrue);
   });
@@ -107,7 +106,8 @@ void main() {
     await _pump(tester);
     await tester.tap(find.byIcon(Icons.explore_outlined));
     await tester.pumpAndSettle();
-    final scheme = Theme.of(tester.element(find.byType(AppSidebar))).colorScheme;
+    final scheme = Theme.of(tester.element(find.byType(AppSidebar)))
+        .colorScheme;
     // The selected item's icon is filled and laid on the accent.
     expect(
       tester.widget<Icon>(find.byIcon(Icons.explore)).color,
@@ -117,5 +117,58 @@ void main() {
       tester.widget<Icon>(find.byIcon(Icons.home_outlined)).color,
       scheme.onSurfaceVariant,
     );
+  });
+
+  testWidgets('a wide desktop window gets the labelled rail: always open, '
+      'names beside the icons, in the viewer\'s order', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final nodes = List.generate(
+      kSidebarDestinationCount,
+      (i) => FocusNode(debugLabel: 'rail $i'),
+    );
+    addTearDown(() {
+      for (final node in nodes) {
+        node.dispose();
+      }
+    });
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.centerLeft,
+              child: AppSidebar(
+                currentIndex: 0,
+                onItemTapped: (_) {},
+                focusNodes: nodes,
+                labelled: true,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSize(find.byKey(kSidebarRailKey)).width,
+      AppSidebar.labelledWidth,
+    );
+    final l10n = AppLocalizations.of(tester.element(find.byType(AppSidebar)))!;
+    final tops = [
+      for (final label in [
+        l10n.home,
+        l10n.explore,
+        l10n.search,
+        l10n.library,
+        l10n.settings,
+      ])
+        tester.getCenter(find.text(label)).dy,
+    ];
+    expect(tops, [...tops]..sort(), reason: 'top to bottom in that order');
+    expect(_labelShows(tester), isTrue);
   });
 }

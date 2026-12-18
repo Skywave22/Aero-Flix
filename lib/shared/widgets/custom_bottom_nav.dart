@@ -1,19 +1,79 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
 import '../focus/app_focus.dart';
 
-/// The phone's navigation: a pill floating above the bottom edge.
+/// One place in the app's navigation, shared by the phone's bar and the
+/// rail of a tablet, desktop or television so the two can never disagree on
+/// what the app's places are or the order they come in.
 ///
-/// Five icons at a thumb's reach, the current page a solid accent disc. The
-/// labels are the tabs' tooltips and their names to a screen reader; on a
-/// 360 dp screen five labels would only ever be truncated. The page scrolls
-/// on under the pill and shows around it, which is what makes it float.
+/// [branch] is the shell branch the destination opens (the router's order:
+/// Home 0, Search 1, Explore 2, Library 3, Settings 4). The order of
+/// [appDestinations] is the order the viewer sees, which is not the same:
+/// finding things comes before keeping them, as in StreamLah and Google TV -
+/// Home, Explore, Search, Library - with Settings last.
+class AppDestination {
+  final int branch;
+  final IconData icon;
+  final IconData selectedIcon;
+  final String Function(AppLocalizations l10n) label;
+
+  const AppDestination({
+    required this.branch,
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+  });
+}
+
+/// The app's places in the order the viewer sees them.
+final List<AppDestination> appDestinations = [
+  AppDestination(
+    branch: 0,
+    icon: Icons.home_outlined,
+    selectedIcon: Icons.home_rounded,
+    label: (l10n) => l10n.home,
+  ),
+  AppDestination(
+    branch: 2,
+    icon: Icons.explore_outlined,
+    selectedIcon: Icons.explore,
+    label: (l10n) => l10n.explore,
+  ),
+  AppDestination(
+    branch: 1,
+    icon: Icons.search_rounded,
+    selectedIcon: Icons.saved_search_rounded,
+    label: (l10n) => l10n.search,
+  ),
+  AppDestination(
+    branch: 3,
+    icon: Icons.video_library_outlined,
+    selectedIcon: Icons.video_library_rounded,
+    label: (l10n) => l10n.library,
+  ),
+  AppDestination(
+    branch: 4,
+    icon: Icons.settings_outlined,
+    selectedIcon: Icons.settings,
+    label: (l10n) => l10n.settings,
+  ),
+];
+
+/// The phone's navigation: a Material 3 navigation bar on a rounded tonal
+/// card floating just above the bottom edge.
+///
+/// Every destination is an icon over its name. The current one wears
+/// Material 3's pill indicator in the accent, its icon filled and its name in
+/// the accent too, so the page you are on is read from across the room and
+/// not from the icon alone. The page scrolls on under the bar and shows
+/// around it, which is what makes it float.
 class CustomBottomNavBar extends StatelessWidget {
+  /// The shell branch on screen (see [AppDestination.branch]).
   final int currentIndex;
+
+  /// Called with the branch of the destination that was tapped.
   final void Function(int) onTap;
 
   const CustomBottomNavBar({
@@ -22,111 +82,70 @@ class CustomBottomNavBar extends StatelessWidget {
     required this.onTap,
   });
 
-  /// The pill's own height.
-  static const double barHeight = 64;
+  /// The bar's own height.
+  static const double barHeight = 72;
 
-  /// The clear space between the pill and the system gesture inset.
-  static const double bottomGap = 12;
+  /// The clear space between the bar and the system gesture inset.
+  static const double bottomGap = 10;
 
   /// What the bar takes from the page above the system gesture inset: the
-  /// shell pads its content by this so the last row clears the pill.
+  /// shell pads its content by this so the last row clears the bar.
   static const double height = barHeight + bottomGap;
 
-  /// The pill stops growing here, so a phone in landscape or a narrow desktop
-  /// window keeps the icons together rather than spread edge to edge.
-  static const double _maxWidth = 440;
+  /// The bar stops growing here, so a phone in landscape or a narrow desktop
+  /// window keeps the destinations together rather than spread edge to edge.
+  static const double _maxWidth = 520;
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
-    final destinations = <_BottomNavDestination>[
-      _BottomNavDestination(
-        icon: Icons.home_outlined,
-        selectedIcon: Icons.home_rounded,
-        label: localizations.home,
-      ),
-      _BottomNavDestination(
-        icon: Icons.search_rounded,
-        selectedIcon: Icons.search_rounded,
-        label: localizations.search,
-      ),
-      _BottomNavDestination(
-        icon: Icons.explore_outlined,
-        selectedIcon: Icons.explore,
-        label: localizations.explore,
-      ),
-      _BottomNavDestination(
-        icon: Icons.bookmark_border_rounded,
-        selectedIcon: Icons.bookmark_rounded,
-        label: localizations.library,
-      ),
-      _BottomNavDestination(
-        icon: Icons.settings_outlined,
-        selectedIcon: Icons.settings,
-        label: localizations.settings,
-      ),
-    ];
-
+    final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
-    final shape = BorderRadius.circular(barHeight / 2);
+    final shape = BorderRadius.circular(28);
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, bottomInset + bottomGap),
+      padding: EdgeInsets.fromLTRB(12, 0, 12, bottomInset + bottomGap),
       child: Center(
         heightFactor: 1,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: _maxWidth),
           child: DecoratedBox(
-            // The shadow outside the clip, so it lifts the pill off the page.
             decoration: BoxDecoration(
+              // Opaque: Material 3's bar is a surface, not a pane of glass,
+              // and over the brightest poster the names still read.
+              color: colorScheme.surfaceContainer,
               borderRadius: shape,
+              border: Border.all(color: colorScheme.outlineVariant),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.45),
+                  color: Colors.black.withValues(alpha: 0.4),
                   blurRadius: 24,
                   offset: const Offset(0, 8),
                 ),
               ],
             ),
-            child: ClipRRect(
-              borderRadius: shape,
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    // Nearly opaque: over the brightest poster the unselected
-                    // icons still clear 3:1 (WCAG 1.4.11); the blur is for
-                    // the edge.
-                    color: colorScheme.surfaceContainerLow.withValues(
-                      alpha: 0.92,
-                    ),
-                    borderRadius: shape,
-                    border: Border.all(color: colorScheme.outlineVariant),
-                  ),
-                  child: SizedBox(
-                    height: barHeight,
-                    child: Material(
-                      type: MaterialType.transparency,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: Row(
-                          children: [
-                            for (final (i, d) in destinations.indexed)
-                              Expanded(
-                                child: _NavTabCell(
-                                  destination: d,
-                                  isSelected: i == currentIndex,
-                                  onTap: () {
-                                    HapticFeedback.selectionClick();
-                                    onTap(i);
-                                  },
-                                ),
-                              ),
-                          ],
+            child: SizedBox(
+              height: barHeight,
+              child: Material(
+                type: MaterialType.transparency,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Row(
+                    children: [
+                      for (final d in appDestinations)
+                        Expanded(
+                          child: _NavTabCell(
+                            icon: d.icon,
+                            selectedIcon: d.selectedIcon,
+                            label: d.label(l10n),
+                            isSelected: d.branch == currentIndex,
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              onTap(d.branch);
+                            },
+                          ),
                         ),
-                      ),
-                    ),
+                    ],
                   ),
                 ),
               ),
@@ -139,12 +158,16 @@ class CustomBottomNavBar extends StatelessWidget {
 }
 
 class _NavTabCell extends StatefulWidget {
-  final _BottomNavDestination destination;
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
   final bool isSelected;
   final VoidCallback onTap;
 
   const _NavTabCell({
-    required this.destination,
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
     required this.isSelected,
     required this.onTap,
   });
@@ -156,85 +179,74 @@ class _NavTabCell extends StatefulWidget {
 class _NavTabCellState extends State<_NavTabCell> {
   bool _isFocused = false;
 
-  /// The disc: the pill's height less a 4 dp margin top and bottom.
-  static const double _size = 52;
+  /// Material 3's active indicator: a 56 x 32 pill around the icon.
+  static const double _pillWidth = 56;
+  static const double _pillHeight = 32;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = Theme.of(context).colorScheme;
     final selected = widget.isSelected;
-    final foreground = selected
-        ? colorScheme.onPrimary
-        : colorScheme.onSurfaceVariant;
+    final showFocus = showFocusIndicator(context, _isFocused);
 
     return Semantics(
       button: true,
       selected: selected,
-      label: widget.destination.label,
+      label: widget.label,
       excludeSemantics: true,
-      child: Tooltip(
-        message: widget.destination.label,
-        excludeFromSemantics: true,
-        child: Center(
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            width: _size,
-            height: _size,
-            decoration: BoxDecoration(
-              color: selected ? colorScheme.primary : Colors.transparent,
-              shape: BoxShape.circle,
-              boxShadow: selected && isDark
-                  ? [
-                      BoxShadow(
-                        color: colorScheme.primary.withValues(alpha: 0.3),
-                        blurRadius: 16,
-                      ),
-                    ]
-                  : null,
-              // The ring, and not a colour: the selected tab is already in
-              // the accent, so focus there would otherwise show nothing at
-              // all. A neutral ring, and none of it on a phone being tapped.
-              border: AppFocus.border(
-                context,
-                focused: showFocusIndicator(context, _isFocused),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        focusColor: Colors.transparent,
+        hoverColor: colorScheme.onSurface.withValues(alpha: 0.06),
+        splashFactory: NoSplash.splashFactory,
+        onFocusChange: (focused) => setState(() => _isFocused = focused),
+        onTap: widget.onTap,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 260),
+              curve: Curves.easeOutBack,
+              width: selected ? _pillWidth : _pillHeight + 8,
+              height: _pillHeight,
+              decoration: BoxDecoration(
+                color: selected ? colorScheme.primary : Colors.transparent,
+                borderRadius: BorderRadius.circular(_pillHeight / 2),
+                // The ring, and not a colour: the selected tab is already in
+                // the accent, so focus there would otherwise show nothing at
+                // all. A neutral ring, and none of it on a phone being tapped.
+                border: AppFocus.border(context, focused: showFocus),
+              ),
+              child: Icon(
+                selected ? widget.selectedIcon : widget.icon,
+                color: selected
+                    ? colorScheme.onPrimary
+                    : colorScheme.onSurfaceVariant,
+                size: 22,
               ),
             ),
-            // The ink's own focus, so a tab is one stop for the keyboard.
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              focusColor: Colors.transparent,
-              hoverColor: colorScheme.onSurface.withValues(alpha: 0.08),
-              splashFactory: NoSplash.splashFactory,
-              onFocusChange: (focused) => setState(() => _isFocused = focused),
-              onTap: widget.onTap,
-              child: Center(
-                child: Icon(
-                  selected
-                      ? widget.destination.selectedIcon
-                      : widget.destination.icon,
-                  color: foreground,
-                  size: 24,
+            const SizedBox(height: 4),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Text(
+                widget.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  height: 1.2,
+                  letterSpacing: 0.1,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected
+                      ? colorScheme.primary
+                      : colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
-}
-
-class _BottomNavDestination {
-  final IconData icon;
-  final IconData selectedIcon;
-  final String label;
-
-  const _BottomNavDestination({
-    required this.icon,
-    required this.selectedIcon,
-    required this.label,
-  });
 }

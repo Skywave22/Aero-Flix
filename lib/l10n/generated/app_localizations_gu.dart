@@ -3167,4 +3167,29 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get removeFromMyList => 'Remove from My list';
+
+  @override
+  String get sourceCaption => 'Source';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get settingsAccountsTitle => 'Accounts & services';
+
+  @override
+  String get settingsAccountsSubtitle =>
+      'Trackers, subtitles, network and downloads';
+
+  @override
+  String get settingsExtensionsSubtitle =>
+      'SkyStream, CloudStream, Stremio, Nuvio, Aniyomi, Vega and Seanime';
+
+  @override
+  String get settingsPlayerSubtitle =>
+      'Default player, gestures, decoding and quality';
+
+  @override
+  String get settingsExtensionsIntro =>
+      'Every kind of source AeroFlix plays from. Install and manage each one here.';
 }

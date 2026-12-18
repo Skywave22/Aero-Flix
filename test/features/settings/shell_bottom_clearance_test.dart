@@ -29,6 +29,7 @@ import 'package:aeroflix/features/settings/presentation/developer_options_screen
 import 'package:aeroflix/features/settings/presentation/general_settings_provider.dart';
 import 'package:aeroflix/features/settings/presentation/player_settings_provider.dart';
 import 'package:aeroflix/features/settings/presentation/player_settings_screen.dart';
+import 'package:aeroflix/features/settings/presentation/settings_extensions_hub.dart';
 import 'package:aeroflix/features/settings/presentation/settings_screen.dart';
 import 'package:aeroflix/features/tracking/presentation/tracking_auth_provider.dart';
 import 'package:aeroflix/l10n/generated/app_localizations.dart';
@@ -161,6 +162,9 @@ void main() {
   // are hosted by whoever embeds them and are not the case on screen here.
   final screens = <String, Widget>{
     'Settings': const SettingsScreen(),
+    'Settings -> Extensions': const SettingsScreen(
+      initialCategory: kSettingsExtensionsCategory,
+    ),
     'Player settings': const PlayerSettingsScreen(),
     'Accounts, Network & Downloads': const AccountSettingsScreen(),
     'Developer options': const DeveloperOptionsScreen(),
