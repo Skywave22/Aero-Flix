@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:aeroflix/shared/widgets/aero_controls.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -90,7 +91,7 @@ class _AniyomiExtensionPageState extends ConsumerState<AniyomiExtensionPage> {
               },
             ),
           ],
-          bottom: TabBar(
+          bottom: AeroTabBar(
             tabs: [
               Tab(text: l10n.installed),
               Tab(text: l10n.repositories),

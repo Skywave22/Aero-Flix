@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:aeroflix/shared/widgets/hero_placeholders.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/anilist_explore_provider.dart';
@@ -48,7 +49,7 @@ class _AnilistExploreScreenState extends ConsumerState<AnilistExploreScreen> {
             return switch (heroAnimeAsync) {
               AsyncData(:final value) =>
                 value.isEmpty
-                    ? const SizedBox.shrink()
+                    ? const HeroAbsentSpacer()
                     : ExploreCarousel(
                         movies: value,
                         scrollController: widget.scrollController,

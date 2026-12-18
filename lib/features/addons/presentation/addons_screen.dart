@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'package:aeroflix/shared/widgets/aero_controls.dart';
+
+import 'package:aeroflix/shared/widgets/hero_placeholders.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -49,8 +52,7 @@ class AddonsScreen extends ConsumerWidget {
         initialIndex: initialTab.clamp(0, 1),
         child: Column(
           children: [
-            TabBar(
-              indicatorSize: TabBarIndicatorSize.label,
+            AeroTabBar(
               tabs: [
                 Tab(text: l10n.installed),
                 const Tab(text: 'Discover'),
@@ -104,28 +106,11 @@ class AddonsScreen extends ConsumerWidget {
             ),
             title: const Text('Stremio Add-ons'),
             bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(48),
+              preferredSize: const Size.fromHeight(68),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 800),
-                  child: TabBar(
-                    indicatorSize: TabBarIndicatorSize.label,
-                    indicatorWeight: 3,
-                    labelStyle: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                    ),
-                    unselectedLabelStyle: const TextStyle(
-                      fontWeight: FontWeight.w500,
-                      fontSize: 15,
-                    ),
-                    labelColor: Theme.of(tabContext).colorScheme.primary,
-                    unselectedLabelColor: Theme.of(tabContext)
-                        .colorScheme
-                        .onSurfaceVariant,
-                    indicatorColor: Theme.of(tabContext).colorScheme.primary,
-                    dividerColor: Theme.of(tabContext).dividerColor
-                        .withValues(alpha: 0.2),
+                  child: AeroTabBar(
                     tabs: [
                       Tab(text: l10n.installed),
                       const Tab(text: 'Discover'),
@@ -436,10 +421,10 @@ class _CatalogCarouselSection extends ConsumerWidget {
 
     return itemsAsync.when(
       loading: () => _buildCarouselShimmer(context),
-      error: (_, _) => const SizedBox.shrink(),
+      error: (_, _) => const HeroAbsentSpacer(),
       data: (result) {
         if (result.failed || result.items.isEmpty) {
-          return const SizedBox.shrink();
+          return const HeroAbsentSpacer();
         }
         final heroItems = result.items
             .where(
@@ -449,7 +434,7 @@ class _CatalogCarouselSection extends ConsumerWidget {
             )
             .take(7)
             .toList();
-        if (heroItems.isEmpty) return const SizedBox.shrink();
+        if (heroItems.isEmpty) return const HeroAbsentSpacer();
 
         final mediaList = heroItems.map((e) => e.toMultimediaItem()).toList();
         final previewMap = {for (final item in heroItems) item.id: item};
@@ -775,9 +760,7 @@ class _DiscoverTabState extends ConsumerState<_DiscoverTab> {
         SnackBar(content: Text('Installed ${entry.manifest.name}')),
       );
     } catch (error) {
-      messenger.showSnackBar(
-        SnackBar(content: Text('Install failed: $error')),
-      );
+      messenger.showSnackBar(SnackBar(content: Text('Install failed: $error')));
     }
   }
 
@@ -801,7 +784,8 @@ class _DiscoverTabState extends ConsumerState<_DiscoverTab> {
           return _DiscoverProblem(
             icon: Icons.travel_explore_rounded,
             title: 'Directory unavailable',
-            message: 'You can still paste a manifest URL in the "My add-ons" '
+            message:
+                'You can still paste a manifest URL in the "My add-ons" '
                 'tab.',
             onRetry: _refresh,
           );
@@ -906,8 +890,7 @@ class _CommunityAddonTile extends StatelessWidget {
     required this.onInstall,
   });
 
-  bool get _needsSetup =>
-      entry.manifest.behaviorHints.configurationRequired;
+  bool get _needsSetup => entry.manifest.behaviorHints.configurationRequired;
 
   String get _configureUrl {
     final base = AddonTransport.baseUrl(entry.transportUrl);
@@ -938,8 +921,7 @@ class _CommunityAddonTile extends StatelessWidget {
                   height: 38,
                   fit: BoxFit.cover,
                   memCacheWidth: 96,
-                  errorWidget: (_, _, _) =>
-                      const Icon(Icons.extension_rounded),
+                  errorWidget: (_, _, _) => const Icon(Icons.extension_rounded),
                 ),
               )
             : const Icon(Icons.extension_rounded),

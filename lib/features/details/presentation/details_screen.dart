@@ -17,9 +17,6 @@ import 'package:aeroflix/core/utils/responsive_breakpoints.dart';
 
 import 'package:aeroflix/shared/widgets/aero_controls.dart';
 
-import '../../library/presentation/library_provider.dart';
-import '../../library/presentation/library_state.dart';
-
 import 'details_controller.dart';
 import "widgets/details_layout_widgets.dart";
 import "widgets/details_desktop_hero.dart";
@@ -104,14 +101,6 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
             .handlePlayPress(context, item);
       });
     });
-    final isBookmarked = ref.watch(
-      libraryProvider.select(
-        (state) =>
-            state is LibrarySuccess &&
-            state.items.any((i) => i.url == widget.item.url),
-      ),
-    );
-    final libraryNotifier = ref.read(libraryProvider.notifier);
     final isLarge = context.isTabletOrLarger;
 
     final detailsAsync = ref.watch(
@@ -137,8 +126,6 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
         details,
         detailsAsync,
         isMovie,
-        isBookmarked,
-        libraryNotifier,
         l10n,
         selectedEpisodeCount,
       );
@@ -242,7 +229,8 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
                 ],
               ),
             ),
-            // Mobile: back/bookmark excluded from D-pad traversal.
+            // Mobile: back excluded from D-pad traversal. My list sits with
+            // Play, in the page.
             // Users navigate back via hardware Back key on TV remotes.
             leading: Focus(
               descendantsAreTraversable: false,
@@ -255,29 +243,6 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
                 ),
               ),
             ),
-            actions: [
-              Focus(
-                descendantsAreTraversable: false,
-                child: GlassCircleButton(
-                  icon: isBookmarked
-                      ? Icons.bookmark_rounded
-                      : Icons.bookmark_border_rounded,
-                  size: 40,
-                  iconColor: isBookmarked
-                      ? Theme.of(context).colorScheme.primary
-                      : null,
-                  tooltip: l10n.bookmarks,
-                  onTap: () {
-                    if (isBookmarked) {
-                      libraryNotifier.removeItem(item.url);
-                    } else {
-                      libraryNotifier.addItem(item);
-                    }
-                  },
-                ),
-              ),
-              const SizedBox(width: 12),
-            ],
           ),
           ..._buildMobileSlivers(
             context,
@@ -445,8 +410,6 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
     MultimediaItem? details,
     AsyncValue<MultimediaItem?> detailsState,
     bool isMovie,
-    bool isBookmarked,
-    dynamic libraryNotifier,
     AppLocalizations l10n,
     int selectedEpisodeCount,
   ) {
@@ -467,26 +430,6 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
             onTap: () => context.pop(),
           ),
         ),
-        actions: [
-          // Bookmark — D-pad reachable
-          GlassCircleButton(
-            icon: isBookmarked
-                ? Icons.bookmark_rounded
-                : Icons.bookmark_border_rounded,
-            iconColor: isBookmarked
-                ? Theme.of(context).colorScheme.primary
-                : null,
-            tooltip: l10n.bookmarks,
-            onTap: () {
-              if (isBookmarked) {
-                libraryNotifier.removeItem(item.url);
-              } else {
-                libraryNotifier.addItem(item);
-              }
-            },
-          ),
-          const SizedBox(width: 16),
-        ],
       ),
       body: DetailsDesktopHero(
         displayItem: item,
@@ -591,76 +534,24 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Hero(
-                    tag: 'poster_${item.url}',
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: CachedNetworkImage(
-                        imageUrl:
-                            AppImageFallbacks.poster(
-                              item.posterUrl,
-                              label: item.title,
-                            ) ??
-                            '',
-                        httpHeaders: artworkHeaders(item),
-                        memCacheWidth: ImageUtils.thumbDecodeWidth(context, 100),
-                        width: 100,
-                        height: 150,
-                        fit: BoxFit.cover,
-                        errorWidget: (_, _, _) =>
-                            ThumbnailErrorPlaceholder(label: item.title),
-                      ),
-                    ),
+              // The title as the page's headline, heavy and large, the
+              // artwork above it - no poster beside it to squeeze it.
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onLongPress: () => _copyAnimeTitle(context, item.title),
+                child: Text(
+                  item.title,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
+                    fontSize: 34,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -1,
+                    height: 1.08,
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onLongPress: () =>
-                              _copyAnimeTitle(context, item.title),
-                          child: item.logoUrl != null
-                              ? CachedNetworkImage(
-                                  imageUrl: item.logoUrl!,
-                                  httpHeaders: artworkHeaders(item),
-                                  height: 50,
-                                  fit: BoxFit.contain,
-                                  alignment: Alignment.centerLeft,
-                                  errorWidget: (_, _, _) => Text(
-                                    item.title,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .headlineSmall
-                                        ?.copyWith(fontWeight: FontWeight.bold),
-                                  ),
-                                )
-                              : Text(
-                                  item.title,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headlineMedium
-                                      ?.copyWith(
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: -0.5,
-                                        height: 1.1,
-                                      ),
-                                ),
-                        ),
-                        const SizedBox(height: 8),
-                        MetadataBar(
-                          item: item,
-                          isLoading: detailsState is AsyncLoading,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                ),
               ),
+              const SizedBox(height: 10),
+              MetadataBar(item: item, isLoading: detailsState is AsyncLoading),
               const SizedBox(height: 24),
               // Nothing to play yet: CloudStream hides Play there too.
               if (item.comingSoon)
@@ -670,18 +561,13 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
                   item: widget.item,
                   details: details,
                   itemUrl: widget.item.url,
+                  listButton: DetailsListButton(item: item),
                 ),
               if (nextAiringAhead(item)) ...[
                 const SizedBox(height: 16),
                 NextAiringWidget(nextAiring: item.nextAiring!),
               ],
-              const SizedBox(height: 24),
-              Text(
-                l10n.synopsis,
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 20),
               ExpandableText(
                 text: item.description ?? l10n.noDescription,
                 maxLines: 4,

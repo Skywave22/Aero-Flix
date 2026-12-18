@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:aeroflix/shared/widgets/aero_controls.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,7 +49,7 @@ class CloudStreamScreen extends ConsumerWidget {
               target: () => CloudStreamPhoneTarget(ref, inputHint: l10n.repoUrlOrShortcode),
             ),
           ],
-          bottom: TabBar(
+          bottom: AeroTabBar(
             tabs: [
               Tab(text: l10n.installed),
               Tab(text: l10n.repositories),

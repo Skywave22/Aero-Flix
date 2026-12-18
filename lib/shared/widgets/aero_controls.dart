@@ -254,12 +254,16 @@ class PillAction {
     required this.onTap,
     required this.tooltip,
     this.focusNode,
+    this.active = false,
   });
 
   final IconData icon;
   final VoidCallback onTap;
   final String tooltip;
   final FocusNode? focusNode;
+
+  /// Drawn in the accent: a filter that is on, say.
+  final bool active;
 }
 
 /// A phone header's actions in one pill - search and refresh side by side on
@@ -298,7 +302,9 @@ class PillActionGroup extends StatelessWidget {
                   child: Icon(
                     action.icon,
                     size: 20,
-                    color: colorScheme.onSurface,
+                    color: action.active
+                        ? colorScheme.primary
+                        : colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -350,10 +356,14 @@ class AeroChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? colorScheme.onSurface : colorScheme.surfaceContainer,
+            color: selected
+                ? colorScheme.onSurface
+                : colorScheme.surfaceContainer,
             borderRadius: BorderRadius.circular(height / 2),
             border: Border.all(
-              color: selected ? colorScheme.onSurface : colorScheme.outlineVariant,
+              color: selected
+                  ? colorScheme.onSurface
+                  : colorScheme.outlineVariant,
             ),
           ),
           child: Row(
@@ -373,6 +383,74 @@ class AeroChip extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tabs as a switch: a pill track with the current tab filled in the text
+/// colour, dark text on it - the inverse of the page, like Library's switch
+/// and a selected chip. It is still a [TabBar] inside, so swiping the pages
+/// and moving through the tabs with a remote work as before.
+///
+/// Sized for an [AppBar.bottom] as well as for a column.
+class AeroTabBar extends StatelessWidget implements PreferredSizeWidget {
+  const AeroTabBar({
+    super.key,
+    required this.tabs,
+    this.controller,
+    this.maxWidth = 460,
+  });
+
+  final List<Widget> tabs;
+  final TabController? controller;
+  final double maxWidth;
+
+  static const double _trackHeight = 52;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(_trackHeight + 16);
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: Container(
+            height: _trackHeight,
+            padding: const EdgeInsets.all(5),
+            decoration: BoxDecoration(
+              color: colorScheme.surfaceContainerHigh,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: TabBar(
+              controller: controller,
+              tabs: tabs,
+              indicatorSize: TabBarIndicatorSize.tab,
+              indicator: BoxDecoration(
+                color: colorScheme.onSurface,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              dividerColor: Colors.transparent,
+              labelColor: colorScheme.surface,
+              unselectedLabelColor: colorScheme.onSurface,
+              labelStyle: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 15,
+              ),
+              unselectedLabelStyle: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 15,
+              ),
+              splashBorderRadius: BorderRadius.circular(999),
+              overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+            ),
           ),
         ),
       ),

@@ -3125,4 +3125,30 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get searchEpisodes => 'ಎಪಿಸೋಡ್‌ಗಳನ್ನು ಹುಡುಕಿ';
+
+  @override
+  String get filters => 'ಫಿಲ್ಟರ್‌ಗಳು';
+
+  @override
+  String get filterGenre => 'ಪ್ರಕಾರ';
+
+  @override
+  String get filterYear => 'ವರ್ಷ';
+
+  @override
+  String get filterRating => 'ರೇಟಿಂಗ್';
+
+  @override
+  String filterRatingAtLeast(String rating) {
+    return '$rating+';
+  }
+
+  @override
+  String get addonSettings => 'ಆಡ್‌ಆನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು';
+
+  @override
+  String get myList => 'ನನ್ನ ಪಟ್ಟಿ';
+
+  @override
+  String get inMyList => 'ನನ್ನ ಪಟ್ಟಿಯಲ್ಲಿ';
 }

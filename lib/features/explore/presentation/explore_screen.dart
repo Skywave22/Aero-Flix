@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/config/tmdb_config.dart';
 import '../../../core/utils/error_classification.dart';
 import '../../settings/presentation/widgets/settings_dialogs.dart';
-import '../../../shared/widgets/cards_wrapper.dart';
+import '../../../shared/widgets/aero_controls.dart';
 import '../../../shared/widgets/no_scrollbar_behavior.dart';
 import '../data/explore_tmdb_provider.dart';
 import '../data/explore_mode_provider.dart';
@@ -14,7 +14,6 @@ import 'anilist_explore_screen.dart';
 import 'view_all_screen.dart';
 import 'widgets/explore_carousel.dart';
 import 'widgets/explore_header_bar.dart';
-import 'widgets/hover_border_gradient.dart';
 import 'widgets/media_horizontal_list.dart';
 import 'widgets/unified_filter_dialog.dart';
 import '../data/explore_filter_provider.dart';
@@ -25,7 +24,6 @@ import '../../../../core/providers/device_info_provider.dart';
 import '../../../../shared/widgets/shimmer_placeholder.dart';
 import '../../../../core/domain/entity/multimedia_item.dart';
 import '../../addons/presentation/addons_screen.dart';
-import 'widgets/explore_mode_selector_dialog.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../core/router/app_router.dart';
 
@@ -46,9 +44,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
   final ValueNotifier<bool> _showBottomFade = ValueNotifier(false);
   final FocusNode _firstActionFocusNode = FocusNode();
 
-  /// Carousel controller exposed by ExploreCarousel via [onControllerReady].
-  HeroCarouselController? _carouselController;
-
   @override
   bool get wantKeepAlive => true;
 
@@ -57,11 +52,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
     super.initState();
     _scrollController = ScrollController();
     _scrollController.addListener(_onScroll);
-  }
-
-  bool _isWidescreenForScroll() {
-    final profile = ref.read(deviceProfileProvider).asData?.value;
-    return profile?.isLargeScreen == true || context.isTabletOrLarger;
   }
 
   void _onScroll() {
@@ -75,9 +65,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
       _showBottomFade.value = showFade;
     }
 
-    // On widescreen there is no mobile AppBar, skip calculations
-    if (_isWidescreenForScroll()) return;
-
+    // Both layouts fade the page colour in behind their header as the rows
+    // scroll up under it: the phone's app bar, the wide floating header.
     final offset = _scrollController.offset * 0.8;
     final opacity = (offset / 300).clamp(0.0, 1.0);
     if (opacity != _appBarOpacityNotifier.value) {
@@ -115,7 +104,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
 
     if (isWidescreen) {
       return Scaffold(
-        extendBodyBehindAppBar: false,
         backgroundColor: Colors.transparent,
         body: _buildWidescreenBody(context),
       );
@@ -150,146 +138,59 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
                 );
               },
             ),
-            title: Text(
-              AppLocalizations.of(context)!.explore,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+            titleSpacing: 16,
+            title: const Align(
+              alignment: Alignment.centerLeft,
+              child: ExploreModePill(),
             ),
             centerTitle: false,
             actions: [
-              // Explore Mode Selector (Movies / Anime / Stremio Add-ons)
               Padding(
-                padding: const EdgeInsets.only(
-                  right: LayoutConstants.spacingMd,
-                ),
-                child: CardsWrapper(
-                  onTap: () => showExploreModeSelectorDialog(context, ref),
-                  borderRadius: BorderRadius.circular(50),
-                  child: Consumer(
-                    builder: (context, ref, _) {
-                      final mode = ref.watch(exploreModeProvider);
-                      final l10n = AppLocalizations.of(context)!;
-                      final onSurfaceColor = Theme.of(context)
-                          .colorScheme
-                          .onSurface;
-
-                      Widget iconWidget;
-                      String tooltipMsg;
-
-                      switch (mode) {
-                        case ExploreModeType.movies:
-                          iconWidget = Icon(
-                            Icons.movie_outlined,
-                            color: onSurfaceColor,
-                            size: 18,
-                          );
-                          tooltipMsg = l10n.exploreMovies;
-                          break;
-                        case ExploreModeType.anime:
-                          iconWidget = SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CustomPaint(
-                              painter: AnimeLogoPainter(color: onSurfaceColor),
-                            ),
-                          );
-                          tooltipMsg = l10n.exploreAnime;
-                          break;
-                        case ExploreModeType.stremio:
-                          iconWidget = Icon(
-                            Icons.extension_outlined,
-                            color: onSurfaceColor,
-                            size: 18,
-                          );
-                          tooltipMsg = 'Stremio Add-ons';
-                          break;
-                      }
-
-                      return Tooltip(
-                        message: tooltipMsg,
-                        child: CircleAvatar(
-                          backgroundColor: onSurfaceColor.withValues(
-                            alpha: 0.1,
-                          ),
-                          radius: 18,
-                          child: iconWidget,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-
-              Padding(
-                padding: const EdgeInsets.only(
-                  right: LayoutConstants.spacingMd,
-                ),
+                padding: const EdgeInsets.only(right: 16),
                 child: Consumer(
                   builder: (context, ref, _) {
-                    final mode = ref.watch(exploreModeProvider);
-                    final isStremio = mode == ExploreModeType.stremio;
+                    final l10n = AppLocalizations.of(context)!;
+                    final isStremio =
+                        ref.watch(exploreModeProvider) ==
+                        ExploreModeType.stremio;
                     final filters = ref.watch(exploreFilterProvider);
                     final hasActiveFilter =
                         filters.selectedGenre != null ||
                         filters.selectedYear != null ||
                         filters.minRating != null;
-
-                    return CardsWrapper(
-                      onTap: () {
-                        if (isStremio) {
-                          const AddonsRoute().go(context);
-                        } else {
-                          unawaited(
-                            showDialog<void>(
-                              context: context,
-                              builder: (context) => const UnifiedFilterDialog(),
-                            ),
-                          );
-                        }
-                      },
-                      borderRadius: BorderRadius.circular(50),
-                      child: Tooltip(
-                        message: isStremio ? 'Stremio Settings' : 'Filter',
-                        child: CircleAvatar(
-                          backgroundColor: (!isStremio && hasActiveFilter)
-                              ? Theme.of(context).colorScheme.primary
-                              : Theme.of(context).colorScheme.onSurface
-                                    .withValues(alpha: 0.1),
-                          radius: 18,
-                          child: Icon(
-                            isStremio
-                                ? Icons.dashboard_customize_rounded
-                                : Icons.tune,
-                            color: Theme.of(context).colorScheme.onSurface,
-                            size: 18,
-                          ),
+                    return PillActionGroup(
+                      actions: [
+                        PillAction(
+                          icon: isStremio
+                              ? Icons.dashboard_customize_rounded
+                              : Icons.tune_rounded,
+                          tooltip: isStremio
+                              ? l10n.addonSettings
+                              : l10n.filters,
+                          active: !isStremio && hasActiveFilter,
+                          onTap: () {
+                            if (isStremio) {
+                              const AddonsRoute().go(context);
+                            } else {
+                              unawaited(
+                                showDialog<void>(
+                                  context: context,
+                                  builder: (context) =>
+                                      const UnifiedFilterDialog(),
+                                ),
+                              );
+                            }
+                          },
                         ),
-                      ),
+                        PillAction(
+                          icon: Icons.search_rounded,
+                          tooltip: l10n.search,
+                          focusNode: _firstActionFocusNode,
+                          onTap: () => unawaited(showExploreSearch(context)),
+                        ),
+                      ],
                     );
                   },
-                ),
-              ),
-
-              Padding(
-                padding: const EdgeInsets.only(
-                  right: LayoutConstants.spacingMd,
-                ),
-                child: CardsWrapper(
-                  onTap: () => unawaited(showExploreSearch(context)),
-                  borderRadius: BorderRadius.circular(50),
-                  child: CircleAvatar(
-                    backgroundColor: Theme.of(context).colorScheme.onSurface
-                        .withValues(alpha: 0.1),
-                    radius: 18,
-                    child: Icon(
-                      Icons.search,
-                      color: Theme.of(context).colorScheme.onSurface,
-                      size: 18,
-                    ),
-                  ),
                 ),
               ),
             ],
@@ -309,34 +210,43 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
         return AnilistExploreScreen(
           scrollController: _scrollController,
           firstActionFocusNode: _firstActionFocusNode,
-          onControllerReady: (c) => setState(() => _carouselController = c),
         );
       case ExploreModeType.stremio:
         return AddonCatalogsTabView(
           scrollController: _scrollController,
           firstActionFocusNode: _firstActionFocusNode,
-          onControllerReady: (c) => setState(() => _carouselController = c),
         );
     }
   }
 
   Widget _buildWidescreenBody(BuildContext context) {
-    return Column(
+    // The header floats over the hero, which runs to the top of the window
+    // (Home's arrangement). The body is told the header is there through its
+    // top padding, so a page with no hero starts below it, not under it.
+    final media = MediaQuery.of(context);
+    return Stack(
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: ExploreHeaderBar(
-            searchFocusNode: _firstActionFocusNode,
-            onPrevious: _carouselController != null
-                ? () => _carouselController!.previousPage()
-                : null,
-            onNext: _carouselController != null
-                ? () => _carouselController!.nextPage()
-                : null,
+        Positioned.fill(
+          child: MediaQuery(
+            data: media.copyWith(
+              padding: media.padding.copyWith(top: ExploreHeaderBar.extent),
+            ),
+            child: _withGradientEdgeHint(_buildActiveExploreBody(context)),
           ),
         ),
-        Expanded(
-          child: _withGradientEdgeHint(_buildActiveExploreBody(context)),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: ValueListenableBuilder<double>(
+            valueListenable: _appBarOpacityNotifier,
+            builder: (context, opacity, child) => ColoredBox(
+              color: Theme.of(context).scaffoldBackgroundColor
+                  .withValues(alpha: opacity),
+              child: child,
+            ),
+            child: ExploreHeaderBar(searchFocusNode: _firstActionFocusNode),
+          ),
         ),
       ],
     );
@@ -471,7 +381,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
       orElse: () => false,
     );
     final topPadding = isNone
-        ? (MediaQuery.paddingOf(context).top + kToolbarHeight)
+        ? (MediaQuery.paddingOf(context).top +
+              (context.isTabletOrLarger ? 0 : kToolbarHeight))
         : 0.0;
 
     return RefreshIndicator(
@@ -593,8 +504,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen>
                         scrollController: _scrollController,
                         onNavigateUp: () =>
                             _firstActionFocusNode.requestFocus(),
-                        onControllerReady: (c) =>
-                            setState(() => _carouselController = c),
                       ),
               AsyncLoading() => _buildCarouselShimmer(context),
               AsyncError() => Container(

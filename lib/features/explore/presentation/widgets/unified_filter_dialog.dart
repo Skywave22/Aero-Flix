@@ -11,7 +11,16 @@ import '../../data/explore_mode_provider.dart';
 import '../../../../shared/widgets/loading_indicator.dart';
 
 class UnifiedFilterDialog extends ConsumerStatefulWidget {
-  const UnifiedFilterDialog({super.key});
+  const UnifiedFilterDialog({super.key, this.initialTab = languageTab});
+
+  /// The tab the dialog opens on - one of the constants below, so a header
+  /// chip named Year opens on the years rather than on languages.
+  final int initialTab;
+
+  static const int languageTab = 0;
+  static const int genreTab = 1;
+  static const int yearTab = 2;
+  static const int ratingTab = 3;
 
   @override
   ConsumerState<UnifiedFilterDialog> createState() =>
@@ -25,7 +34,11 @@ class _UnifiedFilterDialogState extends ConsumerState<UnifiedFilterDialog>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(
+      length: 4,
+      vsync: this,
+      initialIndex: widget.initialTab.clamp(0, 3),
+    );
   }
 
   @override

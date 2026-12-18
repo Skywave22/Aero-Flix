@@ -365,7 +365,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         titleSpacing: 16,
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 4),
+            padding: const EdgeInsets.only(right: 8),
             // The value is wrapped: a menu item worth `null` (All) reads as a
             // dismissed menu, so picking All after a source never fired.
             child: PopupMenuButton<(SearchSourceKind?,)>(
@@ -422,6 +422,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ),
                   ),
               ],
+              // The source in a disc beside the field, like the scope next
+              // to it, not the overflow dots of a stock menu.
+              child: _MenuDisc(
+                child: Icon(switch (ref.watch(searchSourceScopeProvider)) {
+                  null => Icons.public_rounded,
+                  SearchSourceKind.cloudstream => Icons.cloud_rounded,
+                  SearchSourceKind.stremio => Icons.dashboard_customize_rounded,
+                  SearchSourceKind.skystream => Icons.movie_rounded,
+                  _ => Icons.extension_rounded,
+                }, size: 18),
+              ),
             ),
           ),
           Padding(
@@ -473,16 +484,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   ),
                 ),
               ],
-              child: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest.withValues(
-                    alpha: 0.3,
-                  ),
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
+              child: _MenuDisc(
                 child: isLive
                     ? const SizedBox(
                         width: 18,
@@ -498,7 +500,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           onTap: () => _focusNode.requestFocus(),
           behavior: HitTestBehavior.opaque,
           child: SizedBox(
-            height: 42,
+            height: 44,
             child: ValueListenableBuilder<TextEditingValue>(
               valueListenable: _controller,
               builder: (context, value, child) {
@@ -566,9 +568,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         LayoutConstants.radiusPill,
                       ),
                       borderSide: BorderSide(
-                        color: theme.colorScheme.primary.withValues(
-                          alpha: 0.7,
-                        ),
+                        color: theme.colorScheme.primary.withValues(alpha: 0.7),
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
@@ -922,6 +922,33 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 const SizedBox.shrink(),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A menu's face in the phone search bar: the same 40 dp surface disc as the
+/// round buttons on every other screen's header.
+class _MenuDisc extends StatelessWidget {
+  const _MenuDisc({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      width: 40,
+      height: 40,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: colorScheme.surfaceContainerHigh.withValues(alpha: 0.85),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: IconTheme.merge(
+        data: IconThemeData(color: colorScheme.onSurface),
+        child: child,
       ),
     );
   }

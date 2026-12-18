@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/layout_constants.dart';
 import '../../../core/utils/responsive_breakpoints.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -74,21 +73,26 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       children: const [DownloadsTab(), BookmarksTab()],
     );
 
+    // The page's name as its headline, the same heavy face as a details
+    // page's title.
     final title = Text(
       l10n.library,
-      style: (isWidescreen
-              ? theme.textTheme.headlineSmall
-              : theme.textTheme.headlineMedium)
-          ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5),
+      style: theme.textTheme.displaySmall?.copyWith(
+        fontSize: isWidescreen ? 44 : 34,
+        fontWeight: FontWeight.w800,
+        letterSpacing: isWidescreen ? -1.4 : -1,
+        height: 1.05,
+        color: theme.colorScheme.onSurface,
+      ),
     );
 
     final padding = isWidescreen
         ? LayoutConstants.dashboardContentPadding
         : LayoutConstants.spacingMd;
 
-    // One header for every size: the page's name, then the switch between
-    // what is saved and what is downloaded. On a wide window they share a
-    // row; on a phone the switch spans the width below the title.
+    // One header for every size: the page's name, then under it the switch
+    // between what is saved and what is downloaded - as wide as the phone,
+    // or a fixed width on a bigger window.
     return Scaffold(
       backgroundColor: isWidescreen ? Colors.transparent : null,
       body: SafeArea(
@@ -99,29 +103,26 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
             Padding(
               padding: EdgeInsets.fromLTRB(
                 padding,
-                isWidescreen ? 8 + 12 : 12,
+                isWidescreen ? 36 : 12,
                 padding,
-                isWidescreen ? 12 : 14,
+                isWidescreen ? 20 : 14,
               ),
-              child: isWidescreen
-                  ? SizedBox(
-                      height: LayoutConstants.dashboardHeaderHeight - 24,
-                      child: Row(
-                        children: [
-                          title,
-                          const Spacer(),
-                          _buildSegment(context),
-                        ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  title,
+                  SizedBox(height: isWidescreen ? 20 : 14),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: isWidescreen ? 460 : double.infinity,
                       ),
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        title,
-                        const SizedBox(height: 14),
-                        _buildSegment(context, expand: true),
-                      ],
+                      child: _buildSegment(context, expand: true),
                     ),
+                  ),
+                ],
+              ),
             ),
             Expanded(child: pages),
           ],
@@ -148,18 +149,17 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
 
         final colorScheme = Theme.of(context).colorScheme;
         return Container(
-          padding: const EdgeInsets.all(4),
+          padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: colorScheme.surfaceContainer,
+            color: colorScheme.surfaceContainerHigh,
             borderRadius: BorderRadius.circular(LayoutConstants.radiusPill),
-            border: Border.all(color: colorScheme.outlineVariant),
           ),
           child: Row(
             mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
             children: [
               cell(0, l10n.downloads, Icons.download_for_offline_rounded),
               const SizedBox(width: 4),
-              cell(1, l10n.bookmarks, Icons.bookmark_rounded),
+              cell(1, l10n.myList, Icons.bookmark_rounded),
             ],
           ),
         );
@@ -168,8 +168,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   }
 }
 
-/// One half of the Library switch. The selected half is filled with the
-/// accent; the other is bare text on the track.
+/// One half of the Library switch. The selected half is filled with the text
+/// colour, dark text on it - the inverse of the page, like a selected chip -
+/// and the other is bare text on the track.
 class _SegmentCell extends StatefulWidget {
   final String label;
   final IconData icon;
@@ -194,14 +195,13 @@ class _SegmentCellState extends State<_SegmentCell> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
     // Read through [FocusVisibility] rather than [FocusManager] directly: the
     // highlight mode alone does not rebuild this widget when it changes, and
     // it calls a mouse click keyboard navigation.
     final showHighlight = showFocusIndicator(context, _isFocused);
     final foreground = widget.selected
-        ? colorScheme.onPrimary
-        : colorScheme.onSurfaceVariant;
+        ? colorScheme.surface
+        : colorScheme.onSurface;
 
     return Focus(
       onFocusChange: (f) {
@@ -226,14 +226,11 @@ class _SegmentCellState extends State<_SegmentCell> {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOut,
-            height: 38,
+            height: 44,
             padding: const EdgeInsets.symmetric(horizontal: 18),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: widget.selected && !isDark ? colorScheme.primary : null,
-              gradient: widget.selected && isDark
-                  ? AppTheme.accentGradient
-                  : null,
+              color: widget.selected ? colorScheme.onSurface : null,
               borderRadius: BorderRadius.circular(LayoutConstants.radiusPill),
             ),
             // The ring is painted over the cell, not as its border, so focus
@@ -255,10 +252,8 @@ class _SegmentCellState extends State<_SegmentCell> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: widget.selected
-                          ? FontWeight.w700
-                          : FontWeight.w500,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
                       color: foreground,
                     ),
                   ),

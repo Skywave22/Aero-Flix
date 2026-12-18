@@ -355,7 +355,6 @@ class _TmdbMovieDetailsScreenState
 
     final certification = data.certification;
     final director = data.director;
-    final logoUrl = data.logoUrl;
 
     // The expanded hero is designed for portrait. In landscape phones
     // (~360 dp tall) a 550 dp expanded header overflows the entire screen,
@@ -497,62 +496,24 @@ class _TmdbMovieDetailsScreenState
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  if (logoUrl != null) ...[
-                                    if (logoUrl.toLowerCase().endsWith('.svg'))
-                                      SvgPicture.network(
-                                        logoUrl,
-                                        width: 280,
-                                        height: 120,
-                                        fit: BoxFit.contain,
-                                        placeholderBuilder: (_) => Text(
-                                          title.toUpperCase(),
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .onSurface,
-                                            fontSize: 40,
-                                            fontFamily: 'RobotoCondensed',
-                                            fontWeight: FontWeight.w900,
-                                            letterSpacing: 1.0,
-                                          ),
-                                        ),
-                                      )
-                                    else
-                                      CachedNetworkImage(
-                                        imageUrl: logoUrl,
-                                        width: 280,
-                                        height: 120,
-                                        fit: BoxFit.contain,
-                                        alignment: Alignment.center,
-                                        errorWidget: (_, _, _) => Text(
-                                          title.toUpperCase(),
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .onSurface,
-                                            fontSize: 40,
-                                            fontFamily: 'RobotoCondensed',
-                                            fontWeight: FontWeight.w900,
-                                            letterSpacing: 1.0,
-                                          ),
-                                        ),
-                                      ),
-                                  ] else
-                                    Text(
-                                      title.toUpperCase(),
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurface,
-                                        fontSize: 40,
-                                        fontFamily: 'RobotoCondensed',
-                                        fontWeight: FontWeight.w900,
-                                        letterSpacing: 1.0,
-                                      ),
+                                  // The title as text, not the artwork's
+                                  // logo: the same heavy headline as
+                                  // every other page.
+                                  Text(
+                                    title,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface,
+                                      fontSize: 34,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -1,
+                                      height: 1.08,
                                     ),
+                                  ),
                                   const SizedBox(height: 8),
                                   Text(
                                     genres.isNotEmpty

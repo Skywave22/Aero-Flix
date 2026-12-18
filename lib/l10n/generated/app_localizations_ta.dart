@@ -3119,4 +3119,30 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get searchEpisodes => 'Search episodes';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get filterGenre => 'Genre';
+
+  @override
+  String get filterYear => 'Year';
+
+  @override
+  String get filterRating => 'Rating';
+
+  @override
+  String filterRatingAtLeast(String rating) {
+    return '$rating+';
+  }
+
+  @override
+  String get addonSettings => 'Addon settings';
+
+  @override
+  String get myList => 'My list';
+
+  @override
+  String get inMyList => 'In my list';
 }

@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/layout_constants.dart';
 import '../focus/app_focus.dart';
@@ -172,7 +174,10 @@ class _CustomSliderState extends State<CustomSlider> {
               // the track does not shift sideways as focus arrives.
               border:
                   AppFocus.border(context, focused: show) ??
-                  Border.all(color: Colors.transparent, width: AppFocus.ringWidth),
+                  Border.all(
+                    color: Colors.transparent,
+                    width: AppFocus.ringWidth,
+                  ),
             ),
             padding: const EdgeInsets.symmetric(
               horizontal: LayoutConstants.spacingXs,
@@ -401,7 +406,8 @@ class _CustomButtonState extends State<CustomButton> {
           shape: widget.shape,
           overlayColor: Colors.transparent,
           backgroundBuilder: gradient
-              ? (context, states, child) => states.contains(WidgetState.disabled)
+              ? (context, states, child) =>
+                    states.contains(WidgetState.disabled)
                     ? child!
                     : DecoratedBox(
                         decoration: ShapeDecoration(
@@ -424,9 +430,7 @@ class _CustomButtonState extends State<CustomButton> {
         // A flat button has no fill to put a ring against, so focus also
         // lifts the label to the full foreground colour and lays a neutral
         // wash behind it - the same wash every other focused row gets.
-        backgroundColor: show
-            ? AppFocus.rowTint(context, focused: true)
-            : null,
+        backgroundColor: show ? AppFocus.rowTint(context, focused: true) : null,
         foregroundColor: show
             ? colorScheme.onSurface
             : colorScheme.onSurfaceVariant,
@@ -439,6 +443,12 @@ class _CustomButtonState extends State<CustomButton> {
         shape: widget.shape,
         overlayColor: Colors.transparent,
         shadowColor: Colors.transparent,
+        // An outlined pill stands beside a filled one: the filled button's
+        // padding, not the text button's extra 8 dp above and below, so the
+        // two come out the same height.
+        padding: widget.isOutlined
+            ? const EdgeInsets.symmetric(horizontal: 16)
+            : null,
       ),
       child: widget.child,
     );
@@ -529,7 +539,10 @@ class _CustomSwitchState extends State<CustomSwitch> {
               // Same width in both states so the switch does not jump.
               border:
                   AppFocus.border(context, focused: show) ??
-                  Border.all(color: Colors.transparent, width: AppFocus.ringWidth),
+                  Border.all(
+                    color: Colors.transparent,
+                    width: AppFocus.ringWidth,
+                  ),
             ),
             child: ExcludeFocus(
               child: Switch(

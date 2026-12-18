@@ -55,7 +55,6 @@ class TmdbDetailsDesktopHero extends ConsumerWidget {
 
     final title = data.title;
     final overview = data.overview;
-    final logoUrl = data.logoUrl;
     final runtime = data.runtime;
     final hours = runtime ~/ 60;
     final minutes = runtime % 60;
@@ -161,43 +160,20 @@ class TmdbDetailsDesktopHero extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (logoUrl != null)
-                          CachedNetworkImage(
-                            imageUrl: logoUrl,
-                            height: 200,
-                            alignment: Alignment.centerLeft,
-                            fit: BoxFit.contain,
-                            placeholder: (_, _) => Text(
-                              title,
-                              style: TextStyle(
-                                color: textColor,
-                                fontSize: 56,
-                                fontWeight: FontWeight.bold,
-                                height: 1.1,
-                              ),
-                            ),
-                            // A logo that will not load leaves the title, not
-                            // a blank where the name should be.
-                            errorWidget: (_, _, _) => Text(
-                              title,
-                              style: TextStyle(
-                                color: textColor,
-                                fontSize: 56,
-                                fontWeight: FontWeight.bold,
-                                height: 1.1,
-                              ),
-                            ),
-                          )
-                        else
-                          Text(
-                            title,
-                            style: TextStyle(
-                              color: textColor,
-                              fontSize: 56,
-                              fontWeight: FontWeight.bold,
-                              height: 1.1,
-                            ),
+                        // The title as text, not the artwork's logo: the
+                        // same heavy headline as every other page.
+                        Text(
+                          title,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: textColor,
+                            fontSize: 60,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -1.8,
+                            height: 1.04,
                           ),
+                        ),
                         const SizedBox(height: 12),
                         Consumer(
                           builder: (context, ref, _) {

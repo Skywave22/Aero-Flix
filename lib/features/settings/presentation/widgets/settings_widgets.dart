@@ -41,9 +41,9 @@ class SettingsGroup extends StatelessWidget {
           child: Text(
             title,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.3,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -51,23 +51,58 @@ class SettingsGroup extends StatelessWidget {
           margin: const EdgeInsets.symmetric(
             horizontal: LayoutConstants.spacingMd,
           ),
+          // The first surface step, not the scaffold's own colour: on the
+          // near-black page the card has to read as a card. Its rows are
+          // split by slivers of the page itself (see [SettingsTile]), so the
+          // group reads as a stack of rounded rows rather than one box.
           decoration: filled
               ? BoxDecoration(
-                  // The first surface step, not the scaffold's own colour:
-                  // on the near-black page the card has to read as a card.
                   color: Theme.of(context).colorScheme.surfaceContainer,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outlineVariant,
-                  ),
+                  borderRadius: BorderRadius.circular(22),
                 )
               : null,
-          child: Column(children: children),
+          clipBehavior: filled ? Clip.antiAlias : Clip.none,
+          child: _SettingsGroupScope(
+            filled: filled,
+            child: Column(children: children),
+          ),
         ),
       ],
     );
   }
 }
+
+/// Tells a [SettingsTile] whether it sits on its group's card, so it can
+/// split itself from the next row with a sliver of the page rather than a
+/// hairline.
+class _SettingsGroupScope extends InheritedWidget {
+  const _SettingsGroupScope({required this.filled, required super.child});
+
+  final bool filled;
+
+  static bool filledOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<_SettingsGroupScope>()
+          ?.filled ??
+      false;
+
+  @override
+  bool updateShouldNotify(_SettingsGroupScope oldWidget) =>
+      filled != oldWidget.filled;
+}
+
+/// The tints a row's icon tile takes when the row names none: one per icon,
+/// fixed, so a setting keeps its colour from one visit to the next.
+const List<Color> _kSettingsTints = [
+  Color(0xFF60A5FA), // blue
+  Color(0xFFF472B6), // pink
+  Color(0xFF4ADE80), // green
+  Color(0xFFFBBF24), // amber
+  Color(0xFFA78BFA), // violet
+  Color(0xFF22D3EE), // cyan
+  Color(0xFFF87171), // red
+  Color(0xFFC7F24A), // lime
+];
 
 class SettingsTile extends StatefulWidget {
   final IconData icon;
@@ -79,6 +114,9 @@ class SettingsTile extends StatefulWidget {
   final bool isBeta;
   final FocusNode? focusNode;
 
+  /// The icon tile's colour. Left out, the icon picks one of a fixed set.
+  final Color? iconColor;
+
   const SettingsTile({
     super.key,
     required this.icon,
@@ -89,6 +127,7 @@ class SettingsTile extends StatefulWidget {
     this.isLast = false,
     this.isBeta = false,
     this.focusNode,
+    this.iconColor,
   });
 
   @override
@@ -102,6 +141,10 @@ class _SettingsTileState extends State<SettingsTile> {
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
     final showFocus = showFocusIndicator(context, _isFocused);
+    final tint =
+        widget.iconColor ??
+        _kSettingsTints[widget.icon.codePoint % _kSettingsTints.length];
+    final onCard = _SettingsGroupScope.filledOf(context);
     return Column(
       children: [
         Focus(
@@ -152,15 +195,16 @@ class _SettingsTileState extends State<SettingsTile> {
               child: ListTile(
                 focusColor: Colors.transparent,
                 hoverColor: primary.withValues(alpha: 0.10),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                 leading: Container(
-                  width: 36,
-                  height: 36,
+                  width: 40,
+                  height: 40,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: primary.withValues(alpha: 0.12),
-                    shape: BoxShape.circle,
+                    color: tint.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(widget.icon, color: primary, size: 19),
+                  child: Icon(widget.icon, color: tint, size: 21),
                 ),
                 title: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -168,7 +212,10 @@ class _SettingsTileState extends State<SettingsTile> {
                     Flexible(
                       child: Text(
                         widget.title,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     if (widget.isBeta) ...[
@@ -199,7 +246,8 @@ class _SettingsTileState extends State<SettingsTile> {
                     ? Text(
                         widget.subtitle!,
                         style: TextStyle(
-                          color: Theme.of(context).textTheme.bodySmall?.color,
+                          fontSize: 13.5,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       )
                     : null,
@@ -245,10 +293,17 @@ class _SettingsTileState extends State<SettingsTile> {
             ),
           ),
         ),
-        if (!widget.isLast && !showFocus)
+        if (!widget.isLast && onCard)
+          // A sliver of the page between rows on a card: each reads as a
+          // rounded row of its own.
+          ColoredBox(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            child: const SizedBox(height: 2, width: double.infinity),
+          )
+        else if (!widget.isLast && !showFocus)
           Divider(
             height: 1,
-            indent: 68,
+            indent: 76,
             endIndent: 16,
             color: Theme.of(context).dividerColor.withValues(alpha: 0.8),
           ),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:aeroflix/shared/widgets/aero_controls.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -206,19 +207,8 @@ class _ExtensionsScreenState extends ConsumerState<ExtensionsScreen>
 
     final state = ref.watch(extensionsControllerProvider);
 
-    final tabBar = TabBar(
+    final tabBar = AeroTabBar(
       controller: _tabController,
-      indicatorSize: TabBarIndicatorSize.label,
-      indicatorWeight: 3,
-      labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-      unselectedLabelStyle: const TextStyle(
-        fontWeight: FontWeight.w500,
-        fontSize: 15,
-      ),
-      labelColor: Theme.of(context).colorScheme.primary,
-      unselectedLabelColor: Theme.of(context).colorScheme.onSurfaceVariant,
-      indicatorColor: Theme.of(context).colorScheme.primary,
-      dividerColor: Theme.of(context).dividerColor.withValues(alpha: 0.2),
       tabs: [
         Tab(text: l10n.installed),
         Tab(text: l10n.repositories),
@@ -281,7 +271,7 @@ class _ExtensionsScreenState extends ConsumerState<ExtensionsScreen>
         ),
         title: const Text('SkyStream Providers'),
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(48),
+          preferredSize: tabBar.preferredSize,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 800),
@@ -1453,11 +1443,13 @@ class _FocusableCardState extends State<_FocusableCard> {
               widget.margin ?? const EdgeInsets.all(LayoutConstants.spacingMd),
           decoration: BoxDecoration(
             color: theme.colorScheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(18),
+            // The settings rows' shape: a rounded card with no hairline,
+            // edged only when it is focused or has something to say.
+            borderRadius: BorderRadius.circular(22),
             border: Border.all(
               color: highlight
                   ? theme.colorScheme.primary
-                  : (widget.borderColor ?? theme.colorScheme.outlineVariant),
+                  : (widget.borderColor ?? Colors.transparent),
               width: highlight ? 2.0 : 1.0,
             ),
             boxShadow: highlight

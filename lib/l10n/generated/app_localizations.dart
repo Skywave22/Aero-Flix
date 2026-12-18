@@ -5213,6 +5213,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search episodes'**
   String get searchEpisodes;
+
+  /// Tooltip of the Explore filter button.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// Explore header chip that opens the genre filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Genre'**
+  String get filterGenre;
+
+  /// Explore header chip that opens the year filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get filterYear;
+
+  /// Explore header chip that opens the rating filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get filterRating;
+
+  /// The rating chip once a minimum rating is set, e.g. 7+.
+  ///
+  /// In en, this message translates to:
+  /// **'{rating}+'**
+  String filterRatingAtLeast(String rating);
+
+  /// Explore header chip in Stremio mode that opens the add-on settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Addon settings'**
+  String get addonSettings;
+
+  /// Details page button that adds the title to the library.
+  ///
+  /// In en, this message translates to:
+  /// **'My list'**
+  String get myList;
+
+  /// The same button once the title is in the library; tapping removes it.
+  ///
+  /// In en, this message translates to:
+  /// **'In my list'**
+  String get inMyList;
 }
 
 class _AppLocalizationsDelegate

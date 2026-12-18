@@ -820,5 +820,13 @@
   "episodeCountLabel": "{count, plural, =1{1 ಎಪಿಸೋಡ್} other{{count} ಎಪಿಸೋಡ್‌ಗಳು}}",
   "episodesOldestFirst": "ಹಳೆಯದು ಮೊದಲು",
   "episodesNewestFirst": "ಹೊಸದು ಮೊದಲು",
-  "searchEpisodes": "ಎಪಿಸೋಡ್‌ಗಳನ್ನು ಹುಡುಕಿ"
+  "searchEpisodes": "ಎಪಿಸೋಡ್‌ಗಳನ್ನು ಹುಡುಕಿ",
+  "filters": "ಫಿಲ್ಟರ್‌ಗಳು",
+  "filterGenre": "ಪ್ರಕಾರ",
+  "filterYear": "ವರ್ಷ",
+  "filterRating": "ರೇಟಿಂಗ್",
+  "filterRatingAtLeast": "{rating}+",
+  "addonSettings": "ಆಡ್‌ಆನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+  "myList": "ನನ್ನ ಪಟ್ಟಿ",
+  "inMyList": "ನನ್ನ ಪಟ್ಟಿಯಲ್ಲಿ"
 }

@@ -64,6 +64,10 @@ class DetailsDesktopHero extends ConsumerWidget {
         ) ??
         '';
 
+    // A real poster only - a generated placeholder card beside the title
+    // would only repeat it.
+    final posterUrl = AppImageFallbacks.optional(displayItem.posterUrl);
+
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -155,80 +159,81 @@ class DetailsDesktopHero extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // ── Hero content (constrained to left 55%) ──
-                SizedBox(
-                  width: MediaQuery.sizeOf(context).width * 0.55,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Logo or Title
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onLongPress: () => _copyAnimeTitle(context, ref),
-                        child: displayItem.logoUrl != null
-                            ? CachedNetworkImage(
-                                imageUrl: displayItem.logoUrl!,
-                                httpHeaders: artworkHeaders(displayItem),
-                                height: 200,
-                                alignment: Alignment.centerLeft,
-                                fit: BoxFit.contain,
-                                placeholder: (_, _) => _buildTitle(textColor),
-                                errorWidget: (_, _, _) =>
-                                    _buildTitle(textColor),
-                              )
-                            : _buildTitle(textColor),
+                // ── Hero content (left 55%), the poster card on the right ──
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: MediaQuery.sizeOf(context).width * 0.55,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // The title as the page's headline. Text, not the
+                          // artwork's logo: the same heavy face on every page.
+                          GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onLongPress: () => _copyAnimeTitle(context, ref),
+                            child: _buildTitle(textColor),
+                          ),
+
+                          const SizedBox(height: 14),
+
+                          // Metadata bar (provider badge, type, year, rating, etc.)
+                          MetadataBar(
+                            item: displayItem,
+                            isLoading: detailsState is AsyncLoading,
+                          ),
+
+                          const SizedBox(height: 24),
+
+                          // Play, My list and Download in one row of pills, under
+                          // the title where the eye already is.
+                          // Nothing to play yet: CloudStream hides Play there too.
+                          displayItem.comingSoon
+                              ? const ComingSoonLabel()
+                              : DetailsActionButtons(
+                                  item: baseItem,
+                                  details: details,
+                                  itemUrl: itemUrl,
+                                  listButton: DetailsListButton(
+                                    item: displayItem,
+                                  ),
+                                ),
+
+                          const SizedBox(height: 24),
+
+                          // Synopsis
+                          ExpandableText(
+                            text: displayItem.description ?? l10n.noDescription,
+                            maxLines: 4,
+                            style: TextStyle(
+                              color: textSecondary,
+                              fontSize: 16,
+                              height: 1.55,
+                            ),
+                          ),
+                          if (displayItem.tags != null &&
+                              displayItem.tags!.isNotEmpty) ...[
+                            const SizedBox(height: 16),
+                            TagsRow(tags: displayItem.tags!),
+                          ],
+
+                          // Next airing (for currently-airing shows)
+                          if (nextAiringAhead(displayItem)) ...[
+                            const SizedBox(height: 20),
+                            NextAiringWidget(
+                              nextAiring: displayItem.nextAiring!,
+                            ),
+                          ],
+                        ],
                       ),
-
-                      const SizedBox(height: 16),
-
-                      // Metadata bar (provider badge, type, year, rating, etc.)
-                      MetadataBar(
-                        item: displayItem,
-                        isLoading: detailsState is AsyncLoading,
-                      ),
-
-                      const SizedBox(height: 20),
-
-                      // Synopsis
-                      ExpandableText(
-                        text: displayItem.description ?? l10n.noDescription,
-                        maxLines: 4,
-                        style: TextStyle(
-                          color: textSecondary,
-                          fontSize: 16,
-                          height: 1.5,
-                        ),
-                      ),
-                      if (displayItem.tags != null &&
-                          displayItem.tags!.isNotEmpty) ...[
-                        const SizedBox(height: 16),
-                        TagsRow(tags: displayItem.tags!),
-                      ],
-
-                      // Next airing (for currently-airing shows)
-                      if (nextAiringAhead(displayItem)) ...[
-                        const SizedBox(height: 20),
-                        NextAiringWidget(nextAiring: displayItem.nextAiring!),
-                      ],
-
-                      const SizedBox(height: 32),
-
-                      // Action buttons (Play / Download)
-                      // Constrained width so they don't stretch across
-                      // the full hero area — looks better on wide screens.
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 400),
-                        // Nothing to play yet: CloudStream hides Play there too.
-                        child: displayItem.comingSoon
-                            ? const ComingSoonLabel()
-                            : DetailsActionButtons(
-                                item: baseItem,
-                                details: details,
-                                itemUrl: itemUrl,
-                              ),
-                      ),
+                    ),
+                    if (posterUrl != null &&
+                        MediaQuery.sizeOf(context).width >= 1100) ...[
+                      const Spacer(),
+                      _PosterCard(item: displayItem, url: posterUrl),
                     ],
-                  ),
+                  ],
                 ),
 
                 const SizedBox(height: 60),
@@ -264,11 +269,55 @@ class DetailsDesktopHero extends ConsumerWidget {
   Widget _buildTitle(Color textColor) {
     return Text(
       displayItem.title,
+      maxLines: 3,
+      overflow: TextOverflow.ellipsis,
       style: TextStyle(
         color: textColor,
-        fontSize: 56,
-        fontWeight: FontWeight.bold,
-        height: 1.1,
+        fontSize: 60,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -1.8,
+        height: 1.04,
+      ),
+    );
+  }
+}
+
+/// The title's poster as a rounded card at the right of the hero, the way a
+/// shelf shows a box: 2:3, a hairline edge, a soft drop shadow.
+class _PosterCard extends StatelessWidget {
+  const _PosterCard({required this.item, required this.url});
+
+  final MultimediaItem item;
+  final String url;
+
+  static const double _width = 240;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      width: _width,
+      height: _width * 1.5,
+      margin: const EdgeInsets.only(right: 24),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: colorScheme.outlineVariant),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x80000000),
+            blurRadius: 40,
+            offset: Offset(0, 18),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: CachedNetworkImage(
+        imageUrl: url,
+        httpHeaders: artworkHeaders(item),
+        fit: BoxFit.cover,
+        memCacheWidth: (_width * MediaQuery.devicePixelRatioOf(context))
+            .round(),
+        errorWidget: (_, _, _) => ThumbnailErrorPlaceholder(label: item.title),
       ),
     );
   }

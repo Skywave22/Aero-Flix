@@ -26,6 +26,8 @@ import '../../../../shared/widgets/aero_controls.dart';
 
 import 'package:aeroflix/core/providers/device_info_provider.dart';
 import 'package:aeroflix/core/utils/responsive_breakpoints.dart';
+import 'package:aeroflix/features/library/presentation/library_provider.dart';
+import 'package:aeroflix/features/library/presentation/library_state.dart';
 import 'package:aeroflix/l10n/generated/app_localizations.dart';
 
 /// A season chip's label: the extension's own name for the season when it
@@ -110,12 +112,18 @@ class DetailsActionButtons extends HookConsumerWidget {
   final String itemUrl;
   final bool vertical;
 
+  /// The My list toggle, laid in the row beside Download - see
+  /// [DetailsListButton]. A slot rather than built here, so these buttons
+  /// keep needing nothing but the details they play.
+  final Widget? listButton;
+
   const DetailsActionButtons({
     super.key,
     required this.item,
     required this.details,
     required this.itemUrl,
     this.vertical = false,
+    this.listButton,
   });
 
   @override
@@ -199,8 +207,12 @@ class DetailsActionButtons extends HookConsumerWidget {
             }
           : null,
       child: Padding(
-        padding: btnPadding,
+        // The one bright pill on the page, a little wider than the others.
+        padding: isMobile
+            ? btnPadding
+            : btnPadding.copyWith(left: 28, right: 32),
         child: Row(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: isLaunching
               ? [
@@ -285,6 +297,7 @@ class DetailsActionButtons extends HookConsumerWidget {
             child: Padding(
               padding: btnPadding,
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Icon(Icons.download_done_sharp, color: Colors.green),
@@ -315,6 +328,7 @@ class DetailsActionButtons extends HookConsumerWidget {
             child: Padding(
               padding: btnPadding,
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: isDownloading
                     ? [
@@ -398,22 +412,104 @@ class DetailsActionButtons extends HookConsumerWidget {
       );
     }
 
-    final actionRow = showDownload
-        ? IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: playBtn),
-                const SizedBox(width: LayoutConstants.spacingSm),
-                Expanded(child: downloadBtn),
-              ],
+    // A phone: Play across the width, the rest in a row under it, halves of
+    // it. Wider: one row of pills, each as wide as its label.
+    final secondary = <Widget>[?listButton, if (showDownload) downloadBtn];
+    final Widget actionRow;
+    if (isMobile) {
+      actionRow = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          playBtn,
+          if (secondary.isNotEmpty) ...[
+            const SizedBox(height: LayoutConstants.spacingSm),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, button) in secondary.indexed) ...[
+                    if (i > 0) const SizedBox(width: LayoutConstants.spacingSm),
+                    Expanded(child: button),
+                  ],
+                ],
+              ),
             ),
-          )
-        : playBtn;
+          ],
+        ],
+      );
+    } else {
+      actionRow = Align(
+        alignment: Alignment.centerLeft,
+        child: Wrap(
+          spacing: LayoutConstants.spacingSm,
+          runSpacing: LayoutConstants.spacingSm,
+          children: [playBtn, ...secondary],
+        ),
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [progressWidget, actionRow],
+    );
+  }
+}
+
+/// The details page's My list toggle: an outlined pill that says which way it
+/// goes - add, or already in and tap to take out.
+class DetailsListButton extends ConsumerWidget {
+  const DetailsListButton({super.key, required this.item});
+
+  final MultimediaItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final inList = ref.watch(
+      libraryProvider.select(
+        (state) =>
+            state is LibrarySuccess &&
+            state.items.any((i) => i.url == item.url),
+      ),
+    );
+    final isMobile = context.isMobile;
+    return CustomButton(
+      isPrimary: false,
+      isOutlined: true,
+      onPressed: () {
+        final library = ref.read(libraryProvider.notifier);
+        if (inList) {
+          library.removeItem(item.url);
+        } else {
+          library.addItem(item);
+        }
+      },
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          vertical: isMobile
+              ? LayoutConstants.spacingSm
+              : LayoutConstants.spacingMd,
+          horizontal: LayoutConstants.spacingMd,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              inList ? Icons.check_rounded : Icons.add_rounded,
+              color: inList ? Theme.of(context).colorScheme.primary : null,
+            ),
+            const SizedBox(width: LayoutConstants.spacingXs),
+            Flexible(
+              child: Text(
+                inList ? l10n.inMyList : l10n.myList,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -830,12 +926,10 @@ class _DetailsEpisodeFilterBarState
                             const SizedBox(width: 6),
                             Text(
                               isAscending
-                                  ? AppLocalizations.of(
-                                      context,
-                                    )!.episodesOldestFirst
-                                  : AppLocalizations.of(
-                                      context,
-                                    )!.episodesNewestFirst,
+                                  ? AppLocalizations.of(context)!
+                                        .episodesOldestFirst
+                                  : AppLocalizations.of(context)!
+                                        .episodesNewestFirst,
                               style: Theme.of(context).textTheme.labelLarge
                                   ?.copyWith(fontWeight: FontWeight.w700),
                             ),
@@ -1354,9 +1448,8 @@ class _EpisodeSearchField extends StatelessWidget {
                 : IconButton(
                     icon: const Icon(Icons.close_rounded, size: 18),
                     color: cs.onSurfaceVariant,
-                    tooltip: MaterialLocalizations.of(
-                      context,
-                    ).deleteButtonTooltip,
+                    tooltip: MaterialLocalizations.of(context)
+                        .deleteButtonTooltip,
                     onPressed: () {
                       controller.clear();
                       onChanged('');

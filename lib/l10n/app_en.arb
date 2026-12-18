@@ -2986,5 +2986,42 @@
   "searchEpisodes": "Search episodes",
   "@searchEpisodes": {
     "description": "Hint in the episode grid's search field; matches an episode's name or number."
+  },
+  "filters": "Filters",
+  "@filters": {
+    "description": "Tooltip of the Explore filter button."
+  },
+  "filterGenre": "Genre",
+  "@filterGenre": {
+    "description": "Explore header chip that opens the genre filter."
+  },
+  "filterYear": "Year",
+  "@filterYear": {
+    "description": "Explore header chip that opens the year filter."
+  },
+  "filterRating": "Rating",
+  "@filterRating": {
+    "description": "Explore header chip that opens the rating filter."
+  },
+  "filterRatingAtLeast": "{rating}+",
+  "@filterRatingAtLeast": {
+    "description": "The rating chip once a minimum rating is set, e.g. 7+.",
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "addonSettings": "Addon settings",
+  "@addonSettings": {
+    "description": "Explore header chip in Stremio mode that opens the add-on settings."
+  },
+  "myList": "My list",
+  "@myList": {
+    "description": "Details page button that adds the title to the library."
+  },
+  "inMyList": "In my list",
+  "@inMyList": {
+    "description": "The same button once the title is in the library; tapping removes it."
   }
 }

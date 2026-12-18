@@ -3106,4 +3106,30 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get searchEpisodes => 'एपिसोड खोजें';
+
+  @override
+  String get filters => 'फ़िल्टर';
+
+  @override
+  String get filterGenre => 'शैली';
+
+  @override
+  String get filterYear => 'वर्ष';
+
+  @override
+  String get filterRating => 'रेटिंग';
+
+  @override
+  String filterRatingAtLeast(String rating) {
+    return '$rating+';
+  }
+
+  @override
+  String get addonSettings => 'ऐडऑन सेटिंग्स';
+
+  @override
+  String get myList => 'मेरी सूची';
+
+  @override
+  String get inMyList => 'मेरी सूची में';
 }

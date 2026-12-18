@@ -820,5 +820,13 @@
   "episodeCountLabel": "{count, plural, =1{1 एपिसोड} other{{count} एपिसोड}}",
   "episodesOldestFirst": "पुराने पहले",
   "episodesNewestFirst": "नए पहले",
-  "searchEpisodes": "एपिसोड खोजें"
+  "searchEpisodes": "एपिसोड खोजें",
+  "filters": "फ़िल्टर",
+  "filterGenre": "शैली",
+  "filterYear": "वर्ष",
+  "filterRating": "रेटिंग",
+  "filterRatingAtLeast": "{rating}+",
+  "addonSettings": "ऐडऑन सेटिंग्स",
+  "myList": "मेरी सूची",
+  "inMyList": "मेरी सूची में"
 }

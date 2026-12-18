@@ -30,20 +30,13 @@ class SettingsScreen extends ConsumerWidget {
     final themeMode = ref.watch(appThemeModeProvider);
     final generalSettings = ref.watch(generalSettingsProvider);
 
+    final isWide = MediaQuery.sizeOf(context).width >= 700;
+    // No app bar: the page's name is the headline at the top of the list,
+    // at display weight as Library's is, and scrolls away with it.
     return Scaffold(
-      // The page's name at display weight, as Library's is: Settings is a
-      // destination, not a sub-page.
-      appBar: AppBar(
-        toolbarHeight: 64,
-        title: Text(
-          l10n.settings,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.5,
-          ),
-        ),
-      ),
-      body: Center(
+      body: SafeArea(
+        bottom: false,
+        child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 800),
           child: FocusTraversalGroup(
@@ -57,6 +50,24 @@ class SettingsScreen extends ConsumerWidget {
                 vertical: LayoutConstants.spacingSm,
               ).copyWith(bottom: LayoutConstants.shellBottomContentPadding(context)),
               children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    LayoutConstants.spacingMd,
+                    isWide ? 36 : 16,
+                    LayoutConstants.spacingMd,
+                    isWide ? 28 : 18,
+                  ),
+                  child: Text(
+                    l10n.settings,
+                    style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                      fontSize: isWide ? 56 : 36,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: isWide ? -1.8 : -1.1,
+                      height: 1.05,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                ),
                 _buildGeneralSettingsGroup(
                   context,
                   ref,
@@ -124,6 +135,7 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
+        ),
         ),
       ),
     );
